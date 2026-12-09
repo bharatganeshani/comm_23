@@ -1,6 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../core/services/supabase_client.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../features/analytics/screens/analytics_screen.dart';
+import '../../../features/vendor/screens/create_edit_shop_screen.dart';
+import '../../../features/vendor/services/shop_service.dart';
+import '../../../features/products/screens/vendor_products_screen.dart';
+import '../../../features/offers/screens/vendor_offers_screen.dart';
 import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -28,6 +33,8 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
   int _enquiryCount = 0;
   int _interactionCount = 0;
 
+  final ShopService _shopService = ShopService();
+
   @override
   void initState() {
     super.initState();
@@ -37,14 +44,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
   Future<void> _loadVendorOverview() async {
     setState(() => _isLoading = true);
     try {
-      final shopRow = await supabase
-          .from('shops')
-          .select()
-          .eq('owner_id', widget.profile.id)
-          .limit(1)
-          .maybeSingle();
-
-      final shop = shopRow != null ? ShopModel.fromMap(shopRow) : null;
+      final shop = await _shopService.getMyShop(widget.profile.id);
       int products = 0;
       int offers = 0;
       int interactions = 0;
@@ -84,10 +84,15 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
     }
   }
 
-  void _showPhaseNotice(String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$feature will be implemented in the next phase.')),
+  Future<void> _navigateToCreateEditShop() async {
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => CreateEditShopScreen(shop: _shop),
+      ),
     );
+    if (result == true) {
+      _loadVendorOverview();
+    }
   }
 
   @override
@@ -97,21 +102,9 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
 
     final pages = [
       _buildDashboardTab(displayName),
-      _buildModulePlaceholder(
-        icon: Icons.inventory_2_outlined,
-        title: 'Products',
-        subtitle: 'Product management will be added in the next phase.',
-      ),
-      _buildModulePlaceholder(
-        icon: Icons.local_offer_outlined,
-        title: 'Offers',
-        subtitle: 'Offer creation & management will be added in the next phase.',
-      ),
-      _buildModulePlaceholder(
-        icon: Icons.insights_outlined,
-        title: 'Analytics',
-        subtitle: 'Detailed shop analytics will be added in the next phase.',
-      ),
+      VendorProductsScreen(profile: widget.profile),
+      VendorOffersScreen(profile: widget.profile),
+      const AnalyticsScreen(),
       ProfileTab(profile: widget.profile),
     ];
 
@@ -202,54 +195,68 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
               title: 'No shop profile yet',
               subtitle: 'Set up your storefront details to start listing products.',
               action: AppButton(
-                label: 'Set up shop',
-                onPressed: () => _showPhaseNotice('Shop setup'),
+                label: 'Create your shop',
+                onPressed: _navigateToCreateEditShop,
               ),
             )
           else
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.primarySoft,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.storefront_rounded,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _shop!.shopName,
-                            style: Theme.of(context).textTheme.titleMedium,
+            Column(
+              children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.primarySoft,
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            _shop!.category,
-                            style: Theme.of(context).textTheme.bodySmall,
+                          child: const Icon(
+                            Icons.storefront_rounded,
+                            color: AppColors.primary,
                           ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _shop!.shopName,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _shop!.category,
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: _navigateToCreateEditShop,
+                          tooltip: 'Edit shop',
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
+                const SizedBox(height: 14),
+                AppButton(
+                  label: 'Add product',
+                  icon: Icons.add_rounded,
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text('Product management coming soon')),
+                    );
+                  },
+                ),
+              ],
             ),
-          const SizedBox(height: 14),
-          AppButton(
-            label: 'Add product',
-            icon: Icons.add_rounded,
-            onPressed: () => _showPhaseNotice('Add product'),
-          ),
           const SizedBox(height: 20),
           const SectionHeader(title: 'Quick actions'),
           const SizedBox(height: 10),
@@ -302,25 +309,16 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                 ? 'No customer enquiries yet'
                 : '$_enquiryCount customer enquiries',
             subtitle: 'Customer messages about your shop and products appear here.',
+            action: AppButton(
+              label: 'View enquiries',
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Enquiries screen coming soon')),
+                );
+              },
+            ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildModulePlaceholder({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-  }) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: EmptyStateCard(
-          icon: icon,
-          title: title,
-          subtitle: subtitle,
-        ),
       ),
     );
   }

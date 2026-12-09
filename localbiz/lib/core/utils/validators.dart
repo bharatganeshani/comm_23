@@ -47,4 +47,15 @@ class AppValidators {
     }
     return null;
   }
+
+  static String? price(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Price is required';
+    }
+    final parsed = double.tryParse(value.trim());
+    if (parsed == null || parsed <= 0) {
+      return 'Enter a valid positive price';
+    }
+    return null;
+  }
 }

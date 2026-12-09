@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/auth/services/auth_provider.dart';
-import 'features/customer/screens/customer_dashboard_screen.dart';
+import 'features/customer/screens/customer_home_screen.dart';
 import 'features/vendor/screens/vendor_dashboard_screen.dart';
 import 'models/user_profile.dart';
 
@@ -49,7 +49,7 @@ class _AuthGate extends StatelessWidget {
         if (profile.role == UserRole.vendor) {
           return VendorDashboardScreen(profile: profile);
         }
-        return CustomerDashboardScreen(profile: profile);
+        return CustomerHomeScreen(profile: profile);
     }
   }
 }

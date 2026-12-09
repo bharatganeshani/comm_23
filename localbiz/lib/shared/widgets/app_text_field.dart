@@ -11,6 +11,7 @@ class AppTextField extends StatefulWidget {
     this.isPassword = false,
     this.validator,
     this.textInputAction,
+    this.onSubmitted,
   });
 
   final TextEditingController controller;
@@ -21,6 +22,7 @@ class AppTextField extends StatefulWidget {
   final bool isPassword;
   final String? Function(String?)? validator;
   final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -48,6 +50,7 @@ class _AppTextFieldState extends State<AppTextField> {
           obscureText: widget.isPassword ? _obscure : false,
           validator: widget.validator,
           textInputAction: widget.textInputAction,
+          onFieldSubmitted: widget.onSubmitted,
           decoration: InputDecoration(
             hintText: widget.hint,
             prefixIcon:
