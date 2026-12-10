@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -42,7 +45,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   String? _imageUrl;
   bool _isAvailable = true;
+  bool _isPopular = false;
   bool _isLoading = false;
+  bool _isUploading = false;
 
   @override
   void initState() {
@@ -54,6 +59,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       _categoryController.text = widget.product!.category;
       _imageUrl = widget.product!.imageUrl;
       _isAvailable = widget.product!.isAvailable;
+      _isPopular = widget.product!.isPopular;
     }
   }
 
@@ -68,9 +74,36 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   Future<void> _pickImage() async {
     final storageService = StorageService();
-    final url = await storageService.pickAndUpload('product-images');
-    if (url != null && mounted) {
-      setState(() => _imageUrl = url);
+    final ImagePicker picker = ImagePicker();
+    final XFile? image = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 75,
+    );
+
+    if (image == null) return;
+
+    setState(() => _isUploading = true);
+
+    try {
+      final url = await storageService.uploadProductImage(
+        imageFile: File(image.path),
+      );
+      if (url != null && mounted) {
+        setState(() => _imageUrl = url);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to upload image: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isUploading = false);
+      }
     }
   }
 
@@ -84,7 +117,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       final price = double.parse(_priceController.text.trim());
 
       if (widget.product == null) {
-        await productService.addProduct(
+        await productService.createProduct(
           shopId: widget.shopId,
           productName: _nameController.text.trim(),
           description: _descriptionController.text.trim(),
@@ -92,6 +125,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           category: _categoryController.text,
           imageUrl: _imageUrl,
           isAvailable: _isAvailable,
+          isPopular: _isPopular,
         );
       } else {
         await productService.updateProduct(
@@ -103,6 +137,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           category: _categoryController.text,
           imageUrl: _imageUrl,
           isAvailable: _isAvailable,
+          isPopular: _isPopular,
         );
       }
 
@@ -163,7 +198,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                       backgroundColor: AppColors.surface,
                       child: IconButton(
                         icon: const Icon(Icons.edit, size: 18),
-                        onPressed: _pickImage,
+                        onPressed: _isUploading ? null : _pickImage,
                       ),
                     ),
                   ),
@@ -172,11 +207,21 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               const SizedBox(height: 12),
             ] else ...[
               OutlinedButton.icon(
-                onPressed: _pickImage,
+                onPressed: _isUploading ? null : _pickImage,
                 icon: const Icon(Icons.add_photo_alternate_outlined),
                 label: const Text('Add Product Image'),
               ),
               const SizedBox(height: 20),
+            ],
+            if (_isUploading) ...[
+              const LinearProgressIndicator(),
+              const SizedBox(height: 8),
+              Text(
+                'Uploading image...',
+                style: Theme.of(context).textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
             ],
             AppTextField(
               controller: _nameController,
@@ -233,6 +278,15 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               value: _isAvailable,
               onChanged: (val) => setState(() => _isAvailable = val),
               contentPadding: EdgeInsets.zero,
+            ),
+            const SizedBox(height: 16),
+            SwitchListTile(
+              title: const Text('Popular'),
+              subtitle: const Text('Mark as popular product'),
+              value: _isPopular,
+              onChanged: (val) => setState(() => _isPopular = val),
+              contentPadding: EdgeInsets.zero,
+              activeThumbColor: AppColors.primary,
             ),
             const SizedBox(height: 24),
             AppButton(
