@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/supabase_client.dart';
 import '../../../models/user_profile.dart';
@@ -60,6 +61,7 @@ class AuthService {
       final response = await supabase.auth.signUp(
         email: email.trim(),
         password: password,
+        emailRedirectTo: kIsWeb ? Uri.base.origin : null,
         data: {
           'full_name': fullName.trim(),
           'phone': phone.trim(),
@@ -209,3 +211,4 @@ class AuthService {
     return e.message;
   }
 }
+
