@@ -120,6 +120,72 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
     }
   }
 
+  Future<void> _toggleAvailability(ProductModel product, bool isAvailable) async {
+    try {
+      await _productService.setAvailability(
+        productId: product.id,
+        shopId: _shop!.id,
+        isAvailable: isAvailable,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isAvailable
+                  ? '${product.productName} is now available'
+                  : '${product.productName} is now unavailable',
+            ),
+            backgroundColor: AppColors.success,
+          ),
+        );
+        setState(() {});
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to update availability: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+        setState(() {}); // Reset the switch
+      }
+    }
+  }
+
+  Future<void> _togglePopular(ProductModel product, bool isPopular) async {
+    try {
+      await _productService.setPopular(
+        productId: product.id,
+        shopId: _shop!.id,
+        isPopular: isPopular,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isPopular
+                  ? '${product.productName} marked as popular'
+                  : '${product.productName} removed from popular',
+            ),
+            backgroundColor: AppColors.success,
+          ),
+        );
+        setState(() {});
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to update popular status: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+        setState(() {}); // Reset the switch
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -156,7 +222,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
               : RefreshIndicator(
                   onRefresh: _loadShop,
                   child: StreamBuilder<List<ProductModel>>(
-                    stream: _productService.productsForShop(_shop!.id),
+                    stream: _productService.getProductsForShop(_shop!.id),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return const LoadingView();
@@ -211,41 +277,52 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
                                       ),
                                       child: const Icon(Icons.inventory_2),
                                     ),
-                              title: Text(product.productName),
+                              title: Row(
+                                children: [
+                                  Expanded(child: Text(product.productName)),
+                                  if (product.isPopular)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primary,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: const Text(
+                                        'Popular',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
                               subtitle: Text(
-                                '${AppFormatters.formatPrice(product.price)} • ${product.category}',
+                                '${AppFormatters.formatPrice(product.price)} \u2022 ${product.category}',
                               ),
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Switch(
-                                    value: product.isAvailable,
-                                    onChanged: (val) async {
-                                      try {
-                                        await _productService.updateProduct(
-                                          productId: product.id,
-                                          shopId: _shop!.id,
-                                          productName: product.productName,
-                                          price: product.price,
-                                          category: product.category,
-                                          description: product.description,
-                                          imageUrl: product.imageUrl,
-                                          isAvailable: val,
-                                        );
-                                        setState(() {});
-                                      } catch (e) {
-                                        if (mounted) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                  'Failed to update: $e'),
-                                              backgroundColor: AppColors.error,
-                                            ),
-                                          );
-                                        }
-                                      }
-                                    },
+                                  Tooltip(
+                                    message: 'Toggle availability',
+                                    child: Switch(
+                                      value: product.isAvailable,
+                                      onChanged: (val) =>
+                                          _toggleAvailability(product, val),
+                                    ),
+                                  ),
+                                  Tooltip(
+                                    message: 'Toggle popular',
+                                    child: Switch(
+                                      value: product.isPopular,
+                                      onChanged: (val) =>
+                                          _togglePopular(product, val),
+                                      activeThumbColor: AppColors.primary,
+                                    ),
                                   ),
                                   PopupMenuButton<String>(
                                     onSelected: (value) {
