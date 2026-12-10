@@ -255,7 +255,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   ? _categoryController.text
                   : null,
               decoration: InputDecoration(
-                labelText: 'Category',
+                labelText: 'Category (optional)',
                 prefixIcon: const Icon(Icons.category_outlined),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -269,7 +269,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   setState(() => _categoryController.text = val);
                 }
               },
-              validator: (v) => AppValidators.requiredField(v, 'Category'),
             ),
             const SizedBox(height: 16),
             SwitchListTile(
