@@ -8,6 +8,7 @@ class ProductModel {
     this.description = '',
     this.imageUrl,
     this.isAvailable = true,
+    this.isPopular = false,
     this.createdAt,
   });
 
@@ -19,6 +20,7 @@ class ProductModel {
   final String description;
   final String? imageUrl;
   final bool isAvailable;
+  final bool isPopular;
   final DateTime? createdAt;
 
   factory ProductModel.fromMap(Map<String, dynamic> map) {
@@ -31,6 +33,7 @@ class ProductModel {
       description: (map['description'] as String?) ?? '',
       imageUrl: map['image_url'] as String?,
       isAvailable: (map['is_available'] as bool?) ?? true,
+      isPopular: (map['is_popular'] as bool?) ?? false,
       createdAt: map['created_at'] != null
           ? DateTime.tryParse(map['created_at'].toString())
           : null,
@@ -46,6 +49,7 @@ class ProductModel {
       'description': description,
       'image_url': imageUrl,
       'is_available': isAvailable,
+      'is_popular': isPopular,
     };
   }
 }
