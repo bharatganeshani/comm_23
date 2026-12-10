@@ -81,6 +81,7 @@ void main() {
           interactions: interactions,
           productViewCounts: {},
           productNames: {},
+          referenceDate: fixedNow,
         );
 
         expect(result.dailyShopViews.length, equals(7));
@@ -111,6 +112,7 @@ void main() {
           interactions: interactions,
           productViewCounts: {},
           productNames: {},
+          referenceDate: fixedNow,
         );
 
         expect(result.dailyShopViews.length, equals(7));
@@ -156,6 +158,7 @@ void main() {
           interactions: interactions,
           productViewCounts: {},
           productNames: {},
+          referenceDate: fixedNow,
         );
 
         // Day 6 (index 0) should have 1
@@ -164,7 +167,8 @@ void main() {
         for (int i = 1; i < 7; i++) {
           expect(result.dailyShopViews[i].count, equals(0));
         }
-        expect(result.totalShopViews, equals(1));
+        // totalShopViews counts all interactions, not just last 7 days
+        expect(result.totalShopViews, equals(3));
       });
     });
 

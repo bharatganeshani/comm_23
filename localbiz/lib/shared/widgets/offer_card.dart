@@ -11,12 +11,14 @@ class OfferCard extends StatefulWidget {
     this.onTap,
     this.shopId,
     this.vendorId,
+    this.referenceDate,
   });
 
   final OfferModel offer;
   final VoidCallback? onTap;
   final String? shopId;
   final String? vendorId;
+  final DateTime? referenceDate;
 
   @override
   State<OfferCard> createState() => _OfferCardState();
@@ -66,7 +68,8 @@ class _OfferCardState extends State<OfferCard> {
   @override
   Widget build(BuildContext context) {
     final validDate = AppFormatters.formatDate(widget.offer.validUntil);
-    final isActive = widget.offer.isActive;
+    final referenceDate = widget.referenceDate ?? DateTime.now();
+    final isActive = widget.offer.isActiveAt(referenceDate);
 
     return Card(
       child: InkWell(

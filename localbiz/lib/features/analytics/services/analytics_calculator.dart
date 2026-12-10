@@ -5,6 +5,7 @@ class AnalyticsCalculator {
     required List<Map<String, dynamic>> interactions,
     required Map<String, int> productViewCounts,
     required Map<String, String> productNames,
+    DateTime? referenceDate,
   }) {
     final eventBreakdown = <String, int>{};
     int totalShopViews = 0;
@@ -41,7 +42,7 @@ class AnalyticsCalculator {
         ? (totalEnquiries / totalShopViews * 100)
         : null;
 
-    final dailyShopViews = _calculateDailyShopViews(interactions);
+    final dailyShopViews = _calculateDailyShopViews(interactions, referenceDate);
     final hourlyActivity = _calculateHourlyActivity(interactions);
 
     final topProducts = _calculateTopProducts(productViewCounts, productNames);
@@ -59,8 +60,11 @@ class AnalyticsCalculator {
     );
   }
 
-  static List<DailyView> _calculateDailyShopViews(List<Map<String, dynamic>> interactions) {
-    final now = DateTime.now();
+  static List<DailyView> _calculateDailyShopViews(
+    List<Map<String, dynamic>> interactions,
+    DateTime? referenceDate,
+  ) {
+    final now = referenceDate ?? DateTime.now();
     final dailyViews = <DailyView>[];
 
     for (int i = 6; i >= 0; i--) {

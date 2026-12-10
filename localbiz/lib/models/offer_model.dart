@@ -44,5 +44,9 @@ class OfferModel {
     };
   }
 
-  bool get isActive => validUntil.isAfter(DateTime.now().subtract(const Duration(days: 1)));
+  bool get isActive => isActiveAt(DateTime.now());
+
+  bool isActiveAt(DateTime referenceDate) {
+    return validUntil.isAfter(referenceDate.subtract(const Duration(days: 1)));
+  }
 }

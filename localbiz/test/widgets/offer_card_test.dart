@@ -31,6 +31,7 @@ void main() {
 
   testWidgets('OfferCard shows Active when valid_until is today', (WidgetTester tester) async {
     final today = DateTime(2024, 6, 15, 12, 0, 0);
+    final referenceDate = DateTime(2024, 6, 15, 12, 0, 0);
     final offer = OfferModel(
       id: 'offer-1',
       shopId: 'shop-1',
@@ -43,7 +44,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: OfferCard(offer: offer),
+          body: OfferCard(offer: offer, referenceDate: referenceDate),
         ),
       ),
     );
@@ -54,6 +55,7 @@ void main() {
 
   testWidgets('OfferCard shows Active when valid_until is in the future', (WidgetTester tester) async {
     final futureDate = DateTime(2024, 12, 31);
+    final referenceDate = DateTime(2024, 6, 15, 12, 0, 0);
     final offer = OfferModel(
       id: 'offer-1',
       shopId: 'shop-1',
@@ -66,7 +68,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: OfferCard(offer: offer),
+          body: OfferCard(offer: offer, referenceDate: referenceDate),
         ),
       ),
     );
