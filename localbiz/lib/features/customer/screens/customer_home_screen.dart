@@ -1,6 +1,5 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../features/customer/widgets/category_chips.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
@@ -23,7 +22,6 @@ import '../../../shared/widgets/profile_tab.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/shop_card.dart';
 import '../../enquiries/screens/customer_enquiries_screen.dart';
-import '../../auth/services/auth_provider.dart';
 
 class CustomerHomeScreen extends StatefulWidget {
   const CustomerHomeScreen({super.key, required this.profile});
