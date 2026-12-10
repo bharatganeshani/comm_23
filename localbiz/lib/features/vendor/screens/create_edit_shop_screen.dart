@@ -188,9 +188,16 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       }
     } catch (e) {
       if (mounted) {
+        String message = 'Error: $e';
+        final errorStr = e.toString().toLowerCase();
+        if (errorStr.contains('duplicate') || errorStr.contains('unique')) {
+          message = 'A shop with this name already exists. Please choose a different name.';
+        } else if (errorStr.contains('constraint') || errorStr.contains('check')) {
+          message = 'Please check your input and try again.';
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: $e'),
+            content: Text(message),
             backgroundColor: AppColors.error,
           ),
         );

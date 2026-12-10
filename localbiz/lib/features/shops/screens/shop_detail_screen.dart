@@ -52,7 +52,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
 
   Future<void> _loadData() async {
     try {
-      final productsFuture = _productService.productsForShop(widget.shop.id).first;
+      final productsFuture = _productService.getProductsForShop(widget.shop.id).first;
       final offersFuture = _offerService.getActiveOffers();
 
       final results = await Future.wait([
