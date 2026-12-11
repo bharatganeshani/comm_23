@@ -38,7 +38,7 @@ class ProductCard extends StatelessWidget {
                             fit: BoxFit.cover,
                             width: double.infinity,
                             height: 76,
-                            errorBuilder: (_, __, ____) => const Icon(
+                            errorBuilder: (_, _, _) => const Icon(
                               Icons.inventory_2_outlined,
                               color: AppColors.textSecondary,
                               size: 28,

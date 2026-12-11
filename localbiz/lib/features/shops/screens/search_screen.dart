@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
 import '../../../features/products/services/product_service.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';

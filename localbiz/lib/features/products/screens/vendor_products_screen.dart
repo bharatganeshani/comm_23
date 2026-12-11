@@ -185,7 +185,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
                   return ListView.separated(
                     padding: const EdgeInsets.all(16),
                     itemCount: products.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, i) {
                       final product = products[i];
                       return Card(
@@ -198,7 +198,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
                                     width: 56,
                                     height: 56,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) =>
+                                    errorBuilder: (_, _, _) =>
                                         const Icon(Icons.inventory_2),
                                   ),
                                 )

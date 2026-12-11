@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/services/interaction_service.dart';
+import '../../../core/services/supabase_client.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../models/product_model.dart';

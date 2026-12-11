@@ -80,7 +80,7 @@ class _ShopListScreenState extends State<ShopListScreen> {
                 : ListView.separated(
                     padding: const EdgeInsets.all(16),
                     itemCount: shops.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (_, i) {
                       final shop = shops[i];
                       double? distanceKm;
