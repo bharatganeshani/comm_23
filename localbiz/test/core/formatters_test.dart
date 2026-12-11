@@ -37,8 +37,14 @@ void main() {
       });
 
       test('formats different months', () {
-        expect(AppFormatters.formatDate(DateTime(2024, 2, 1)), equals('01 Feb 2024'));
-        expect(AppFormatters.formatDate(DateTime(2024, 12, 31)), equals('31 Dec 2024'));
+        expect(
+          AppFormatters.formatDate(DateTime(2024, 2, 1)),
+          equals('01 Feb 2024'),
+        );
+        expect(
+          AppFormatters.formatDate(DateTime(2024, 12, 31)),
+          equals('31 Dec 2024'),
+        );
       });
     });
 
@@ -49,7 +55,10 @@ void main() {
       });
 
       test('pads single digit month and day', () {
-        expect(AppFormatters.toIsoDate(DateTime(2024, 12, 9)), equals('2024-12-09'));
+        expect(
+          AppFormatters.toIsoDate(DateTime(2024, 12, 9)),
+          equals('2024-12-09'),
+        );
       });
     });
   });

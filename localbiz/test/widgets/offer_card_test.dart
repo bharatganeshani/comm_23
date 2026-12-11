@@ -4,7 +4,9 @@ import 'package:localbiz/models/offer_model.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('OfferCard shows Expired when valid_until is in the past', (WidgetTester tester) async {
+  testWidgets('OfferCard shows Expired when valid_until is in the past', (
+    WidgetTester tester,
+  ) async {
     final pastDate = DateTime(2020, 1, 1);
     final offer = OfferModel(
       id: 'offer-1',
@@ -17,9 +19,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: OfferCard(offer: offer),
-        ),
+        home: Scaffold(body: OfferCard(offer: offer)),
       ),
     );
 
@@ -29,7 +29,9 @@ void main() {
     expect(find.text('Active'), findsNothing);
   });
 
-  testWidgets('OfferCard shows Active when valid_until is today', (WidgetTester tester) async {
+  testWidgets('OfferCard shows Active when valid_until is today', (
+    WidgetTester tester,
+  ) async {
     final today = DateTime(2024, 6, 15, 12, 0, 0);
     final referenceDate = DateTime(2024, 6, 15, 12, 0, 0);
     final offer = OfferModel(
@@ -53,7 +55,9 @@ void main() {
     expect(find.text('Expired'), findsNothing);
   });
 
-  testWidgets('OfferCard shows Active when valid_until is in the future', (WidgetTester tester) async {
+  testWidgets('OfferCard shows Active when valid_until is in the future', (
+    WidgetTester tester,
+  ) async {
     final futureDate = DateTime(2024, 12, 31);
     final referenceDate = DateTime(2024, 6, 15, 12, 0, 0);
     final offer = OfferModel(
@@ -77,7 +81,9 @@ void main() {
     expect(find.text('Expired'), findsNothing);
   });
 
-  testWidgets('OfferCard shows description when provided', (WidgetTester tester) async {
+  testWidgets('OfferCard shows description when provided', (
+    WidgetTester tester,
+  ) async {
     final futureDate = DateTime(2024, 12, 31);
     final offer = OfferModel(
       id: 'offer-1',
@@ -91,9 +97,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: OfferCard(offer: offer),
-        ),
+        home: Scaffold(body: OfferCard(offer: offer)),
       ),
     );
 
@@ -101,7 +105,9 @@ void main() {
     expect(find.text('Valid on all items'), findsOneWidget);
   });
 
-  testWidgets('OfferCard shows Valid until date when no description', (WidgetTester tester) async {
+  testWidgets('OfferCard shows Valid until date when no description', (
+    WidgetTester tester,
+  ) async {
     final futureDate = DateTime(2024, 12, 31);
     final offer = OfferModel(
       id: 'offer-1',
@@ -114,9 +120,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: OfferCard(offer: offer),
-        ),
+        home: Scaffold(body: OfferCard(offer: offer)),
       ),
     );
 

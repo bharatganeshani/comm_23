@@ -4,7 +4,9 @@ import 'package:localbiz/models/product_model.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('ProductCard shows Out of stock when available is false', (WidgetTester tester) async {
+  testWidgets('ProductCard shows Out of stock when available is false', (
+    WidgetTester tester,
+  ) async {
     const product = ProductModel(
       id: 'prod-1',
       shopId: 'shop-1',
@@ -16,19 +18,22 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: ProductCard(product: product),
-        ),
+        home: Scaffold(body: ProductCard(product: product)),
       ),
     );
 
     expect(find.text('Test Product'), findsOneWidget);
     expect(find.text('Electronics'), findsOneWidget);
     expect(find.text('₹ 99.99'), findsOneWidget);
-    expect(find.text('Out of stock'), findsNothing); // The card doesn't show stock status, it's in ProductDetailScreen
+    expect(
+      find.text('Out of stock'),
+      findsNothing,
+    ); // The card doesn't show stock status, it's in ProductDetailScreen
   });
 
-  testWidgets('ProductCard shows formatted price when available is true', (WidgetTester tester) async {
+  testWidgets('ProductCard shows formatted price when available is true', (
+    WidgetTester tester,
+  ) async {
     const product = ProductModel(
       id: 'prod-1',
       shopId: 'shop-1',
@@ -40,9 +45,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: ProductCard(product: product),
-        ),
+        home: Scaffold(body: ProductCard(product: product)),
       ),
     );
 
@@ -51,7 +54,9 @@ void main() {
     expect(find.text('₹ 99.99'), findsOneWidget);
   });
 
-  testWidgets('ProductCard shows integer price without decimals', (WidgetTester tester) async {
+  testWidgets('ProductCard shows integer price without decimals', (
+    WidgetTester tester,
+  ) async {
     const product = ProductModel(
       id: 'prod-1',
       shopId: 'shop-1',
@@ -63,9 +68,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: ProductCard(product: product),
-        ),
+        home: Scaffold(body: ProductCard(product: product)),
       ),
     );
 
@@ -73,7 +76,9 @@ void main() {
     expect(find.text('₹ 100.00'), findsNothing);
   });
 
-  testWidgets('ProductCard shows large price with Indian formatting', (WidgetTester tester) async {
+  testWidgets('ProductCard shows large price with Indian formatting', (
+    WidgetTester tester,
+  ) async {
     const product = ProductModel(
       id: 'prod-1',
       shopId: 'shop-1',
@@ -85,9 +90,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: ProductCard(product: product),
-        ),
+        home: Scaffold(body: ProductCard(product: product)),
       ),
     );
 

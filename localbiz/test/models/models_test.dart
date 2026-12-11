@@ -57,7 +57,7 @@ void main() {
         'shop_name': 'Test Shop',
         'category': 'Electronics',
         'latitude': 12.9716, // double
-        'longitude': 77,     // int
+        'longitude': 77, // int
       };
 
       final model = ShopModel.fromMap(map);
@@ -77,7 +77,10 @@ void main() {
 
       final model = ShopModel.fromMap(map);
 
-      expect(model.createdAt, equals(DateTime.parse('2024-01-15T10:30:00.000Z')));
+      expect(
+        model.createdAt,
+        equals(DateTime.parse('2024-01-15T10:30:00.000Z')),
+      );
     });
   });
 
@@ -184,9 +187,7 @@ void main() {
       final map = {
         'id': 'offer-123',
         'shop_id': 'shop-456',
-        'shops': {
-          'owner_id': 'vendor-from-shops',
-        },
+        'shops': {'owner_id': 'vendor-from-shops'},
         'title': 'Summer Sale',
         'discount': '20% OFF',
         'valid_until': '2024-12-31',
@@ -247,7 +248,10 @@ void main() {
       expect(model.vendorId, equals('vend-101'));
       expect(model.message, equals('Hello, interested in your product.'));
       expect(model.status, equals('open'));
-      expect(model.createdAt, equals(DateTime.parse('2024-06-15T10:30:00.000Z')));
+      expect(
+        model.createdAt,
+        equals(DateTime.parse('2024-06-15T10:30:00.000Z')),
+      );
     });
 
     test('handles null optional fields', () {

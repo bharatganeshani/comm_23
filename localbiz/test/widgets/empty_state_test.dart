@@ -3,7 +3,9 @@ import 'package:localbiz/shared/widgets/empty_state_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('EmptyStateCard renders title and message', (WidgetTester tester) async {
+  testWidgets('EmptyStateCard renders title and message', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -21,7 +23,9 @@ void main() {
     expect(find.byIcon(Icons.store_outlined), findsOneWidget);
   });
 
-  testWidgets('EmptyStateCard renders action when provided', (WidgetTester tester) async {
+  testWidgets('EmptyStateCard renders action when provided', (
+    WidgetTester tester,
+  ) async {
     bool actionPressed = false;
 
     await tester.pumpWidget(
