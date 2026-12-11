@@ -248,12 +248,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                 AppButton(
                   label: 'Add product',
                   icon: Icons.add_rounded,
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Product management coming soon')),
-                    );
-                  },
+                  onPressed: () => setState(() => _tabIndex = 1),
                 ),
               ],
             ),
