@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../features/products/services/product_service.dart';
@@ -52,12 +53,10 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
   Future<void> _navigateToAddProduct() async {
     if (_shop == null) return;
     final result = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => ProductFormScreen(shopId: _shop!.id),
-      ),
+      MaterialPageRoute(builder: (_) => ProductFormScreen(shopId: _shop!.id)),
     );
     if (result == true && mounted) {
-      setState(() {}); // Refresh the stream
+      setState(() {});
     }
   }
 
@@ -77,7 +76,9 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Delete Product'),
-        content: Text('Are you sure you want to delete "${product.productName}"?'),
+        content: Text(
+          'Are you sure you want to delete "${product.productName}"?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -137,146 +138,146 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
       body: _isLoadingShop
           ? const LoadingView(message: 'Loading shop...')
           : _shop == null
-              ? EmptyStateCard(
-                  icon: Icons.storefront_outlined,
-                  title: 'No shop yet',
-                  subtitle: 'Create a shop first to start adding products.',
-                  action: AppButton(
-                    label: 'Create shop',
-                    onPressed: () {
-                      Navigator.of(context).push(
+          ? EmptyStateCard(
+              icon: Icons.storefront_outlined,
+              title: 'No shop yet',
+              subtitle: 'Create a shop first to start adding products.',
+              action: AppButton(
+                label: 'Create shop',
+                onPressed: () {
+                  Navigator.of(context)
+                      .push(
                         MaterialPageRoute(
-                          builder: (_) =>
-                              const CreateEditShopScreen(),
+                          builder: (_) => const CreateEditShopScreen(),
                         ),
-                      ).then((_) => _loadShop());
-                    },
-                  ),
-                )
-              : RefreshIndicator(
-                  onRefresh: _loadShop,
-                  child: StreamBuilder<List<ProductModel>>(
-                    stream: _productService.productsForShop(_shop!.id),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const LoadingView();
-                      }
-                      if (snapshot.hasError) {
-                        return EmptyStateCard(
-                          icon: Icons.error_outline,
-                          title: 'Error loading products',
-                          subtitle: snapshot.error.toString(),
-                        );
-                      }
-                      final products = snapshot.data ?? [];
-                      if (products.isEmpty) {
-                        return EmptyStateCard(
-                          icon: Icons.inventory_2_outlined,
-                          title: 'No products yet',
-                          subtitle:
-                              'Add your first product to start selling.',
-                          action: AppButton(
-                            label: 'Add product',
-                            onPressed: _navigateToAddProduct,
-                          ),
-                        );
-                      }
-                      return ListView.separated(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: products.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder: (context, i) {
-                          final product = products[i];
-                          return Card(
-                            child: ListTile(
-                              leading: product.imageUrl != null
-                                  ? ClipRRect(
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: Image.network(
-                                        product.imageUrl!,
-                                        width: 56,
-                                        height: 56,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) =>
-                                            const Icon(Icons.inventory_2),
-                                      ),
-                                    )
-                                  : Container(
-                                      width: 56,
-                                      height: 56,
-                                      decoration: BoxDecoration(
-                                        color: AppColors.background,
-                                        borderRadius:
-                                            BorderRadius.circular(8),
-                                      ),
-                                      child: const Icon(Icons.inventory_2),
-                                    ),
-                              title: Text(product.productName),
-                              subtitle: Text(
-                                '${AppFormatters.formatPrice(product.price)} • ${product.category}',
-                              ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Switch(
-                                    value: product.isAvailable,
-                                    onChanged: (val) async {
-                                      try {
-                                        await _productService.updateProduct(
-                                          productId: product.id,
-                                          shopId: _shop!.id,
-                                          productName: product.productName,
-                                          price: product.price,
-                                          category: product.category,
-                                          description: product.description,
-                                          imageUrl: product.imageUrl,
-                                          isAvailable: val,
-                                        );
-                                        if (mounted) setState(() {});
-                                      } catch (e) {
-                                        if (mounted) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                  'Failed to update: $e'),
-                                              backgroundColor: AppColors.error,
-                                            ),
-                                          );
-                                        }
-                                      }
-                                    },
+                      )
+                      .then((_) => _loadShop());
+                },
+              ),
+            )
+          : RefreshIndicator(
+              onRefresh: _loadShop,
+              child: StreamBuilder<List<ProductModel>>(
+                stream: _productService.productsForShop(_shop!.id),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const LoadingView();
+                  }
+                  if (snapshot.hasError) {
+                    return EmptyStateCard(
+                      icon: Icons.error_outline,
+                      title: 'Error loading products',
+                      subtitle: snapshot.error.toString(),
+                    );
+                  }
+                  final products = snapshot.data ?? [];
+                  if (products.isEmpty) {
+                    return EmptyStateCard(
+                      icon: Icons.inventory_2_outlined,
+                      title: 'No products yet',
+                      subtitle: 'Add your first product to start selling.',
+                      action: AppButton(
+                        label: 'Add product',
+                        onPressed: _navigateToAddProduct,
+                      ),
+                    );
+                  }
+                  return ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: products.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (context, i) {
+                      final product = products[i];
+                      return Card(
+                        child: ListTile(
+                          leading: product.imageUrl != null
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Image.network(
+                                    product.imageUrl!,
+                                    width: 56,
+                                    height: 56,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) =>
+                                        const Icon(Icons.inventory_2),
                                   ),
-                                  PopupMenuButton<String>(
-                                    onSelected: (value) {
-                                      if (value == 'edit') {
-                                        _navigateToEditProduct(product);
-                                      } else if (value == 'delete') {
-                                        _deleteProduct(product);
-                                      }
-                                    },
-                                    itemBuilder: (_) => [
-                                      const PopupMenuItem(
-                                        value: 'edit',
-                                        child: Text('Edit'),
-                                      ),
-                                      const PopupMenuItem(
-                                        value: 'delete',
-                                        child: Text('Delete',
-                                            style: TextStyle(
-                                                color: AppColors.error)),
-                                      ),
-                                    ],
+                                )
+                              : Container(
+                                  width: 56,
+                                  height: 56,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.background,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Icon(Icons.inventory_2),
+                                ),
+                          title: Text(product.productName),
+                          subtitle: Text(
+                            '${AppFormatters.formatPrice(product.price)} • ${product.category}',
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Switch(
+                                value: product.isAvailable,
+                                onChanged: (val) async {
+                                  try {
+                                    await _productService.updateProduct(
+                                      productId: product.id,
+                                      shopId: _shop!.id,
+                                      productName: product.productName,
+                                      price: product.price,
+                                      category: product.category,
+                                      description: product.description,
+                                      imageUrl: product.imageUrl,
+                                      isAvailable: val,
+                                    );
+                                    if (mounted) setState(() {});
+                                  } catch (e) {
+                                    if (mounted) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text('Failed to update: $e'),
+                                          backgroundColor: AppColors.error,
+                                        ),
+                                      );
+                                    }
+                                  }
+                                },
+                              ),
+                              PopupMenuButton<String>(
+                                onSelected: (value) {
+                                  if (value == 'edit') {
+                                    _navigateToEditProduct(product);
+                                  } else if (value == 'delete') {
+                                    _deleteProduct(product);
+                                  }
+                                },
+                                itemBuilder: (_) => [
+                                  const PopupMenuItem(
+                                    value: 'edit',
+                                    child: Text('Edit'),
+                                  ),
+                                  const PopupMenuItem(
+                                    value: 'delete',
+                                    child: Text(
+                                      'Delete',
+                                      style: TextStyle(color: AppColors.error),
+                                    ),
                                   ),
                                 ],
                               ),
-                            ),
-                          );
-                        },
+                            ],
+                          ),
+                        ),
                       );
                     },
-                  ),
-                ),
+                  );
+                },
+              ),
+            ),
     );
   }
 }
