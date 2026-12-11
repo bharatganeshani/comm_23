@@ -183,7 +183,7 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
                       return ListView.separated(
                         padding: const EdgeInsets.all(16),
                         itemCount: offers.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (_, i) {
                           final offer = offers[i];
                           final isActive = offer.isActive;

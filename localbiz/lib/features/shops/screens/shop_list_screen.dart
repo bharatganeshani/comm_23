@@ -1,10 +1,8 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../features/customer/widgets/category_chips.dart';
 import '../../../models/shop_model.dart';
 import '../../../shared/widgets/empty_state_card.dart';
-import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/shop_card.dart';
 
 class ShopListScreen extends StatefulWidget {

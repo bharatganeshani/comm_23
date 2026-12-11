@@ -185,7 +185,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
                         padding: const EdgeInsets.all(16),
                         itemCount: products.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder: (_, i) {
+                        itemBuilder: (context, i) {
                           final product = products[i];
                           return Card(
                             child: ListTile(
@@ -232,7 +232,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
                                           imageUrl: product.imageUrl,
                                           isAvailable: val,
                                         );
-                                        setState(() {});
+                                        if (mounted) setState(() {});
                                       } catch (e) {
                                         if (mounted) {
                                           ScaffoldMessenger.of(context)

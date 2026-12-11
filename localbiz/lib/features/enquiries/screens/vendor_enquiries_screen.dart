@@ -1,7 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/formatters.dart';
 import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../models/enquiry_model.dart';
@@ -56,7 +53,7 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
             return ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: enquiries.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (_, i) {
                 final enquiry = enquiries[i];
                 final isReplied = enquiry.status == 'replied';

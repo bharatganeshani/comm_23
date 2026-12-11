@@ -1,7 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/formatters.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
 import '../../../features/products/services/product_service.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
@@ -12,7 +9,6 @@ import '../../../models/shop_model.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/shop_card.dart';
-import '../../auth/services/auth_provider.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -147,7 +143,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: _shops.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (_, i) {
         final shop = _shops[i];
         return ShopCard(
@@ -182,7 +178,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: _products.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (_, i) {
         final product = _products[i];
         return Card(

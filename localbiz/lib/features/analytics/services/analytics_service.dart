@@ -22,7 +22,7 @@ class AnalyticsService {
         return _emptyAnalyticsData();
       }
 
-      final interactions = interactionsResponse as List<Map<String, dynamic>>;
+      final interactions = interactionsResponse.cast<Map<String, dynamic>>();
 
       final productViewCounts = <String, int>{};
       final productNames = <String, String>{};
@@ -93,7 +93,7 @@ class AnalyticsService {
       final Map<String, String> productNames = {};
       final Set<String> vendorShopIds = {};
 
-      for (final product in response as List) {
+      for (final product in response) {
         productNames[product['id'] as String] = product['product_name'] as String? ?? 'Unknown';
         vendorShopIds.add(product['shop_id'] as String);
       }
