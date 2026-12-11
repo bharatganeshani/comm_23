@@ -1,17 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import '../../../core/services/supabase_client.dart';
 import '../../../core/services/interaction_service.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/formatters.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../models/product_model.dart';
 import '../../../models/shop_model.dart';
 import '../../../shared/widgets/app_button.dart';
-import '../../../shared/widgets/empty_state_card.dart';
-import '../../../shared/widgets/loading_view.dart';
-import '../../../shared/widgets/section_header.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   const ProductDetailScreen({
@@ -33,7 +26,6 @@ class ProductDetailScreen extends StatefulWidget {
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final InteractionService _interactionService = InteractionService();
-  bool _isLoadingShop = true;
   ShopModel? _shop;
 
   @override
@@ -55,14 +47,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       if (response != null) {
         setState(() {
           _shop = ShopModel.fromMap(response);
-          _isLoadingShop = false;
         });
-      } else {
-        setState(() => _isLoadingShop = false);
       }
-    } catch (_) {
-      if (mounted) setState(() => _isLoadingShop = false);
-    }
+    } catch (_) {}
   }
 
   Future<void> _logProductView() async {
@@ -224,7 +211,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 isScrollControlled: true,
                 builder: (_) => EnquirySheet(
                   shopId: widget.product.shopId,
-                  vendorId: effectiveVendorId!,
+                  vendorId: effectiveVendorId,
                   customerId: widget.customerId,
                   productId: widget.product.id,
                   productName: widget.product.productName,
