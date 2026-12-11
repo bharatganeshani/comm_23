@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:geolocator/geolocator.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../core/services/storage_service.dart';
@@ -44,6 +47,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
   String? _imageUrl;
   bool _isLoading = false;
   bool _isGettingLocation = false;
+  bool _isUploading = false;
 
   @override
   void initState() {
@@ -124,9 +128,39 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
 
   Future<void> _pickImage() async {
     final storageService = StorageService();
-    final url = await storageService.pickAndUpload('shop-images');
-    if (url != null && mounted) {
-      setState(() => _imageUrl = url);
+    final ImagePicker picker = ImagePicker();
+    final XFile? image = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 75,
+    );
+
+    if (image == null) return;
+
+    setState(() => _isUploading = true);
+
+    try {
+      final url = await storageService.uploadShopImage(
+        imageFile: File(image.path),
+        onProgress: (progress) {
+          // Progress callback - could be used for more detailed progress
+        },
+      );
+      if (url != null && mounted) {
+        setState(() => _imageUrl = url);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to upload image: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isUploading = false);
+      }
     }
   }
 
@@ -239,7 +273,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                       backgroundColor: AppColors.surface,
                       child: IconButton(
                         icon: const Icon(Icons.edit, size: 18),
-                        onPressed: _pickImage,
+                        onPressed: _isUploading ? null : _pickImage,
                       ),
                     ),
                   ),
@@ -248,11 +282,21 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
               const SizedBox(height: 12),
             ] else ...[
               OutlinedButton.icon(
-                onPressed: _pickImage,
+                onPressed: _isUploading ? null : _pickImage,
                 icon: const Icon(Icons.add_photo_alternate_outlined),
                 label: const Text('Add Shop Image'),
               ),
               const SizedBox(height: 20),
+            ],
+            if (_isUploading) ...[
+              const LinearProgressIndicator(),
+              const SizedBox(height: 8),
+              Text(
+                'Uploading image...',
+                style: Theme.of(context).textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
             ],
             AppTextField(
               controller: _nameController,
