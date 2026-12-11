@@ -1,6 +1,7 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/services/storage_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
@@ -93,7 +94,8 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-                content: Text('Location permissions permanently denied')),
+              content: Text('Location permissions permanently denied'),
+            ),
           );
         }
         return;
@@ -113,9 +115,9 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to get location: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to get location: $e')));
       }
     } finally {
       if (mounted) setState(() => _isGettingLocation = false);
@@ -178,9 +180,11 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(widget.shop == null
-                ? 'Shop created successfully'
-                : 'Shop updated successfully'),
+            content: Text(
+              widget.shop == null
+                  ? 'Shop created successfully'
+                  : 'Shop updated successfully',
+            ),
             backgroundColor: AppColors.success,
           ),
         );
@@ -205,9 +209,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
     final isEditing = widget.shop != null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(isEditing ? 'Edit Shop' : 'Create Shop'),
-      ),
+      appBar: AppBar(title: Text(isEditing ? 'Edit Shop' : 'Create Shop')),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -301,8 +303,9 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                     label: 'Latitude',
                     hint: '0.000000',
                     prefixIcon: Icons.my_location,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -312,8 +315,9 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                     label: 'Longitude',
                     hint: '0.000000',
                     prefixIcon: Icons.my_location,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                   ),
                 ),
               ],
@@ -328,9 +332,9 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.gps_fixed),
-              label: Text(_isGettingLocation
-                  ? 'Getting location...'
-                  : 'Use my location'),
+              label: Text(
+                _isGettingLocation ? 'Getting location...' : 'Use my location',
+              ),
             ),
             const SizedBox(height: 16),
             AppTextField(

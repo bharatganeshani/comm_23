@@ -32,7 +32,8 @@ class EnquiryModel {
       vendorId: map['vendor_id'] as String,
       message: (map['message'] as String?) ?? '',
       status: (map['status'] as String?) ?? 'open',
-      createdAt: DateTime.tryParse(map['created_at'].toString()) ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(map['created_at'].toString()) ?? DateTime.now(),
       productName: map['product_name'] as String?,
       shopName: map['shop_name'] as String?,
     );

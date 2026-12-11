@@ -23,14 +23,15 @@ class AnalyticsData {
   final Map<String, int> eventBreakdown;
   final List<TopProduct> topProducts;
 
-  bool get hasData => totalShopViews > 0 || totalProductViews > 0 || totalEnquiries > 0 || totalOfferInteractions > 0;
+  bool get hasData =>
+      totalShopViews > 0 ||
+      totalProductViews > 0 ||
+      totalEnquiries > 0 ||
+      totalOfferInteractions > 0;
 }
 
 class DailyView {
-  const DailyView({
-    required this.date,
-    required this.count,
-  });
+  const DailyView({required this.date, required this.count});
 
   final DateTime date;
   final int count;

@@ -1,6 +1,7 @@
 import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+
 import '../../../core/services/interaction_service.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../../features/offers/services/offer_service.dart';
@@ -48,13 +49,12 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
 
   Future<void> _loadData() async {
     try {
-      final productsFuture = _productService.productsForShop(widget.shop.id).first;
+      final productsFuture = _productService
+          .productsForShop(widget.shop.id)
+          .first;
       final offersFuture = _offerService.getActiveOffers();
 
-      final results = await Future.wait([
-        productsFuture,
-        offersFuture,
-      ]);
+      final results = await Future.wait([productsFuture, offersFuture]);
 
       if (!mounted) return;
       final products = (results[0] as List)
@@ -114,7 +114,9 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
     final lng = widget.shop.longitude;
     if (lat == null || lng == null) return;
 
-    final uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng');
+    final uri = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=$lat,$lng',
+    );
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else {
@@ -137,7 +139,10 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Location', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        const Text(
+          'Location',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 12),
         ClipRRect(
           borderRadius: BorderRadius.circular(12),
@@ -170,9 +175,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
             onPressed: _openInMaps,
             icon: const Icon(Icons.open_in_new, size: 18),
             label: const Text('Open in Maps'),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
-            ),
+            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
           ),
         ),
       ],
@@ -273,9 +276,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                   SectionHeader(
                     title: 'Products',
                     actionLabel: _products.isNotEmpty ? 'View all' : null,
-                    onActionTap: _products.isNotEmpty
-                        ? () {}
-                        : null,
+                    onActionTap: _products.isNotEmpty ? () {} : null,
                   ),
                   const SizedBox(height: 12),
                   if (_products.isEmpty)
@@ -291,8 +292,10 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                         scrollDirection: Axis.horizontal,
                         itemCount: _products.length,
                         separatorBuilder: (_, _) => const SizedBox(width: 12),
-                        itemBuilder: (_, i) =>
-                            ProductCard(product: _products[i], onTap: () => _onProductTap(_products[i])),
+                        itemBuilder: (_, i) => ProductCard(
+                          product: _products[i],
+                          onTap: () => _onProductTap(_products[i]),
+                        ),
                       ),
                     ),
                   const SizedBox(height: 24),

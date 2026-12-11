@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../models/offer_model.dart';
 

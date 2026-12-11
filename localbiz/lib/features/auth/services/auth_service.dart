@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../../core/services/supabase_client.dart';
 import '../../../models/user_profile.dart';
 
@@ -12,10 +13,7 @@ class AuthFailure implements Exception {
 }
 
 class SignUpResult {
-  const SignUpResult({
-    required this.requiresEmailVerification,
-    this.profile,
-  });
+  const SignUpResult({required this.requiresEmailVerification, this.profile});
 
   final bool requiresEmailVerification;
   final UserProfile? profile;
@@ -46,7 +44,9 @@ class AuthService {
       throw AuthFailure(e.message);
     } catch (e) {
       if (e is AuthFailure) rethrow;
-      throw const AuthFailure('Unable to sign in. Check your internet connection.');
+      throw const AuthFailure(
+        'Unable to sign in. Check your internet connection.',
+      );
     }
   }
 
@@ -87,17 +87,16 @@ class AuthService {
         phone: phone.trim(),
         role: role,
       );
-      return SignUpResult(
-        requiresEmailVerification: false,
-        profile: profile,
-      );
+      return SignUpResult(requiresEmailVerification: false, profile: profile);
     } on AuthException catch (e) {
       throw AuthFailure(_friendlyAuthMessage(e));
     } on PostgrestException catch (e) {
       throw AuthFailure(e.message);
     } catch (e) {
       if (e is AuthFailure) rethrow;
-      throw const AuthFailure('Registration failed. Check your connection and try again.');
+      throw const AuthFailure(
+        'Registration failed. Check your connection and try again.',
+      );
     }
   }
 
@@ -178,16 +177,13 @@ class AuthService {
 
     final inserted = await supabase
         .from('profiles')
-        .upsert(
-          {
-            'id': user.id,
-            'full_name': fullName,
-            'email': email,
-            'phone': phone,
-            'role': role.value,
-          },
-          onConflict: 'id',
-        )
+        .upsert({
+          'id': user.id,
+          'full_name': fullName,
+          'email': email,
+          'phone': phone,
+          'role': role.value,
+        }, onConflict: 'id')
         .select()
         .single();
 
@@ -211,4 +207,3 @@ class AuthService {
     return e.message;
   }
 }
-

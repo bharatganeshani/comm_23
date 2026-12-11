@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../models/user_profile.dart';
 
@@ -20,9 +21,9 @@ class RoleSelector extends StatelessWidget {
         Text(
           'Account type',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF334155),
-              ),
+            fontWeight: FontWeight.w600,
+            color: const Color(0xFF334155),
+          ),
         ),
         const SizedBox(height: 8),
         Row(

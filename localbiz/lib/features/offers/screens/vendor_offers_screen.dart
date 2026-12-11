@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../features/offers/services/offer_service.dart';
@@ -52,9 +53,7 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
   Future<void> _navigateToAddOffer() async {
     if (_shop == null) return;
     final result = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => OfferFormScreen(shopId: _shop!.id),
-      ),
+      MaterialPageRoute(builder: (_) => OfferFormScreen(shopId: _shop!.id)),
     );
     if (result == true && mounted) {
       setState(() {});
@@ -95,10 +94,7 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
     if (confirm != true) return;
 
     try {
-      await _offerService.deleteOffer(
-        offerId: offer.id,
-        shopId: _shop!.id,
-      );
+      await _offerService.deleteOffer(offerId: offer.id, shopId: _shop!.id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -137,120 +133,123 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
       body: _isLoadingShop
           ? const LoadingView(message: 'Loading shop...')
           : _shop == null
-              ? EmptyStateCard(
-                  icon: Icons.storefront_outlined,
-                  title: 'No shop yet',
-                  subtitle: 'Create a shop first to start adding offers.',
-                  action: AppButton(
-                    label: 'Create shop',
-                    onPressed: () {
-                      Navigator.of(context).push(
+          ? EmptyStateCard(
+              icon: Icons.storefront_outlined,
+              title: 'No shop yet',
+              subtitle: 'Create a shop first to start adding offers.',
+              action: AppButton(
+                label: 'Create shop',
+                onPressed: () {
+                  Navigator.of(context)
+                      .push(
                         MaterialPageRoute(
-                          builder: (_) =>
-                              const CreateEditShopScreen(),
+                          builder: (_) => const CreateEditShopScreen(),
                         ),
-                      ).then((_) => _loadShop());
-                    },
-                  ),
-                )
-              : RefreshIndicator(
-                  onRefresh: _loadShop,
-                  child: StreamBuilder<List<OfferModel>>(
-                    stream: _offerService.offersForShop(_shop!.id),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const LoadingView();
-                      }
-                      if (snapshot.hasError) {
-                        return EmptyStateCard(
-                          icon: Icons.error_outline,
-                          title: 'Error loading offers',
-                          subtitle: snapshot.error.toString(),
-                        );
-                      }
-                      final offers = snapshot.data ?? [];
-                      if (offers.isEmpty) {
-                        return EmptyStateCard(
-                          icon: Icons.local_offer_outlined,
-                          title: 'No offers yet',
-                          subtitle: 'Add your first offer to attract customers.',
-                          action: AppButton(
-                            label: 'Add offer',
-                            onPressed: _navigateToAddOffer,
-                          ),
-                        );
-                      }
-                      return ListView.separated(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: offers.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 12),
-                        itemBuilder: (_, i) {
-                          final offer = offers[i];
-                          final isActive = offer.isActive;
-                          return Card(
-                            child: ListTile(
-                              leading: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isActive
-                                      ? AppColors.primarySoft
-                                      : AppColors.background,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  offer.discount,
-                                  style: TextStyle(
-                                    color: isActive
-                                        ? AppColors.primary
-                                        : AppColors.textSecondary,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                              title: Text(offer.title),
-                              subtitle: Text(
-                                'Valid until ${AppFormatters.formatDate(offer.validUntil)} • '
-                                '${isActive ? "Active" : "Expired"}',
-                                style: TextStyle(
-                                  color: isActive
-                                      ? AppColors.success
-                                      : AppColors.textSecondary,
-                                  fontWeight:
-                                      isActive ? FontWeight.w600 : FontWeight.w400,
-                                ),
-                              ),
-                              trailing: PopupMenuButton<String>(
-                                onSelected: (value) {
-                                  if (value == 'edit') {
-                                    _navigateToEditOffer(offer);
-                                  } else if (value == 'delete') {
-                                    _deleteOffer(offer);
-                                  }
-                                },
-                                itemBuilder: (_) => [
-                                  const PopupMenuItem(
-                                    value: 'edit',
-                                    child: Text('Edit'),
-                                  ),
-                                  const PopupMenuItem(
-                                    value: 'delete',
-                                    child: Text('Delete',
-                                        style: TextStyle(
-                                            color: AppColors.error)),
-                                  ),
-                                ],
+                      )
+                      .then((_) => _loadShop());
+                },
+              ),
+            )
+          : RefreshIndicator(
+              onRefresh: _loadShop,
+              child: StreamBuilder<List<OfferModel>>(
+                stream: _offerService.offersForShop(_shop!.id),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const LoadingView();
+                  }
+                  if (snapshot.hasError) {
+                    return EmptyStateCard(
+                      icon: Icons.error_outline,
+                      title: 'Error loading offers',
+                      subtitle: snapshot.error.toString(),
+                    );
+                  }
+                  final offers = snapshot.data ?? [];
+                  if (offers.isEmpty) {
+                    return EmptyStateCard(
+                      icon: Icons.local_offer_outlined,
+                      title: 'No offers yet',
+                      subtitle: 'Add your first offer to attract customers.',
+                      action: AppButton(
+                        label: 'Add offer',
+                        onPressed: _navigateToAddOffer,
+                      ),
+                    );
+                  }
+                  return ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: offers.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (_, i) {
+                      final offer = offers[i];
+                      final isActive = offer.isActive;
+                      return Card(
+                        child: ListTile(
+                          leading: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isActive
+                                  ? AppColors.primarySoft
+                                  : AppColors.background,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              offer.discount,
+                              style: TextStyle(
+                                color: isActive
+                                    ? AppColors.primary
+                                    : AppColors.textSecondary,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
                               ),
                             ),
-                          );
-                        },
+                          ),
+                          title: Text(offer.title),
+                          subtitle: Text(
+                            'Valid until ${AppFormatters.formatDate(offer.validUntil)} • '
+                            '${isActive ? "Active" : "Expired"}',
+                            style: TextStyle(
+                              color: isActive
+                                  ? AppColors.success
+                                  : AppColors.textSecondary,
+                              fontWeight: isActive
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
+                          ),
+                          trailing: PopupMenuButton<String>(
+                            onSelected: (value) {
+                              if (value == 'edit') {
+                                _navigateToEditOffer(offer);
+                              } else if (value == 'delete') {
+                                _deleteOffer(offer);
+                              }
+                            },
+                            itemBuilder: (_) => [
+                              const PopupMenuItem(
+                                value: 'edit',
+                                child: Text('Edit'),
+                              ),
+                              const PopupMenuItem(
+                                value: 'delete',
+                                child: Text(
+                                  'Delete',
+                                  style: TextStyle(color: AppColors.error),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       );
                     },
-                  ),
-                ),
+                  );
+                },
+              ),
+            ),
     );
   }
 }

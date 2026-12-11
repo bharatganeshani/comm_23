@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -109,8 +110,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         children: [
                           const AuthHeader(
                             title: 'Reset password',
-                            subtitle:
-                                'Enter your account email and we will send a reset link.',
+                            subtitle: 'Enter your account email and we will send a reset link.',
                           ),
                           const SizedBox(height: 24),
                           AppTextField(

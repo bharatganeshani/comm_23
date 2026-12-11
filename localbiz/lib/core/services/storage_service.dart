@@ -1,5 +1,6 @@
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../services/supabase_client.dart';
 
 class StorageService {
@@ -24,7 +25,9 @@ class StorageService {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final fileName = '${user.id}/$timestamp.jpg';
 
-      await supabase.storage.from(bucket).upload(
+      await supabase.storage
+          .from(bucket)
+          .upload(
             fileName,
             image.path,
             fileOptions: const FileOptions(upsert: true),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/services/interaction_service.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
@@ -90,7 +91,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: const Center(
-                child: Icon(Icons.inventory_2, size: 64, color: AppColors.textSecondary),
+                child: Icon(
+                  Icons.inventory_2,
+                  size: 64,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
           const SizedBox(height: 16),
@@ -107,9 +112,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     const SizedBox(height: 4),
                     Text(
                       widget.product.category,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -160,10 +164,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
           const SizedBox(height: 16),
           if (widget.product.description.isNotEmpty) ...[
-            Text(
-              'Description',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            Text('Description', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(
               widget.product.description,

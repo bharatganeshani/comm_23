@@ -1,12 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_theme.dart';
 
 class AuthHeader extends StatelessWidget {
-  const AuthHeader({
-    super.key,
-    required this.title,
-    required this.subtitle,
-  });
+  const AuthHeader({super.key, required this.title, required this.subtitle});
 
   final String title;
   final String subtitle;

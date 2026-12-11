@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/services/supabase_client.dart' show supabase;
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -49,7 +50,8 @@ class _ChatScreenState extends State<ChatScreen> {
         body: {'question': text},
       );
 
-      final answer = response.data?['answer'] as String? ?? 'No response received.';
+      final answer =
+          response.data?['answer'] as String? ?? 'No response received.';
 
       if (mounted) {
         setState(() {
@@ -61,10 +63,12 @@ class _ChatScreenState extends State<ChatScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _messages.add(ChatMessage(
-            text: 'The assistant is unavailable right now. Try again later.',
-            isUser: false,
-          ));
+          _messages.add(
+            ChatMessage(
+              text: 'The assistant is unavailable right now. Try again later.',
+              isUser: false,
+            ),
+          );
           _isLoading = false;
         });
         _scrollToBottom();
@@ -87,9 +91,7 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('LocalBiz Assistant'),
-      ),
+      appBar: AppBar(title: const Text('LocalBiz Assistant')),
       body: Column(
         children: [
           Expanded(
@@ -114,7 +116,10 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                   SizedBox(width: 12),
-                  Text('Thinking...', style: TextStyle(color: AppColors.textSecondary)),
+                  Text(
+                    'Thinking...',
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
                 ],
               ),
             ),
@@ -164,14 +169,20 @@ class _ChatBubble extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
-        mainAxisAlignment: message.isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: message.isUser
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!message.isUser) ...[
             CircleAvatar(
               radius: 16,
               backgroundColor: AppColors.primarySoft,
-              child: const Icon(Icons.smart_toy, size: 16, color: AppColors.primary),
+              child: const Icon(
+                Icons.smart_toy,
+                size: 16,
+                color: AppColors.primary,
+              ),
             ),
             const SizedBox(width: 8),
           ],
@@ -179,10 +190,16 @@ class _ChatBubble extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: message.isUser ? AppColors.primary : AppColors.background,
+                color: message.isUser
+                    ? AppColors.primary
+                    : AppColors.background,
                 borderRadius: BorderRadius.circular(16).copyWith(
-                  bottomLeft: message.isUser ? const Radius.circular(16) : const Radius.circular(4),
-                  bottomRight: message.isUser ? const Radius.circular(4) : const Radius.circular(16),
+                  bottomLeft: message.isUser
+                      ? const Radius.circular(16)
+                      : const Radius.circular(4),
+                  bottomRight: message.isUser
+                      ? const Radius.circular(4)
+                      : const Radius.circular(16),
                 ),
               ),
               child: Text(
@@ -199,7 +216,11 @@ class _ChatBubble extends StatelessWidget {
             CircleAvatar(
               radius: 16,
               backgroundColor: AppColors.primarySoft,
-              child: const Icon(Icons.person, size: 16, color: AppColors.primary),
+              child: const Icon(
+                Icons.person,
+                size: 16,
+                color: AppColors.primary,
+              ),
             ),
           ],
         ],

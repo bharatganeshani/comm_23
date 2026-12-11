@@ -1,14 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../core/theme/app_theme.dart';
 import '../../models/product_model.dart';
 import '../../core/utils/formatters.dart';
 
 class ProductCard extends StatelessWidget {
-  const ProductCard({
-    super.key,
-    required this.product,
-    this.onTap,
-  });
+  const ProductCard({super.key, required this.product, this.onTap});
 
   final ProductModel product;
   final VoidCallback? onTap;

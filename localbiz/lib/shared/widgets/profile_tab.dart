@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/theme/app_theme.dart';
 import '../../features/auth/services/auth_provider.dart';
 import '../../models/user_profile.dart';
@@ -70,7 +71,9 @@ class ProfileTab extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        profile.fullName.isNotEmpty ? profile.fullName : 'LocalBiz User',
+                        profile.fullName.isNotEmpty
+                            ? profile.fullName
+                            : 'LocalBiz User',
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                       const SizedBox(height: 4),
@@ -109,7 +112,10 @@ class ProfileTab extends StatelessWidget {
           child: Column(
             children: [
               ListTile(
-                leading: const Icon(Icons.phone_outlined, color: AppColors.textSecondary),
+                leading: const Icon(
+                  Icons.phone_outlined,
+                  color: AppColors.textSecondary,
+                ),
                 title: const Text('Phone number'),
                 subtitle: Text(
                   profile.phone.isNotEmpty ? profile.phone : 'Not provided',
@@ -117,7 +123,10 @@ class ProfileTab extends StatelessWidget {
               ),
               const Divider(height: 1),
               ListTile(
-                leading: const Icon(Icons.verified_user_outlined, color: AppColors.textSecondary),
+                leading: const Icon(
+                  Icons.verified_user_outlined,
+                  color: AppColors.textSecondary,
+                ),
                 title: const Text('Account role'),
                 subtitle: Text(profile.role.label),
               ),

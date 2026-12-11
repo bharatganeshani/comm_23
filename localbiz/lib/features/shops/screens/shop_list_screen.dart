@@ -1,5 +1,6 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../../../features/customer/widgets/category_chips.dart';
 import '../../../models/shop_model.dart';
 import '../../../shared/widgets/empty_state_card.dart';
@@ -47,8 +48,9 @@ class _ShopListScreenState extends State<ShopListScreen> {
     var shops = widget.shops;
     if (_selectedCategory != 'All') {
       shops = shops
-          .where((s) =>
-              s.category.toLowerCase() == _selectedCategory.toLowerCase())
+          .where(
+            (s) => s.category.toLowerCase() == _selectedCategory.toLowerCase(),
+          )
           .toList();
     }
     return shops;
@@ -85,20 +87,18 @@ class _ShopListScreenState extends State<ShopListScreen> {
                       if (widget.userPosition != null &&
                           shop.latitude != null &&
                           shop.longitude != null) {
-                        distanceKm = Geolocator.distanceBetween(
-                          widget.userPosition!.latitude,
-                          widget.userPosition!.longitude,
-                          shop.latitude!,
-                          shop.longitude!,
-                        ) /
+                        distanceKm =
+                            Geolocator.distanceBetween(
+                              widget.userPosition!.latitude,
+                              widget.userPosition!.longitude,
+                              shop.latitude!,
+                              shop.longitude!,
+                            ) /
                             1000;
                       }
                       return SizedBox(
                         height: 120,
-                        child: ShopCard(
-                          shop: shop,
-                          distanceKm: distanceKm,
-                        ),
+                        child: ShopCard(shop: shop, distanceKm: distanceKm),
                       );
                     },
                   ),

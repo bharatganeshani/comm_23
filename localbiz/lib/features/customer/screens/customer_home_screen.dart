@@ -1,5 +1,6 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../features/customer/widgets/category_chips.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
@@ -141,16 +142,19 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
     var shops = _shops;
     if (_selectedCategory != 'All') {
       shops = shops
-          .where((s) =>
-              s.category.toLowerCase() == _selectedCategory.toLowerCase())
+          .where(
+            (s) => s.category.toLowerCase() == _selectedCategory.toLowerCase(),
+          )
           .toList();
     }
     final q = _searchQuery.trim().toLowerCase();
     if (q.isNotEmpty) {
       shops = shops
-          .where((s) =>
-              s.shopName.toLowerCase().contains(q) ||
-              s.category.toLowerCase().contains(q))
+          .where(
+            (s) =>
+                s.shopName.toLowerCase().contains(q) ||
+                s.category.toLowerCase().contains(q),
+          )
           .toList();
     }
     return shops;
@@ -159,10 +163,8 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
   void _onShopTap(ShopModel shop) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => ShopDetailScreen(
-          shop: shop,
-          customerId: widget.profile.id,
-        ),
+        builder: (_) =>
+            ShopDetailScreen(shop: shop, customerId: widget.profile.id),
       ),
     );
   }
@@ -213,18 +215,17 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.smart_toy_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ChatScreen()),
-            ),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const ChatScreen())),
             tooltip: 'Ask Assistant',
           ),
         ],
       ),
       body: IndexedStack(index: _tabIndex, children: pages),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const ChatScreen()),
-        ),
+        onPressed: () =>
+            Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const ChatScreen())),
         tooltip: 'Ask Assistant',
         child: const Icon(Icons.smart_toy_rounded),
       ),
@@ -306,9 +307,8 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                   Expanded(
                     child: Text(
                       'Location access denied. Showing all shops without distance.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.warning,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: AppColors.warning),
                     ),
                   ),
                 ],
@@ -336,7 +336,8 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             const EmptyStateCard(
               icon: Icons.store_mall_directory_outlined,
               title: 'No nearby shops yet',
-              subtitle: 'Local shops will appear here as vendors join LocalBiz.',
+              subtitle:
+                  'Local shops will appear here as vendors join LocalBiz.',
             )
           else
             SizedBox(
@@ -351,12 +352,13 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                   if (_userPosition != null &&
                       shop.latitude != null &&
                       shop.longitude != null) {
-                    distanceKm = Geolocator.distanceBetween(
-                      _userPosition!.latitude,
-                      _userPosition!.longitude,
-                      shop.latitude!,
-                      shop.longitude!,
-                    ) /
+                    distanceKm =
+                        Geolocator.distanceBetween(
+                          _userPosition!.latitude,
+                          _userPosition!.longitude,
+                          shop.latitude!,
+                          shop.longitude!,
+                        ) /
                         1000;
                   }
                   return ShopCard(
@@ -385,8 +387,10 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                 scrollDirection: Axis.horizontal,
                 itemCount: _products.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (_, i) =>
-                    ProductCard(product: _products[i], onTap: () => _onProductTap(_products[i])),
+                itemBuilder: (_, i) => ProductCard(
+                  product: _products[i],
+                  onTap: () => _onProductTap(_products[i]),
+                ),
               ),
             ),
           const SizedBox(height: 24),

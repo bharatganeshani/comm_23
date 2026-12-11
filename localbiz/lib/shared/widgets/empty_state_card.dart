@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../core/theme/app_theme.dart';
 
 class EmptyStateCard extends StatelessWidget {
@@ -43,10 +44,7 @@ class EmptyStateCard extends StatelessWidget {
               style: Theme.of(context).textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),
-            if (action != null) ...[
-              const SizedBox(height: 14),
-              action!,
-            ],
+            if (action != null) ...[const SizedBox(height: 14), action!],
           ],
         ),
       ),

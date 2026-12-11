@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import 'core/theme/app_theme.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/auth/services/auth_provider.dart';
@@ -35,9 +36,7 @@ class _AuthGate extends StatelessWidget {
       case AuthStatus.initializing:
         return const Scaffold(
           backgroundColor: AppColors.surface,
-          body: Center(
-            child: CircularProgressIndicator(),
-          ),
+          body: Center(child: CircularProgressIndicator()),
         );
       case AuthStatus.unauthenticated:
         return const LoginScreen();

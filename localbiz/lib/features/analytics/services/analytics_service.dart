@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../../core/services/supabase_client.dart';
 import '../models/analytics_model.dart';
 import 'analytics_calculator.dart';
@@ -31,7 +32,8 @@ class AnalyticsService {
         if (interaction['event_type'] == 'product_view') {
           final productId = interaction['product_id'] as String?;
           if (productId != null) {
-            productViewCounts[productId] = (productViewCounts[productId] ?? 0) + 1;
+            productViewCounts[productId] =
+                (productViewCounts[productId] ?? 0) + 1;
           }
         }
       }
@@ -94,7 +96,8 @@ class AnalyticsService {
       final Set<String> vendorShopIds = {};
 
       for (final product in response) {
-        productNames[product['id'] as String] = product['product_name'] as String? ?? 'Unknown';
+        productNames[product['id'] as String] =
+            product['product_name'] as String? ?? 'Unknown';
         vendorShopIds.add(product['shop_id'] as String);
       }
 
@@ -102,11 +105,13 @@ class AnalyticsService {
       for (final entry in productViewCounts.entries) {
         final name = productNames[entry.key];
         if (name != null) {
-          topProducts.add(TopProduct(
-            productId: entry.key,
-            productName: name,
-            viewCount: entry.value,
-          ));
+          topProducts.add(
+            TopProduct(
+              productId: entry.key,
+              productName: name,
+              viewCount: entry.value,
+            ),
+          );
         }
       }
 

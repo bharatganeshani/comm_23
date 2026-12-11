@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
@@ -8,11 +9,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
 
 class OfferFormScreen extends StatefulWidget {
-  const OfferFormScreen({
-    super.key,
-    required this.shopId,
-    this.offer,
-  });
+  const OfferFormScreen({super.key, required this.shopId, this.offer});
 
   final String shopId;
   final OfferModel? offer;
@@ -91,9 +88,11 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(widget.offer == null
-                ? 'Offer created successfully'
-                : 'Offer updated successfully'),
+            content: Text(
+              widget.offer == null
+                  ? 'Offer created successfully'
+                  : 'Offer updated successfully',
+            ),
             backgroundColor: AppColors.success,
           ),
         );
@@ -118,9 +117,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
     final isEditing = widget.offer != null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(isEditing ? 'Edit Offer' : 'Add Offer'),
-      ),
+      appBar: AppBar(title: Text(isEditing ? 'Edit Offer' : 'Add Offer')),
       body: Form(
         key: _formKey,
         child: ListView(

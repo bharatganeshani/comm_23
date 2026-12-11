@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/services/supabase_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../features/analytics/screens/analytics_screen.dart';
@@ -50,10 +51,14 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
       int interactions = 0;
 
       if (shop != null) {
-        final productRows =
-            await supabase.from('products').select('id').eq('shop_id', shop.id);
-        final offerRows =
-            await supabase.from('offers').select('id').eq('shop_id', shop.id);
+        final productRows = await supabase
+            .from('products')
+            .select('id')
+            .eq('shop_id', shop.id);
+        final offerRows = await supabase
+            .from('offers')
+            .select('id')
+            .eq('shop_id', shop.id);
         final interactionRows = await supabase
             .from('interactions')
             .select('id')
@@ -86,9 +91,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
 
   Future<void> _navigateToCreateEditShop() async {
     final result = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => CreateEditShopScreen(shop: _shop),
-      ),
+      MaterialPageRoute(builder: (_) => CreateEditShopScreen(shop: _shop)),
     );
     if (result == true) {
       _loadVendorOverview();
@@ -193,7 +196,8 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
             EmptyStateCard(
               icon: Icons.storefront_outlined,
               title: 'No shop profile yet',
-              subtitle: 'Set up your storefront details to start listing products.',
+              subtitle:
+                  'Set up your storefront details to start listing products.',
               action: AppButton(
                 label: 'Create your shop',
                 onPressed: _navigateToCreateEditShop,
@@ -251,7 +255,8 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                          content: Text('Product management coming soon')),
+                        content: Text('Product management coming soon'),
+                      ),
                     );
                   },
                 ),
@@ -308,7 +313,8 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
             title: _enquiryCount == 0
                 ? 'No customer enquiries yet'
                 : '$_enquiryCount customer enquiries',
-            subtitle: 'Customer messages about your shop and products appear here.',
+            subtitle:
+                'Customer messages about your shop and products appear here.',
             action: AppButton(
               label: 'View enquiries',
               onPressed: () {

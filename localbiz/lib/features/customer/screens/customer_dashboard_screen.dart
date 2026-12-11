@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/services/supabase_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../models/offer_model.dart';
@@ -108,10 +109,12 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
   List<ShopModel> get _filteredShops {
     return _shops.where((shop) {
-      final matchesCategory = _selectedCategory == 'All' ||
+      final matchesCategory =
+          _selectedCategory == 'All' ||
           shop.category.toLowerCase() == _selectedCategory.toLowerCase();
       final q = _searchQuery.trim().toLowerCase();
-      final matchesQuery = q.isEmpty ||
+      final matchesQuery =
+          q.isEmpty ||
           shop.shopName.toLowerCase().contains(q) ||
           shop.category.toLowerCase().contains(q);
       return matchesCategory && matchesQuery;
@@ -227,7 +230,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             const EmptyStateCard(
               icon: Icons.store_mall_directory_outlined,
               title: 'No nearby shops yet',
-              subtitle: 'Local shops will appear here as vendors join LocalBiz.',
+              subtitle:
+                  'Local shops will appear here as vendors join LocalBiz.',
             )
           else
             SizedBox(

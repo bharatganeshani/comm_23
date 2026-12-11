@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../../core/services/supabase_client.dart';
 import '../../../models/enquiry_model.dart';
 
@@ -38,9 +39,7 @@ class EnquiryService {
         .stream(primaryKey: ['id'])
         .eq('vendor_id', vendorId)
         .order('created_at', ascending: false)
-        .map((data) => data
-            .map((e) => EnquiryModel.fromMap(e))
-            .toList());
+        .map((data) => data.map((e) => EnquiryModel.fromMap(e)).toList());
   }
 
   Stream<List<EnquiryModel>> enquiriesForCustomer(String customerId) {
@@ -49,9 +48,7 @@ class EnquiryService {
         .stream(primaryKey: ['id'])
         .eq('customer_id', customerId)
         .order('created_at', ascending: false)
-        .map((data) => data
-            .map((e) => EnquiryModel.fromMap(e))
-            .toList());
+        .map((data) => data.map((e) => EnquiryModel.fromMap(e)).toList());
   }
 
   Future<void> markReplied(String enquiryId) async {

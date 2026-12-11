@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../core/services/interaction_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/offer_model.dart';
@@ -80,15 +81,22 @@ class _OfferCardState extends State<OfferCard> {
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
-                  color: isActive ? AppColors.primarySoft : AppColors.background,
+                  color: isActive
+                      ? AppColors.primarySoft
+                      : AppColors.background,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   widget.offer.discount,
                   style: TextStyle(
-                    color: isActive ? AppColors.primary : AppColors.textSecondary,
+                    color: isActive
+                        ? AppColors.primary
+                        : AppColors.textSecondary,
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
                   ),
@@ -116,9 +124,14 @@ class _OfferCardState extends State<OfferCard> {
                     ),
                     const SizedBox(height: 4),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
-                        color: isActive ? AppColors.success.withValues(alpha: 0.1) : AppColors.textSecondary.withValues(alpha: 0.1),
+                        color: isActive
+                            ? AppColors.success.withValues(alpha: 0.1)
+                            : AppColors.textSecondary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -126,7 +139,9 @@ class _OfferCardState extends State<OfferCard> {
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
-                          color: isActive ? AppColors.success : AppColors.textSecondary,
+                          color: isActive
+                              ? AppColors.success
+                              : AppColors.textSecondary,
                         ),
                       ),
                     ),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../features/customer/widgets/customer_search_bar.dart';
 import '../../../features/products/services/product_service.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
@@ -118,14 +119,14 @@ class _SearchScreenState extends State<SearchScreen> {
             child: _isLoading
                 ? const LoadingView()
                 : _query.isEmpty
-                    ? const EmptyStateCard(
-                        icon: Icons.search_outlined,
-                        title: 'Search for shops or products',
-                        subtitle: 'Type a name, category, or keyword to begin.',
-                      )
-                    : _tabIndex == 0
-                        ? _buildShopsTab()
-                        : _buildProductsTab(),
+                ? const EmptyStateCard(
+                    icon: Icons.search_outlined,
+                    title: 'Search for shops or products',
+                    subtitle: 'Type a name, category, or keyword to begin.',
+                  )
+                : _tabIndex == 0
+                ? _buildShopsTab()
+                : _buildProductsTab(),
           ),
         ],
       ),
@@ -154,10 +155,8 @@ class _SearchScreenState extends State<SearchScreen> {
             if (profile != null) {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => ShopDetailScreen(
-                    shop: shop,
-                    customerId: profile.id,
-                  ),
+                  builder: (_) =>
+                      ShopDetailScreen(shop: shop, customerId: profile.id),
                 ),
               );
             }

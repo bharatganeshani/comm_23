@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../models/shop_model.dart';
 
@@ -75,7 +76,9 @@ class ShopCard extends StatelessWidget {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      shop.address.isNotEmpty ? shop.address : 'Nearby location',
+                      shop.address.isNotEmpty
+                          ? shop.address
+                          : 'Nearby location',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall,

@@ -1,18 +1,16 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../../models/user_profile.dart';
 import 'auth_service.dart';
 
-enum AuthStatus {
-  initializing,
-  unauthenticated,
-  authenticated,
-}
+enum AuthStatus { initializing, unauthenticated, authenticated }
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider({AuthService? authService})
-      : _authService = authService ?? AuthService() {
+    : _authService = authService ?? AuthService() {
     _init();
   }
 
@@ -77,10 +75,7 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> signIn({
-    required String email,
-    required String password,
-  }) async {
+  Future<bool> signIn({required String email, required String password}) async {
     _isBusy = true;
     _errorMessage = null;
     notifyListeners();

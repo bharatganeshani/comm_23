@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../models/enquiry_model.dart';
@@ -9,7 +10,8 @@ class CustomerEnquiriesScreen extends StatefulWidget {
   const CustomerEnquiriesScreen({super.key});
 
   @override
-  State<CustomerEnquiriesScreen> createState() => _CustomerEnquiriesScreenState();
+  State<CustomerEnquiriesScreen> createState() =>
+      _CustomerEnquiriesScreenState();
 }
 
 class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
@@ -68,7 +70,9 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
                               Expanded(
                                 child: Text(
                                   enquiry.shopName!,
-                                  style: Theme.of(context).textTheme.titleMedium,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),

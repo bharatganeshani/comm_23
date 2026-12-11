@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../features/analytics/services/analytics_service.dart';
 import '../../../features/analytics/models/analytics_model.dart';
@@ -69,48 +70,45 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       body: _isLoading
           ? const LoadingView(message: 'Loading analytics...')
           : _errorMessage != null
-              ? EmptyStateCard(
-                  icon: Icons.error_outline,
-                  title: 'Failed to load analytics',
-                  subtitle: _errorMessage!,
-                  action: AppButton(
-                    label: 'Retry',
-                    onPressed: _loadAnalytics,
-                  ),
-                )
-              : _analyticsData == null || !_analyticsData!.hasData
-                  ? const EmptyStateCard(
-                      icon: Icons.analytics_outlined,
-                      title: 'No activity yet',
-                      subtitle: 'Views appear here when customers open your shop.',
-                    )
-                  : RefreshIndicator(
-                      onRefresh: _loadAnalytics,
-                      child: ListView(
-                        padding: const EdgeInsets.all(16),
-                        children: [
-                          _buildSummaryCards(),
-                          const SizedBox(height: 24),
-                          _buildConversionRateCard(),
-                          const SizedBox(height: 24),
-                          SectionHeader(title: 'Daily Shop Views (Last 7 Days)'),
-                          const SizedBox(height: 12),
-                          _buildLineChart(),
-                          const SizedBox(height: 24),
-                          SectionHeader(title: 'Top 5 Products by Views'),
-                          const SizedBox(height: 12),
-                          _buildTopProductsChart(),
-                          const SizedBox(height: 24),
-                          SectionHeader(title: 'Event Breakdown'),
-                          const SizedBox(height: 12),
-                          _buildPieChart(),
-                          const SizedBox(height: 24),
-                          SectionHeader(title: 'Peak Hours (24h)'),
-                          const SizedBox(height: 12),
-                          _buildHourlyChart(),
-                        ],
-                      ),
-                    ),
+          ? EmptyStateCard(
+              icon: Icons.error_outline,
+              title: 'Failed to load analytics',
+              subtitle: _errorMessage!,
+              action: AppButton(label: 'Retry', onPressed: _loadAnalytics),
+            )
+          : _analyticsData == null || !_analyticsData!.hasData
+          ? const EmptyStateCard(
+              icon: Icons.analytics_outlined,
+              title: 'No activity yet',
+              subtitle: 'Views appear here when customers open your shop.',
+            )
+          : RefreshIndicator(
+              onRefresh: _loadAnalytics,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  _buildSummaryCards(),
+                  const SizedBox(height: 24),
+                  _buildConversionRateCard(),
+                  const SizedBox(height: 24),
+                  SectionHeader(title: 'Daily Shop Views (Last 7 Days)'),
+                  const SizedBox(height: 12),
+                  _buildLineChart(),
+                  const SizedBox(height: 24),
+                  SectionHeader(title: 'Top 5 Products by Views'),
+                  const SizedBox(height: 12),
+                  _buildTopProductsChart(),
+                  const SizedBox(height: 24),
+                  SectionHeader(title: 'Event Breakdown'),
+                  const SizedBox(height: 12),
+                  _buildPieChart(),
+                  const SizedBox(height: 24),
+                  SectionHeader(title: 'Peak Hours (24h)'),
+                  const SizedBox(height: 12),
+                  _buildHourlyChart(),
+                ],
+              ),
+            ),
     );
   }
 
@@ -164,17 +162,29 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 color: AppColors.primarySoft,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.trending_up, color: AppColors.primary, size: 24),
+              child: const Icon(
+                Icons.trending_up,
+                color: AppColors.primary,
+                size: 24,
+              ),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Conversion Rate', style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                  const Text(
+                    'Conversion Rate',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Text(
-                    rate != null ? '${rate.toStringAsFixed(1)}%' : 'No views yet',
+                    rate != null
+                        ? '${rate.toStringAsFixed(1)}%'
+                        : 'No views yet',
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w700,
@@ -184,7 +194,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   if (rate != null)
                     Text(
                       '${_analyticsData!.totalEnquiries} enquiries / ${_analyticsData!.totalShopViews} shop views',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                 ],
               ),
@@ -197,7 +210,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   Widget _buildLineChart() {
     final dailyViews = _analyticsData!.dailyShopViews;
-    final maxY = dailyViews.map((d) => d.count).fold(0, (a, b) => a > b ? a : b);
+    final maxY = dailyViews
+        .map((d) => d.count)
+        .fold(0, (a, b) => a > b ? a : b);
     final maxYFinal = (maxY == 0) ? 10 : (maxY * 1.2).ceil();
 
     return SizedBox(
@@ -210,28 +225,34 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               gridData: FlGridData(
                 show: true,
                 drawVerticalLine: false,
-                getDrawingHorizontalLine: (value) => FlLine(
-                  color: AppColors.border,
-                  strokeWidth: 1,
-                ),
+                getDrawingHorizontalLine: (value) =>
+                    FlLine(color: AppColors.border, strokeWidth: 1),
               ),
               titlesData: FlTitlesData(
                 show: true,
-                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                rightTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                topTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: 30,
                     interval: 1,
                     getTitlesWidget: (value, meta) {
-                      if (value.toInt() >= dailyViews.length) return const SizedBox();
+                      if (value.toInt() >= dailyViews.length)
+                        return const SizedBox();
                       final date = dailyViews[value.toInt()].date;
                       return Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
                           DateFormat('E').format(date),
-                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       );
                     },
@@ -247,7 +268,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         padding: const EdgeInsets.only(right: 8),
                         child: Text(
                           value.toInt().toString(),
-                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       );
                     },
@@ -270,12 +294,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   isStrokeCapRound: true,
                   dotData: FlDotData(
                     show: true,
-                    getDotPainter: (spot, percent, barData, index) => FlDotCirclePainter(
-                      radius: 4,
-                      color: AppColors.primary,
-                      strokeWidth: 2,
-                      strokeColor: AppColors.surface,
-                    ),
+                    getDotPainter: (spot, percent, barData, index) =>
+                        FlDotCirclePainter(
+                          radius: 4,
+                          color: AppColors.primary,
+                          strokeWidth: 2,
+                          strokeColor: AppColors.surface,
+                        ),
                   ),
                   belowBarData: BarAreaData(
                     show: true,
@@ -318,26 +343,32 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               gridData: FlGridData(
                 show: true,
                 drawVerticalLine: false,
-                getDrawingHorizontalLine: (value) => FlLine(
-                  color: AppColors.border,
-                  strokeWidth: 1,
-                ),
+                getDrawingHorizontalLine: (value) =>
+                    FlLine(color: AppColors.border, strokeWidth: 1),
               ),
               titlesData: FlTitlesData(
                 show: true,
-                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                rightTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                topTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: 60,
                     getTitlesWidget: (value, meta) {
-                      if (value.toInt() >= topProducts.length) return const SizedBox();
+                      if (value.toInt() >= topProducts.length)
+                        return const SizedBox();
                       return Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
                           topProducts[value.toInt()].productName,
-                          style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: AppColors.textSecondary,
+                          ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -354,7 +385,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         padding: const EdgeInsets.only(right: 8),
                         child: Text(
                           value.toInt().toString(),
-                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       );
                     },
@@ -370,7 +404,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       toY: e.value.viewCount.toDouble(),
                       color: AppColors.success,
                       width: 20,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(4),
+                      ),
                     ),
                   ],
                 );
@@ -406,7 +442,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         value: e.value.toDouble(),
         title: '${percentage.toStringAsFixed(1)}%',
         radius: 60,
-        titleStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white),
+        titleStyle: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
         badgeWidget: _BadgeLabel(label: e.key, color: _getEventColor(e.key)),
         badgePositionPercentageOffset: 1.3,
       );
@@ -456,7 +496,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             const SizedBox(width: 6),
             Text(
               '${_formatEventName(e.key)}: ${e.value} (${percentage.toStringAsFixed(1)}%)',
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
             ),
           ],
         );
@@ -481,15 +524,17 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               gridData: FlGridData(
                 show: true,
                 drawVerticalLine: false,
-                getDrawingHorizontalLine: (value) => FlLine(
-                  color: AppColors.border,
-                  strokeWidth: 1,
-                ),
+                getDrawingHorizontalLine: (value) =>
+                    FlLine(color: AppColors.border, strokeWidth: 1),
               ),
               titlesData: FlTitlesData(
                 show: true,
-                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                rightTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                topTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
@@ -501,7 +546,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
                           '${value.toInt()}:00',
-                          style: const TextStyle(fontSize: 9, color: AppColors.textSecondary),
+                          style: const TextStyle(
+                            fontSize: 9,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       );
                     },
@@ -516,7 +564,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         padding: const EdgeInsets.only(right: 8),
                         child: Text(
                           value.toInt().toString(),
-                          style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       );
                     },
@@ -532,7 +583,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       toY: e.value.toDouble(),
                       color: AppColors.warning,
                       width: 10,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(2),
+                      ),
                     ),
                   ],
                 );
@@ -620,7 +673,10 @@ class _StatCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               label,
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
             ),
           ],
         ),
@@ -645,7 +701,11 @@ class _BadgeLabel extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w600, color: Colors.white),
+        style: const TextStyle(
+          fontSize: 8,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
       ),
     );
   }

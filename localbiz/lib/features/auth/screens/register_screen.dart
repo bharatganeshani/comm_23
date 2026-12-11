@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
 import '../../../models/user_profile.dart';
@@ -129,7 +130,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       hint: 'Alex Johnson',
                       prefixIcon: Icons.person_outline_rounded,
                       textInputAction: TextInputAction.next,
-                      validator: (v) => AppValidators.requiredField(v, 'Full name'),
+                      validator: (v) =>
+                          AppValidators.requiredField(v, 'Full name'),
                     ),
                     const SizedBox(height: 14),
                     AppTextField(
@@ -169,8 +171,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       prefixIcon: Icons.lock_outline_rounded,
                       isPassword: true,
                       textInputAction: TextInputAction.done,
-                      validator: (v) =>
-                          AppValidators.confirmPassword(v, _passwordController.text),
+                      validator: (v) => AppValidators.confirmPassword(
+                        v,
+                        _passwordController.text,
+                      ),
                     ),
                     const SizedBox(height: 22),
                     AppButton(

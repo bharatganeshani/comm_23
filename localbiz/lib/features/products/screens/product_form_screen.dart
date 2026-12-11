@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/services/storage_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
@@ -8,11 +9,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
 
 class ProductFormScreen extends StatefulWidget {
-  const ProductFormScreen({
-    super.key,
-    required this.shopId,
-    this.product,
-  });
+  const ProductFormScreen({super.key, required this.shopId, this.product});
 
   final String shopId;
   final ProductModel? product;
@@ -109,9 +106,11 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(widget.product == null
-                ? 'Product created successfully'
-                : 'Product updated successfully'),
+            content: Text(
+              widget.product == null
+                  ? 'Product created successfully'
+                  : 'Product updated successfully',
+            ),
             backgroundColor: AppColors.success,
           ),
         );
@@ -136,9 +135,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     final isEditing = widget.product != null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(isEditing ? 'Edit Product' : 'Add Product'),
-      ),
+      appBar: AppBar(title: Text(isEditing ? 'Edit Product' : 'Add Product')),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -200,8 +197,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               label: 'Price',
               hint: 'e.g., 299.99',
               prefixIcon: Icons.currency_rupee_outlined,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               validator: AppValidators.price,
             ),
             const SizedBox(height: 16),
