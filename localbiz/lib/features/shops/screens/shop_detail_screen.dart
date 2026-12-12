@@ -1,8 +1,9 @@
 import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../core/services/interaction_service.dart';
+import '../../../widgets/area_map.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../../features/offers/services/offer_service.dart';
@@ -145,29 +146,11 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 12),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: SizedBox(
-            height: 200,
-            child: GoogleMap(
-              initialCameraPosition: CameraPosition(
-                target: LatLng(lat, lng),
-                zoom: 15,
-              ),
-              markers: {
-                Marker(
-                  markerId: MarkerId(widget.shop.id),
-                  position: LatLng(lat, lng),
-                  infoWindow: InfoWindow(title: widget.shop.shopName),
-                ),
-              },
-              onMapCreated: (controller) {},
-              myLocationEnabled: false,
-              myLocationButtonEnabled: false,
-              zoomControlsEnabled: false,
-              mapToolbarEnabled: false,
-            ),
-          ),
+        AreaMap(
+          center: LatLng(lat, lng),
+          shops: [widget.shop],
+          zoom: 16.0,
+          height: 200,
         ),
         const SizedBox(height: 8),
         Align(
