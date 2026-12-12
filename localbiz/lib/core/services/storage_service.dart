@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -7,39 +8,16 @@ class StorageService {
   final ImagePicker _picker = ImagePicker();
 
   Future<String?> pickAndUpload(String bucket) async {
-    try {
-      final user = supabase.auth.currentUser;
-      if (user == null) {
-        throw Exception('User not authenticated');
-      }
+    final picked = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 75,
+    );
+    if (picked == null) return null; // user cancelled
 
-      final XFile? image = await _picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 75,
-      );
+    final userId = supabase.auth.currentUser!.id;
+    final path = '$userId/${DateTime.now().millisecondsSinceEpoch}.jpg';
 
-      if (image == null) {
-        return null;
-      }
-
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final fileName = '${user.id}/$timestamp.jpg';
-
-      await supabase.storage
-          .from(bucket)
-          .upload(
-            fileName,
-            image.path,
-            fileOptions: const FileOptions(upsert: true),
-          );
-
-      final publicUrl = supabase.storage.from(bucket).getPublicUrl(fileName);
-      return publicUrl;
-    } on StorageException catch (e) {
-      throw Exception('Failed to upload image: ${e.message}');
-    } catch (e) {
-      if (e is Exception) rethrow;
-      throw Exception('Failed to upload image: $e');
-    }
+    await supabase.storage.from(bucket).upload(path, File(picked.path));
+    return supabase.storage.from(bucket).getPublicUrl(path);
   }
 }
