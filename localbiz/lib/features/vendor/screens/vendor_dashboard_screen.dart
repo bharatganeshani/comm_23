@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/services/supabase_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../features/analytics/screens/analytics_screen.dart';
+import '../../../features/support/support_screen.dart';
 import '../../../features/vendor/screens/create_edit_shop_screen.dart';
 import '../../../features/vendor/services/shop_service.dart';
 import '../../../features/products/screens/vendor_products_screen.dart';
@@ -131,6 +132,15 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
             const Text('LocalBiz Vendor'),
           ],
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.help_outline_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SupportScreen()),
+            ),
+            tooltip: 'Help',
+          ),
+        ],
       ),
       body: IndexedStack(index: _tabIndex, children: pages),
       bottomNavigationBar: Container(
@@ -277,6 +287,15 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
             title: 'Manage offers',
             subtitle: '$_offerCount active promotions',
             onTap: () => setState(() => _tabIndex = 2),
+          ),
+          const SizedBox(height: 10),
+          VendorActionTile(
+            icon: Icons.help_outline_rounded,
+            title: 'Help assistant',
+            subtitle: 'Ask about managing your shop',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SupportScreen()),
+            ),
           ),
           const SizedBox(height: 22),
           SectionHeader(
