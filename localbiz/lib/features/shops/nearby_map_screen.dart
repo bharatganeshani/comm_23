@@ -7,10 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/services/location_service.dart';
+import '../../../features/support/support_screen.dart';
 import '../../../features/vendor/services/shop_service.dart';
 import '../../../models/shop_model.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../widgets/language_switch.dart';
+import '../../../widgets/theme_switch.dart';
 
 class NearbyMapScreen extends StatefulWidget {
   const NearbyMapScreen({super.key});
@@ -331,6 +334,15 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
               onPressed: _animateToCurrentLocation,
               tooltip: 'Center on me',
             ),
+          IconButton(
+            icon: const Icon(Icons.help_outline_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SupportScreen()),
+            ),
+            tooltip: 'Help Assistant',
+          ),
+          const LanguageSwitch(),
+          const ThemeSwitch(),
         ],
       ),
       body: Column(

@@ -12,6 +12,7 @@ import '../../../features/shops/screens/shop_list_screen.dart';
 import '../../../features/shops/screens/search_screen.dart';
 import '../../../features/shops/screens/product_detail_screen.dart';
 import '../../../features/shops/nearby_map_screen.dart';
+import '../../../features/support/support_screen.dart';
 import '../../../features/vendor/services/shop_service.dart';
 import '../../../models/offer_model.dart';
 import '../../../models/product_model.dart';
@@ -24,6 +25,8 @@ import '../../../shared/widgets/profile_tab.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/shop_card.dart';
 import '../../enquiries/screens/customer_enquiries_screen.dart';
+import '../../../widgets/language_switch.dart';
+import '../../../widgets/theme_switch.dart';
 
 class CustomerHomeScreen extends StatefulWidget {
   const CustomerHomeScreen({super.key, required this.profile});
@@ -222,11 +225,14 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             tooltip: 'Nearby Map',
           ),
           IconButton(
-            icon: const Icon(Icons.smart_toy_outlined),
-            onPressed: () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const ChatScreen())),
-            tooltip: 'Ask Assistant',
+            icon: const Icon(Icons.help_outline_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SupportScreen()),
+            ),
+            tooltip: 'Help Assistant',
           ),
+          const LanguageSwitch(),
+          const ThemeSwitch(),
         ],
       ),
       body: IndexedStack(index: _tabIndex, children: pages),

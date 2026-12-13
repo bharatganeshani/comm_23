@@ -16,6 +16,8 @@ import '../../../shared/widgets/profile_tab.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../widgets/vendor_action_tile.dart';
 import '../widgets/vendor_stat_card.dart';
+import '../../../widgets/language_switch.dart';
+import '../../../widgets/theme_switch.dart';
 
 class VendorDashboardScreen extends StatefulWidget {
   const VendorDashboardScreen({super.key, required this.profile});
@@ -147,6 +149,8 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
             ),
             tooltip: 'Help',
           ),
+          const LanguageSwitch(),
+          const ThemeSwitch(),
         ],
       ),
       body: IndexedStack(index: _tabIndex, children: _pages),
