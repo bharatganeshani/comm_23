@@ -18,18 +18,49 @@ class App extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => ThemeController()),
       ],
-      child: Consumer<ThemeController>(
-        builder: (context, themeController, _) {
-          return MaterialApp(
-            title: 'LocalBiz',
+      child: const _AppInitializer(),
+    );
+  }
+}
+
+class _AppInitializer extends StatefulWidget {
+  const _AppInitializer();
+
+  @override
+  State<_AppInitializer> createState() => _AppInitializerState();
+}
+
+class _AppInitializerState extends State<_AppInitializer> {
+  late final ThemeController _themeController;
+
+  @override
+  void initState() {
+    super.initState();
+    _themeController = context.read<ThemeController>();
+    _themeController.initialize();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<ThemeController>(
+      builder: (context, themeController, _) {
+        if (!themeController.initialized) {
+          return const MaterialApp(
             debugShowCheckedModeBanner: false,
-            theme: AppTheme.light as ThemeData?,
-            darkTheme: AppTheme.dark as ThemeData?,
-            themeMode: themeController.mode as ThemeMode?,
-            home: const _AuthGate(),
+            home: Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            ),
           );
-        },
-      ),
+        }
+        return MaterialApp(
+          title: 'LocalBiz',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light as ThemeData?,
+          darkTheme: AppTheme.dark as ThemeData?,
+          themeMode: themeController.mode as ThemeMode?,
+          home: const _AuthGate(),
+        );
+      },
     );
   }
 }
