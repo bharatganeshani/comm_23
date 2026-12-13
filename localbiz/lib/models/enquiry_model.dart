@@ -1,0 +1,51 @@
+class EnquiryModel {
+  const EnquiryModel({
+    required this.id,
+    required this.shopId,
+    required this.customerId,
+    required this.vendorId,
+    required this.message,
+    required this.status,
+    required this.createdAt,
+    this.productId,
+    this.productName,
+    this.shopName,
+  });
+
+  final String id;
+  final String shopId;
+  final String? productId;
+  final String customerId;
+  final String vendorId;
+  final String message;
+  final String status;
+  final DateTime createdAt;
+  final String? productName;
+  final String? shopName;
+
+  factory EnquiryModel.fromMap(Map<String, dynamic> map) {
+    return EnquiryModel(
+      id: map['id'] as String,
+      shopId: map['shop_id'] as String,
+      productId: map['product_id'] as String?,
+      customerId: map['customer_id'] as String,
+      vendorId: map['vendor_id'] as String,
+      message: (map['message'] as String?) ?? '',
+      status: (map['status'] as String?) ?? 'open',
+      createdAt: DateTime.tryParse(map['created_at'].toString()) ?? DateTime.now(),
+      productName: map['product_name'] as String?,
+      shopName: map['shop_name'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'shop_id': shopId,
+      'product_id': productId,
+      'customer_id': customerId,
+      'vendor_id': vendorId,
+      'message': message,
+      'status': status,
+    };
+  }
+}
