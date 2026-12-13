@@ -86,7 +86,7 @@ class _SupportScreenState extends State<SupportScreen> {
         setState(() {
           _messages.add({
             'role': 'assistant',
-            'content': 'The assistant took too long to respond. Please try again.',
+            'content': 'The help assistant took too long. Try again.',
             'created_at': DateTime.now().toIso8601String()
           });
           _isSending = false;
@@ -95,18 +95,26 @@ class _SupportScreenState extends State<SupportScreen> {
       }
     } catch (e) {
       if (mounted) {
+        String errorMessage;
+        final errorStr = e.toString().toLowerCase();
+        if (errorStr.contains('not signed in') || errorStr.contains('unauthorized')) {
+          errorMessage = 'You need to sign in to use the help assistant.';
+        } else if (errorStr.contains('limit')) {
+          errorMessage = "You've reached the rate limit. Try again later.";
+        } else if (errorStr.contains('network') || errorStr.contains('connection')) {
+          errorMessage = 'Network error. Check your connection and try again.';
+        } else {
+          errorMessage = 'The help assistant is unavailable right now.';
+        }
         setState(() {
           _messages.add({
             'role': 'assistant',
-            'content': 'The help assistant is unavailable right now.',
+            'content': errorMessage,
             'created_at': DateTime.now().toIso8601String()
           });
           _isSending = false;
         });
         _scrollToBottom();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
-        );
       }
     }
   }
