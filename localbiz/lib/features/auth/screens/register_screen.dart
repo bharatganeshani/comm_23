@@ -8,6 +8,7 @@ import '../../../shared/widgets/app_text_field.dart';
 import '../services/auth_provider.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/role_selector.dart';
+import '../../../widgets/theme_switch.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -56,7 +57,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(auth.errorMessage!),
-            backgroundColor: AppColors.error,
+            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
@@ -67,15 +68,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Verify your email'),
+          title: Text(
+            'Verify your email',
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurface,
+              fontFamily: 'Fraunces',
+            ),
+          ),
           content: Text(
             'We sent a verification link to ${_emailController.text.trim()}. '
             'Please verify your email and then sign in.',
+            style: TextStyle(
+              color: Theme.of(context).textTheme.bodyMedium?.color,
+              fontFamily: 'InstrumentSans',
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('OK'),
+              child: Text(
+                'OK',
+                style: TextStyle(color: Theme.of(context).colorScheme.primary),
+              ),
             ),
           ],
         ),
@@ -84,7 +98,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
         Navigator.of(context).pop();
       }
     } else {
-      // Authenticated immediately; pop back to root AuthGate.
       Navigator.of(context).popUntil((route) => route.isFirst);
     }
   }
@@ -94,13 +107,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final isBusy = context.watch<AuthProvider>().isBusy;
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: Icon(Icons.arrow_back_rounded, color: Theme.of(context).colorScheme.onSurface),
           onPressed: isBusy ? null : () => Navigator.of(context).pop(),
         ),
+        actions: const [ThemeSwitch()],
       ),
       body: SafeArea(
         child: Center(
@@ -113,7 +127,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const AuthHeader(
+                    AuthHeader(
                       title: 'Create your account',
                       subtitle: 'Join LocalBiz as a customer or local vendor.',
                     ),

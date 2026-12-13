@@ -123,7 +123,6 @@ class _SearchScreenState extends State<SearchScreen> {
                 ? const LoadingView()
                 : _query.isEmpty
                     ? const EmptyStateCard(
-                        icon: Icons.search_outlined,
                         title: 'Search for shops or products',
                         subtitle: 'Type a name, category, or keyword to begin.',
                       )
@@ -139,7 +138,6 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildShopsTab() {
     if (_shops.isEmpty) {
       return const EmptyStateCard(
-        icon: Icons.store_outlined,
         title: 'No shops found',
         subtitle: 'Try a different search term.',
       );
@@ -174,7 +172,6 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildProductsTab() {
     if (_products.isEmpty) {
       return const EmptyStateCard(
-        icon: Icons.inventory_2_outlined,
         title: 'No products found',
         subtitle: 'Try a different search term.',
       );

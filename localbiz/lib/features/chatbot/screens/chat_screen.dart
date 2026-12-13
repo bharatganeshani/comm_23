@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../../../core/services/supabase_client.dart' show supabase;
-import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
 
@@ -88,7 +87,28 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('LocalBiz Assistant'),
+        title: Text(
+          'LocalBiz Assistant',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontFamily: 'Fraunces',
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).textTheme.titleLarge?.color,
+              ),
+        ),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.contact_support_outlined, color: Theme.of(context).colorScheme.onSurface),
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Contact the team'),
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                ),
+              );
+            },
+            tooltip: 'Contact the team',
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -104,22 +124,35 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
           if (_isLoading)
-            const Padding(
-              padding: EdgeInsets.all(16),
+            Padding(
+              padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
                   SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.primary),
+                    ),
                   ),
-                  SizedBox(width: 12),
-                  Text('Thinking...', style: TextStyle(color: AppColors.textSecondary)),
+                  const SizedBox(width: 12),
+                  Text(
+                    'Thinking...',
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodySmall?.color,
+                      fontFamily: 'InstrumentSans',
+                    ),
+                  ),
                 ],
               ),
             ),
-          Padding(
+          Container(
             padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardTheme.color,
+              border: Border(top: BorderSide(color: Theme.of(context).dividerTheme.color ?? Colors.transparent)),
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -130,6 +163,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     prefixIcon: Icons.chat_bubble_outline_rounded,
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _sendMessage(),
+                    maxLength: 500,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -161,17 +195,22 @@ class _ChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isUser = message.isUser;
+    final bubbleColor = isUser ? Theme.of(context).colorScheme.primary : Theme.of(context).cardTheme.color;
+    final textColor = isUser ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color;
+    final borderColor = isUser ? Theme.of(context).colorScheme.primary : Theme.of(context).dividerTheme.color;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
-        mainAxisAlignment: message.isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (!message.isUser) ...[
+          if (!isUser) ...[
             CircleAvatar(
               radius: 16,
-              backgroundColor: AppColors.primarySoft,
-              child: const Icon(Icons.smart_toy, size: 16, color: AppColors.primary),
+              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+              child: Icon(Icons.smart_toy, size: 16, color: Theme.of(context).colorScheme.primary),
             ),
             const SizedBox(width: 8),
           ],
@@ -179,27 +218,29 @@ class _ChatBubble extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: message.isUser ? AppColors.primary : AppColors.background,
-                borderRadius: BorderRadius.circular(16).copyWith(
-                  bottomLeft: message.isUser ? const Radius.circular(16) : const Radius.circular(4),
-                  bottomRight: message.isUser ? const Radius.circular(4) : const Radius.circular(16),
+                color: bubbleColor,
+                border: Border.all(color: borderColor ?? Colors.transparent, width: 1),
+                borderRadius: BorderRadius.circular(12).copyWith(
+                  bottomLeft: isUser ? const Radius.circular(12) : const Radius.circular(4),
+                  bottomRight: isUser ? const Radius.circular(4) : const Radius.circular(12),
                 ),
               ),
               child: Text(
                 message.text,
                 style: TextStyle(
-                  color: message.isUser ? Colors.white : AppColors.textPrimary,
+                  color: textColor,
                   fontSize: 14,
+                  fontFamily: 'InstrumentSans',
                 ),
               ),
             ),
           ),
-          if (message.isUser) ...[
+          if (isUser) ...[
             const SizedBox(width: 8),
             CircleAvatar(
               radius: 16,
-              backgroundColor: AppColors.primarySoft,
-              child: const Icon(Icons.person, size: 16, color: AppColors.primary),
+              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+              child: Icon(Icons.person, size: 16, color: Theme.of(context).colorScheme.primary),
             ),
           ],
         ],

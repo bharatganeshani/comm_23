@@ -1,5 +1,4 @@
-import 'package:material_ui/material_ui.dart';
-import '../../../core/theme/app_theme.dart';
+import 'package:flutter/material.dart';
 
 class CategoryChips extends StatelessWidget {
   const CategoryChips({
@@ -29,15 +28,16 @@ class CategoryChips extends StatelessWidget {
             selected: selected,
             onSelected: (_) => onSelected(category),
             showCheckmark: false,
-            backgroundColor: AppColors.surface,
-            selectedColor: AppColors.primary,
+            backgroundColor: Theme.of(context).cardTheme.color,
+            selectedColor: Theme.of(context).colorScheme.primary,
             side: BorderSide(
-              color: selected ? AppColors.primary : AppColors.border,
+              color: selected ? Theme.of(context).colorScheme.primary : Theme.of(context).dividerTheme.color ?? Colors.transparent,
             ),
             labelStyle: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: selected ? Colors.white : AppColors.textPrimary,
+              color: selected ? Colors.white : Theme.of(context).textTheme.titleMedium?.color,
+              fontFamily: 'InstrumentSans',
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),

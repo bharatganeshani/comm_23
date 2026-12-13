@@ -8,7 +8,6 @@ void main() {
       const MaterialApp(
         home: Scaffold(
           body: EmptyStateCard(
-            icon: Icons.store_outlined,
             title: 'No shops yet',
             subtitle: 'Local shops will appear here.',
           ),
@@ -18,7 +17,6 @@ void main() {
 
     expect(find.text('No shops yet'), findsOneWidget);
     expect(find.text('Local shops will appear here.'), findsOneWidget);
-    expect(find.byIcon(Icons.store_outlined), findsOneWidget);
   });
 
   testWidgets('EmptyStateCard renders action when provided', (WidgetTester tester) async {
@@ -28,13 +26,10 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: EmptyStateCard(
-            icon: Icons.store_outlined,
             title: 'No shops yet',
             subtitle: 'Create your first shop.',
-            action: ElevatedButton(
-              onPressed: () => actionPressed = true,
-              child: const Text('Create Shop'),
-            ),
+            actionLabel: 'Create Shop',
+            onAction: () => actionPressed = true,
           ),
         ),
       ),

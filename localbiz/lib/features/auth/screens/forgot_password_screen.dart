@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
@@ -39,7 +38,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(auth.errorMessage!),
-          backgroundColor: AppColors.error,
+          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
     }
@@ -50,11 +49,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final isBusy = context.watch<AuthProvider>().isBusy;
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: Icon(Icons.arrow_back_rounded, color: Theme.of(context).colorScheme.onSurface),
           onPressed: isBusy ? null : () => Navigator.of(context).pop(),
         ),
       ),
@@ -71,26 +69,33 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: AppColors.primarySoft,
+                            color: Theme.of(context).colorScheme.primaryContainer,
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Column(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.mark_email_read_outlined,
                                 size: 40,
-                                color: AppColors.primary,
+                                color: Theme.of(context).colorScheme.primary,
                               ),
                               const SizedBox(height: 12),
                               Text(
                                 'Reset link sent',
-                                style: Theme.of(context).textTheme.titleLarge,
+                                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                      fontFamily: 'Fraunces',
+                                      fontWeight: FontWeight.w600,
+                                      color: Theme.of(context).textTheme.titleLarge?.color,
+                                    ),
                               ),
                               const SizedBox(height: 6),
                               Text(
                                 'Check ${_emailController.text.trim()} for instructions to reset your password.',
                                 textAlign: TextAlign.center,
-                                style: Theme.of(context).textTheme.bodyMedium,
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                      color: Theme.of(context).textTheme.bodyMedium?.color,
+                                      fontFamily: 'InstrumentSans',
+                                    ),
                               ),
                             ],
                           ),
@@ -107,10 +112,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const AuthHeader(
+                          AuthHeader(
                             title: 'Reset password',
-                            subtitle:
-                                'Enter your account email and we will send a reset link.',
+                            subtitle: 'Enter your account email and we will send a reset link.',
                           ),
                           const SizedBox(height: 24),
                           AppTextField(

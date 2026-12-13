@@ -1,18 +1,28 @@
-import 'package:material_ui/material_ui.dart';
-import '../../../core/services/supabase_client.dart';
+import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../features/customer/widgets/category_chips.dart';
+import '../../../features/customer/widgets/customer_search_bar.dart';
+import '../../../features/chatbot/screens/chat_screen.dart';
+import '../../../features/offers/services/offer_service.dart';
+import '../../../features/products/services/product_service.dart';
+import '../../../features/shops/screens/shop_detail_screen.dart';
+import '../../../features/shops/screens/shop_list_screen.dart';
+import '../../../features/shops/screens/search_screen.dart';
+import '../../../features/shops/screens/product_detail_screen.dart';
+import '../../../features/vendor/services/shop_service.dart';
 import '../../../models/offer_model.dart';
 import '../../../models/product_model.dart';
 import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
 import '../../../shared/widgets/empty_state_card.dart';
+import '../../../shared/widgets/offer_card.dart';
+import '../../../shared/widgets/product_card.dart';
 import '../../../shared/widgets/profile_tab.dart';
 import '../../../shared/widgets/section_header.dart';
-import '../widgets/category_chips.dart';
-import '../widgets/customer_search_bar.dart';
-import '../widgets/offer_card.dart';
-import '../widgets/product_card.dart';
-import '../widgets/shop_card.dart';
+import '../../../shared/widgets/shop_card.dart';
+import '../../enquiries/screens/customer_enquiries_screen.dart';
+import '../../auth/services/auth_provider.dart';
 
 class CustomerDashboardScreen extends StatefulWidget {
   const CustomerDashboardScreen({super.key, required this.profile});
@@ -20,23 +30,12 @@ class CustomerDashboardScreen extends StatefulWidget {
   final UserProfile profile;
 
   @override
-  State<CustomerDashboardScreen> createState() =>
-      _CustomerDashboardScreenState();
+  State<CustomerDashboardScreen> createState() => _CustomerDashboardScreenState();
 }
 
 class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
-  static const List<String> _categories = [
-    'All',
-    'Groceries',
-    'Electronics',
-    'Fashion',
-    'Bakery',
-    'Services',
-    'Pharmacy',
-  ];
-
-  final _searchController = TextEditingController();
   int _tabIndex = 0;
+  final _searchController = TextEditingController();
   String _selectedCategory = 'All';
   String _searchQuery = '';
 
@@ -44,11 +43,31 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   List<ShopModel> _shops = [];
   List<ProductModel> _products = [];
   List<OfferModel> _offers = [];
+  Position? _userPosition;
+  bool _locationPermissionDenied = false;
+
+  static const List<String> _categories = [
+    'All',
+    'Stationery',
+    'Clothing',
+    'Footwear',
+    'Electronics',
+    'Grocery',
+    'Food',
+    'Pharmacy',
+    'Salon',
+    'Other',
+  ];
+
+  final ShopService _shopService = ShopService();
+  final ProductService _productService = ProductService();
+  final OfferService _offerService = OfferService();
 
   @override
   void initState() {
     super.initState();
     _loadHomeData();
+    _requestLocationPermission();
   }
 
   @override
@@ -57,29 +76,40 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     super.dispose();
   }
 
+  Future<void> _requestLocationPermission() async {
+    try {
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always) {
+        final position = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+          ),
+        );
+        if (mounted) {
+          setState(() => _userPosition = position);
+        }
+      } else {
+        if (mounted) {
+          setState(() => _locationPermissionDenied = true);
+        }
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _locationPermissionDenied = true);
+      }
+    }
+  }
+
   Future<void> _loadHomeData() async {
     setState(() => _isLoading = true);
     try {
-      final shopsFuture = supabase
-          .from('shops')
-          .select()
-          .eq('is_active', true)
-          .order('created_at', ascending: false)
-          .limit(10);
-
-      final productsFuture = supabase
-          .from('products')
-          .select()
-          .eq('is_available', true)
-          .order('created_at', ascending: false)
-          .limit(10);
-
-      final offersFuture = supabase
-          .from('offers')
-          .select()
-          .gte('valid_until', DateTime.now().toUtc().toIso8601String())
-          .order('created_at', ascending: false)
-          .limit(10);
+      final shopsFuture = _shopService.getAllShops();
+      final productsFuture = _productService.getLatestProducts(limit: 10);
+      final offersFuture = _offerService.getActiveOffers(limit: 10);
 
       final results = await Future.wait([
         shopsFuture,
@@ -89,33 +119,64 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
       if (!mounted) return;
       setState(() {
-        _shops = (results[0] as List)
-            .map((e) => ShopModel.fromMap(e as Map<String, dynamic>))
-            .toList();
-        _products = (results[1] as List)
-            .map((e) => ProductModel.fromMap(e as Map<String, dynamic>))
-            .toList();
-        _offers = (results[2] as List)
-            .map((e) => OfferModel.fromMap(e as Map<String, dynamic>))
-            .toList();
+        _shops = results[0] as List<ShopModel>;
+        _products = results[1] as List<ProductModel>;
+        _offers = results[2] as List<OfferModel>;
         _isLoading = false;
       });
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _isLoading = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to load data: $e'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+      }
     }
   }
 
   List<ShopModel> get _filteredShops {
-    return _shops.where((shop) {
-      final matchesCategory = _selectedCategory == 'All' ||
-          shop.category.toLowerCase() == _selectedCategory.toLowerCase();
-      final q = _searchQuery.trim().toLowerCase();
-      final matchesQuery = q.isEmpty ||
-          shop.shopName.toLowerCase().contains(q) ||
-          shop.category.toLowerCase().contains(q);
-      return matchesCategory && matchesQuery;
-    }).toList();
+    var shops = _shops;
+    if (_selectedCategory != 'All') {
+      shops = shops
+          .where((s) =>
+              s.category.toLowerCase() == _selectedCategory.toLowerCase())
+          .toList();
+    }
+    final q = _searchQuery.trim().toLowerCase();
+    if (q.isNotEmpty) {
+      shops = shops
+          .where((s) =>
+              s.shopName.toLowerCase().contains(q) ||
+              s.category.toLowerCase().contains(q))
+          .toList();
+    }
+    return shops;
+  }
+
+  void _onShopTap(ShopModel shop) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ShopDetailScreen(
+          shop: shop,
+          customerId: widget.profile.id,
+        ),
+      ),
+    );
+  }
+
+  void _onProductTap(ProductModel product) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ProductDetailScreen(
+          product: product,
+          customerId: widget.profile.id,
+        ),
+      ),
+    );
   }
 
   @override
@@ -125,8 +186,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
     final pages = [
       _buildHomeTab(displayName),
-      _buildExploreTab(),
-      _buildOffersTab(),
+      const SearchScreen(),
+      const CustomerEnquiriesScreen(),
       ProfileTab(profile: widget.profile),
     ];
 
@@ -137,24 +198,40 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: AppColors.primarySoft,
+                color: Theme.of(context).colorScheme.primaryContainer,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.storefront_rounded,
                 size: 18,
-                color: AppColors.primary,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
             const SizedBox(width: 10),
             const Text('LocalBiz'),
           ],
         ),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.smart_toy_outlined, color: Theme.of(context).colorScheme.onSurface),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ChatScreen()),
+            ),
+            tooltip: 'Ask Assistant',
+          ),
+        ],
       ),
       body: IndexedStack(index: _tabIndex, children: pages),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const ChatScreen()),
+        ),
+        tooltip: 'Ask Assistant',
+        child: Icon(Icons.smart_toy_rounded, color: Theme.of(context).colorScheme.onPrimary),
+      ),
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.border)),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: Theme.of(context).dividerTheme.color ?? Colors.transparent)),
         ),
         child: NavigationBar(
           selectedIndex: _tabIndex,
@@ -166,14 +243,14 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
               label: 'Home',
             ),
             NavigationDestination(
-              icon: Icon(Icons.explore_outlined),
-              selectedIcon: Icon(Icons.explore_rounded),
-              label: 'Explore',
+              icon: Icon(Icons.search_outlined),
+              selectedIcon: Icon(Icons.search_rounded),
+              label: 'Search',
             ),
             NavigationDestination(
-              icon: Icon(Icons.local_offer_outlined),
-              selectedIcon: Icon(Icons.local_offer_rounded),
-              label: 'Offers',
+              icon: Icon(Icons.chat_bubble_outline_rounded),
+              selectedIcon: Icon(Icons.chat_bubble_rounded),
+              label: 'Enquiries',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline_rounded),
@@ -196,12 +273,19 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         children: [
           Text(
             'Hello, $displayName',
-            style: Theme.of(context).textTheme.headlineMedium,
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  fontFamily: 'Fraunces',
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).textTheme.headlineMedium?.color,
+                ),
           ),
           const SizedBox(height: 4),
           Text(
             'Discover trusted shops, products, and offers near you.',
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).textTheme.bodyMedium?.color,
+                  fontFamily: 'InstrumentSans',
+                ),
           ),
           const SizedBox(height: 18),
           CustomerSearchBar(
@@ -215,17 +299,50 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             onSelected: (cat) => setState(() => _selectedCategory = cat),
           ),
           const SizedBox(height: 24),
+          if (_locationPermissionDenied)
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.secondaryContainer,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Theme.of(context).colorScheme.secondary),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.location_off, color: Theme.of(context).colorScheme.secondary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Location access denied. Showing all shops without distance.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.secondary,
+                            fontFamily: 'InstrumentSans',
+                          ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (_locationPermissionDenied) const SizedBox(height: 16),
           SectionHeader(
             title: 'Nearby shops',
             actionLabel: 'Explore',
-            onActionTap: () => setState(() => _tabIndex = 1),
+            onActionTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ShopListScreen(
+                    shops: _shops,
+                    userPosition: _userPosition,
+                  ),
+                ),
+              );
+            },
           ),
           const SizedBox(height: 12),
           if (_isLoading)
             const Center(child: CircularProgressIndicator())
           else if (filteredShops.isEmpty)
             const EmptyStateCard(
-              icon: Icons.store_mall_directory_outlined,
               title: 'No nearby shops yet',
               subtitle: 'Local shops will appear here as vendors join LocalBiz.',
             )
@@ -236,19 +353,37 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                 scrollDirection: Axis.horizontal,
                 itemCount: filteredShops.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (_, i) => ShopCard(shop: filteredShops[i]),
+                itemBuilder: (_, i) {
+                  final shop = filteredShops[i];
+                  double? distanceKm;
+                  if (_userPosition != null &&
+                      shop.latitude != null &&
+                      shop.longitude != null) {
+                    distanceKm = Geolocator.distanceBetween(
+                      _userPosition!.latitude,
+                      _userPosition!.longitude,
+                      shop.latitude!,
+                      shop.longitude!,
+                    ) /
+                        1000;
+                  }
+                  return ShopCard(
+                    shop: shop,
+                    distanceKm: distanceKm,
+                    onTap: () => _onShopTap(shop),
+                  );
+                },
               ),
             ),
           const SizedBox(height: 24),
-          const SectionHeader(title: 'Popular products'),
+          const SectionHeader(title: 'Latest products'),
           const SizedBox(height: 12),
           if (_isLoading)
             const SizedBox.shrink()
           else if (_products.isEmpty)
             const EmptyStateCard(
-              icon: Icons.shopping_bag_outlined,
               title: 'No products listed yet',
-              subtitle: 'Popular items from local stores will appear here.',
+              subtitle: 'Latest items from local stores will appear here.',
             )
           else
             SizedBox(
@@ -257,21 +392,21 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                 scrollDirection: Axis.horizontal,
                 itemCount: _products.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (_, i) => ProductCard(product: _products[i]),
+                itemBuilder: (_, i) =>
+                    ProductCard(product: _products[i], onTap: () => _onProductTap(_products[i])),
               ),
             ),
           const SizedBox(height: 24),
           SectionHeader(
-            title: 'Latest offers',
+            title: 'Active offers',
             actionLabel: 'View all',
-            onActionTap: () => setState(() => _tabIndex = 2),
+            onActionTap: () => setState(() => _tabIndex = 1),
           ),
           const SizedBox(height: 12),
           if (_isLoading)
             const SizedBox.shrink()
           else if (_offers.isEmpty)
             const EmptyStateCard(
-              icon: Icons.local_offer_outlined,
               title: 'No active offers right now',
               subtitle: 'Check back soon for deals from nearby shops.',
             )
@@ -279,7 +414,11 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             ..._offers.map(
               (offer) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: OfferCard(offer: offer),
+                child: OfferCard(
+                  offer: offer,
+                  shopId: offer.shopId,
+                  vendorId: offer.vendorId,
+                ),
               ),
             ),
         ],
@@ -294,7 +433,11 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text('Explore shops', style: Theme.of(context).textTheme.titleLarge),
+          Text('Explore shops', style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontFamily: 'Fraunces',
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).textTheme.titleLarge?.color,
+              )),
           const SizedBox(height: 12),
           CategoryChips(
             categories: _categories,
@@ -304,7 +447,6 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           const SizedBox(height: 16),
           if (shops.isEmpty)
             const EmptyStateCard(
-              icon: Icons.explore_outlined,
               title: 'No shops match this filter',
               subtitle: 'Try another category or pull down to refresh.',
             )
@@ -326,11 +468,14 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text('Latest offers', style: Theme.of(context).textTheme.titleLarge),
+          Text('Latest offers', style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontFamily: 'Fraunces',
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).textTheme.titleLarge?.color,
+              )),
           const SizedBox(height: 12),
           if (_offers.isEmpty)
             const EmptyStateCard(
-              icon: Icons.local_offer_outlined,
               title: 'No offers available yet',
               subtitle: 'Vendor promotions will appear here once published.',
             )

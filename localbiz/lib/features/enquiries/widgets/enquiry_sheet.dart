@@ -1,10 +1,6 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import '../../../core/theme/app_theme.dart';
+import 'package:flutter/material.dart';
 import '../../../core/services/interaction_service.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
-import '../../../shared/widgets/app_button.dart';
-import '../../../shared/widgets/app_text_field.dart';
 
 class EnquirySheet extends StatefulWidget {
   const EnquirySheet({
@@ -66,9 +62,9 @@ class _EnquirySheetState extends State<EnquirySheet> {
       if (mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Enquiry sent successfully'),
-            backgroundColor: AppColors.success,
+          SnackBar(
+            content: Text('Enquiry sent to ${widget.shopName ?? 'the shop'}'),
+            backgroundColor: Theme.of(context).colorScheme.primary,
           ),
         );
       }
@@ -77,7 +73,7 @@ class _EnquirySheetState extends State<EnquirySheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to send enquiry: $e'),
-            backgroundColor: AppColors.error,
+            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
@@ -89,8 +85,11 @@ class _EnquirySheetState extends State<EnquirySheet> {
   @override
   Widget build(BuildContext context) {
     final title = widget.productName != null
-        ? 'Enquire about ${widget.productName}'
-        : 'Enquire about ${widget.shopName ?? 'this shop'}';
+        ? 'Enquire at ${widget.shopName ?? 'the shop'}'
+        : 'Enquire at ${widget.shopName ?? 'the shop'}';
+    final subtitle = widget.productName != null
+        ? 'About: ${widget.productName}'
+        : 'General enquiry';
 
     return Padding(
       padding: EdgeInsets.only(
@@ -107,45 +106,110 @@ class _EnquirySheetState extends State<EnquirySheet> {
           children: [
             Text(
               title,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontFamily: 'Fraunces',
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context).textTheme.titleLarge?.color,
+                  ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
-              'Your message will be sent directly to the vendor.',
-              style: Theme.of(context).textTheme.bodySmall,
+              subtitle,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).textTheme.bodySmall?.color,
+                    fontFamily: 'InstrumentSans',
+                  ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
-            AppTextField(
+            TextFormField(
               controller: _messageController,
-              label: 'Message',
-              hint: 'Write your enquiry here (10-500 characters)',
-              prefixIcon: Icons.message_outlined,
-              keyboardType: TextInputType.multiline,
-              textInputAction: TextInputAction.newline,
+              maxLines: 4,
+              maxLength: 500,
+              style: TextStyle(
+                color: Theme.of(context).textTheme.bodyLarge?.color,
+                fontFamily: 'InstrumentSans',
+              ),
+              decoration: InputDecoration(
+                hintText: 'Ask about stock, price or timing',
+                hintStyle: TextStyle(
+                  color: Theme.of(context).textTheme.bodySmall?.color,
+                  fontFamily: 'InstrumentSans',
+                ),
+                counterText: '',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
+                ),
+                errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
+                ),
+                filled: true,
+                fillColor: Theme.of(context).cardTheme.color,
+              ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) {
                   return 'Message is required';
                 }
                 if (v.trim().length < 10) {
-                  return 'Message must be at least 10 characters';
+                  return 'Enter at least 10 characters so the shop knows what you need.';
                 }
                 if (v.trim().length > 500) {
-                  return 'Message must not exceed 500 characters';
+                  return 'Keep it under 500 characters.';
                 }
                 return null;
               },
             ),
-            const SizedBox(height: 16),
-            AppButton(
-              label: 'Send Enquiry',
-              isLoading: _isLoading,
-              onPressed: _submit,
-            ),
-            const SizedBox(height: 20),
-          ],
-        ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                '${_messageController.text.length}/500',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).textTheme.bodySmall?.color,
+                      fontFamily: 'InstrumentSans',
+                    ),
+          ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                  child: const Text('Cancel'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _submit,
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : const Text('Send enquiry'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+        ],
       ),
     );
   }

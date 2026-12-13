@@ -1,5 +1,4 @@
-import 'package:material_ui/material_ui.dart';
-import '../../../core/theme/app_theme.dart';
+import 'package:flutter/material.dart';
 
 class CustomerSearchBar extends StatelessWidget {
   const CustomerSearchBar({
@@ -21,7 +20,7 @@ class CustomerSearchBar extends StatelessWidget {
       onSubmitted: onSubmitted,
       decoration: InputDecoration(
         hintText: 'Search shops, products, or categories...',
-        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSecondary),
+        prefixIcon: Icon(Icons.search_rounded, color: Theme.of(context).textTheme.bodySmall?.color),
         suffixIcon: controller.text.isNotEmpty
             ? IconButton(
                 icon: const Icon(Icons.close_rounded, size: 18),
@@ -31,6 +30,20 @@ class CustomerSearchBar extends StatelessWidget {
                 },
               )
             : null,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
+        ),
+        filled: true,
+        fillColor: Theme.of(context).cardTheme.color,
       ),
     );
   }

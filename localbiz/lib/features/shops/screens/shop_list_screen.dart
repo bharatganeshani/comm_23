@@ -1,11 +1,13 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../features/customer/widgets/category_chips.dart';
+import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../models/shop_model.dart';
 import '../../../shared/widgets/empty_state_card.dart';
-import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/shop_card.dart';
+import '../../auth/services/auth_provider.dart';
 
 class ShopListScreen extends StatefulWidget {
   const ShopListScreen({
@@ -27,14 +29,9 @@ class _ShopListScreenState extends State<ShopListScreen> {
   static const List<String> _categories = [
     'All',
     'Stationery',
-    'Clothing',
     'Footwear',
-    'Electronics',
-    'Grocery',
     'Food',
-    'Pharmacy',
-    'Salon',
-    'Other',
+    'Grocery',
   ];
 
   String _selectedCategory = 'All';
@@ -56,12 +53,36 @@ class _ShopListScreenState extends State<ShopListScreen> {
     return shops;
   }
 
+  void _onShopTap(ShopModel shop) {
+    final authProvider = context.read<AuthProvider>();
+    final profile = authProvider.profile;
+    if (profile != null) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ShopDetailScreen(
+            shop: shop,
+            customerId: profile.id,
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final shops = _filteredShops;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('All Shops')),
+      appBar: AppBar(
+        title: Text(
+          'Shops',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontFamily: 'Fraunces',
+                fontWeight: FontWeight.w600,
+                color: AppColors.navy,
+              ),
+        ),
+      ),
       body: Column(
         children: [
           CategoryChips(
@@ -69,18 +90,17 @@ class _ShopListScreenState extends State<ShopListScreen> {
             selectedCategory: _selectedCategory,
             onSelected: (cat) => setState(() => _selectedCategory = cat),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
           Expanded(
             child: shops.isEmpty
                 ? const EmptyStateCard(
-                    icon: Icons.store_mall_directory_outlined,
                     title: 'No shops match this filter',
                     subtitle: 'Try another category or pull down to refresh.',
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     itemCount: shops.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
                     itemBuilder: (_, i) {
                       final shop = shops[i];
                       double? distanceKm;
@@ -95,12 +115,10 @@ class _ShopListScreenState extends State<ShopListScreen> {
                         ) /
                             1000;
                       }
-                      return SizedBox(
-                        height: 120,
-                        child: ShopCard(
-                          shop: shop,
-                          distanceKm: distanceKm,
-                        ),
+                      return ShopCard(
+                        shop: shop,
+                        distanceKm: distanceKm,
+                        onTap: () => _onShopTap(shop),
                       );
                     },
                   ),

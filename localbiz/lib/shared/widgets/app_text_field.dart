@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 class AppTextField extends StatefulWidget {
   const AppTextField({
@@ -12,6 +12,8 @@ class AppTextField extends StatefulWidget {
     this.validator,
     this.textInputAction,
     this.onSubmitted,
+    this.maxLines = 1,
+    this.maxLength,
   });
 
   final TextEditingController controller;
@@ -23,6 +25,8 @@ class AppTextField extends StatefulWidget {
   final String? Function(String?)? validator;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
+  final int maxLines;
+  final int? maxLength;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -39,8 +43,8 @@ class _AppTextFieldState extends State<AppTextField> {
         Text(
           widget.label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF334155),
+                fontWeight: FontWeight.w500,
+                color: Theme.of(context).textTheme.bodySmall?.color,
               ),
         ),
         const SizedBox(height: 6),
@@ -51,19 +55,33 @@ class _AppTextFieldState extends State<AppTextField> {
           validator: widget.validator,
           textInputAction: widget.textInputAction,
           onFieldSubmitted: widget.onSubmitted,
+          maxLines: widget.maxLines,
+          maxLength: widget.maxLength,
+          style: TextStyle(
+            color: Theme.of(context).textTheme.bodyLarge?.color,
+            fontFamily: 'InstrumentSans',
+          ),
           decoration: InputDecoration(
             hintText: widget.hint,
+            hintStyle: TextStyle(
+              color: Theme.of(context).textTheme.bodySmall?.color,
+              fontFamily: 'InstrumentSans',
+            ),
             prefixIcon:
-                widget.prefixIcon != null ? Icon(widget.prefixIcon, size: 20) : null,
+                widget.prefixIcon != null
+                    ? Icon(widget.prefixIcon, size: 20, color: Theme.of(context).textTheme.bodySmall?.color)
+                    : null,
             suffixIcon: widget.isPassword
                 ? IconButton(
                     onPressed: () => setState(() => _obscure = !_obscure),
                     icon: Icon(
                       _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                       size: 20,
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                   )
                 : null,
+            counterText: '',
           ),
         ),
       ],

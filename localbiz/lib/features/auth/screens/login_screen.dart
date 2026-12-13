@@ -8,6 +8,7 @@ import '../services/auth_provider.dart';
 import '../widgets/auth_header.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
+import '../../../widgets/theme_switch.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -42,7 +43,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(auth.errorMessage!),
-          backgroundColor: AppColors.error,
+          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
     }
@@ -53,7 +54,11 @@ class _LoginScreenState extends State<LoginScreen> {
     final isBusy = context.watch<AuthProvider>().isBusy;
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        elevation: 0,
+        actions: const [ThemeSwitch()],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -65,7 +70,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const AuthHeader(
+                    AuthHeader(
                       title: 'Welcome back',
                       subtitle: 'Sign in to continue to LocalBiz marketplace.',
                     ),
@@ -103,12 +108,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 );
                               },
-                        child: const Text(
+                        child: Text(
                           'Forgot password?',
                           style: TextStyle(
-                            color: AppColors.primary,
+                            color: Theme.of(context).colorScheme.primary,
                             fontWeight: FontWeight.w600,
                             fontSize: 13,
+                            fontFamily: 'InstrumentSans',
                           ),
                         ),
                       ),
@@ -125,7 +131,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         Text(
                           "Don't have an account? ",
-                          style: Theme.of(context).textTheme.bodyMedium,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: Theme.of(context).textTheme.bodyMedium?.color,
+                                fontFamily: 'InstrumentSans',
+                              ),
                         ),
                         GestureDetector(
                           onTap: isBusy
@@ -138,12 +147,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                   );
                                 },
-                          child: const Text(
+                          child: Text(
                             'Create account',
                             style: TextStyle(
-                              color: AppColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w700,
                               fontSize: 14,
+                              fontFamily: 'InstrumentSans',
                             ),
                           ),
                         ),

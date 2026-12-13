@@ -1,60 +1,59 @@
-import 'package:material_ui/material_ui.dart';
-import '../../../core/theme/app_theme.dart';
+import 'package:flutter/material.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../models/product_model.dart';
 
 class ProductCard extends StatelessWidget {
-  const ProductCard({super.key, required this.product});
+  const ProductCard({
+    super.key,
+    required this.product,
+    this.onTap,
+  });
 
   final ProductModel product;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 168,
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                height: 76,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.inventory_2_outlined,
-                  color: AppColors.textSecondary,
-                  size: 28,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
+    final isAvailable = product.isAvailable;
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
                 product.productName,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontFamily: 'Fraunces',
+                      fontWeight: FontWeight.w600,
+                      color: Theme.of(context).textTheme.titleMedium?.color,
+                    ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleMedium,
               ),
-              const SizedBox(height: 2),
-              Text(
-                product.category,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(width: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent, width: 1),
+                borderRadius: BorderRadius.circular(4),
               ),
-              const Spacer(),
-              Text(
-                '₹${product.price.toStringAsFixed(0)}',
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
+              child: Text(
+                isAvailable
+                    ? AppFormatters.formatPrice(product.price)
+                    : 'Out of stock',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: 'InstrumentSans',
+                  color: isAvailable ? Theme.of(context).textTheme.titleMedium?.color : Theme.of(context).textTheme.bodySmall?.color,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

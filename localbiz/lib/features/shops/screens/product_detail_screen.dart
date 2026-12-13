@@ -4,6 +4,7 @@ import '../../../core/services/supabase_client.dart';
 import '../../../core/services/interaction_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../models/product_model.dart';
@@ -11,6 +12,7 @@ import '../../../models/shop_model.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
+import '../../../shared/widgets/picture_slot.dart';
 import '../../../shared/widgets/section_header.dart';
 
 class ProductDetailScreen extends StatefulWidget {
@@ -81,157 +83,204 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final effectiveVendorId = widget.vendorId ?? _shop?.ownerId;
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.product.productName)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (widget.product.imageUrl != null)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Image.network(
-                widget.product.imageUrl!,
+      backgroundColor: AppColors.beige,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            backgroundColor: AppColors.beige,
+            elevation: 0,
+            leading: Padding(
+              padding: const EdgeInsets.all(8),
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.navy,
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  'Back',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.navy,
+                        fontFamily: 'InstrumentSans',
+                        fontWeight: FontWeight.w500,
+                      ),
+                ),
+              ),
+            ),
+            flexibleSpace: FlexibleSpaceBar(
+              background: PictureSlot(
+                imageUrl: widget.product.imageUrl,
                 height: 240,
-                width: double.infinity,
-                fit: BoxFit.cover,
-              ),
-            )
-          else
-            Container(
-              height: 240,
-              decoration: BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: const Center(
-                child: Icon(Icons.inventory_2, size: 64, color: AppColors.textSecondary),
+                radius: 12,
+                placeholderLabel: 'Product photo',
               ),
             ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.product.productName,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      widget.product.category,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              Text(
-                AppFormatters.formatPrice(widget.product.price),
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
-                ),
-              ),
-            ],
+            expandedHeight: 240,
+            pinned: true,
           ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: widget.product.isAvailable
-                  ? AppColors.success.withValues(alpha: 0.1)
-                  : AppColors.error.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  widget.product.isAvailable
-                      ? Icons.check_circle_outlined
-                      : Icons.cancel_outlined,
-                  size: 18,
-                  color: widget.product.isAvailable
-                      ? AppColors.success
-                      : AppColors.error,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  widget.product.isAvailable ? 'In stock' : 'Out of stock',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: widget.product.isAvailable
-                        ? AppColors.success
-                        : AppColors.error,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (widget.product.description.isNotEmpty) ...[
-            Text(
-              'Description',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              widget.product.description,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 16),
-          ],
-          if (_shop != null || widget.shopName != null) ...[
-            const Divider(),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                const Icon(Icons.storefront_outlined, size: 18),
-                const SizedBox(width: 8),
-                Text(
-                  widget.shopName ?? _shop?.shopName ?? 'Unknown shop',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const Spacer(),
-                TextButton(
-                  onPressed: () {
-                    if (_shop != null) {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => ShopDetailScreen(
-                            shop: _shop!,
-                            customerId: widget.customerId,
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.product.productName,
+                              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                    fontFamily: 'Fraunces',
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.navy,
+                                  ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              widget.product.category,
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: AppColors.slateText,
+                                    fontFamily: 'InstrumentSans',
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: AppColors.slate, width: 1),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          AppFormatters.formatPrice(widget.product.price),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            fontFamily: 'InstrumentSans',
+                            color: AppColors.navy,
                           ),
                         ),
-                      );
-                    }
-                  },
-                  child: const Text('View shop'),
-                ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 24),
-          if (effectiveVendorId != null)
-            AppButton(
-              label: 'Enquire about this product',
-              icon: Icons.chat_bubble_outline_rounded,
-              onPressed: () => showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                builder: (_) => EnquirySheet(
-                  shopId: widget.product.shopId,
-                  vendorId: effectiveVendorId!,
-                  customerId: widget.customerId,
-                  productId: widget.product.id,
-                  productName: widget.product.productName,
-                  shopName: widget.shopName ?? _shop?.shopName,
-                ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: widget.product.isAvailable ? AppColors.navy : AppColors.slate,
+                        width: 1,
+                      ),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          widget.product.isAvailable ? 'In stock' : 'Out of stock',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontFamily: 'InstrumentSans',
+                            color: widget.product.isAvailable ? AppColors.navy : AppColors.slateText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  if (widget.product.description.isNotEmpty) ...[
+                    Text(
+                      'Description',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontFamily: 'Fraunces',
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.navy,
+                          ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      widget.product.description,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: AppColors.navy,
+                            fontFamily: 'InstrumentSans',
+                          ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (_shop != null || widget.shopName != null) ...[
+                    const Divider(color: AppColors.skyBlue, height: 1),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        const Icon(Icons.storefront_outlined, size: 18, color: AppColors.slateText),
+                        const SizedBox(width: 8),
+                        Text(
+                          widget.shopName ?? _shop?.shopName ?? 'Unknown shop',
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                fontFamily: 'Fraunces',
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.navy,
+                              ),
+                        ),
+                        const Spacer(),
+                        TextButton(
+                          onPressed: () {
+                            if (_shop != null) {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => ShopDetailScreen(
+                                    shop: _shop!,
+                                    customerId: widget.customerId,
+                                  ),
+                                ),
+                              );
+                            }
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.navy,
+                            padding: EdgeInsets.zero,
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            'View shop',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: AppColors.navy,
+                                  fontFamily: 'InstrumentSans',
+                                  fontWeight: FontWeight.w500,
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  if (effectiveVendorId != null)
+                    ElevatedButton(
+                      onPressed: () => showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        builder: (_) => EnquirySheet(
+                          shopId: widget.product.shopId,
+                          vendorId: effectiveVendorId!,
+                          customerId: widget.customerId,
+                          productId: widget.product.id,
+                          productName: widget.product.productName,
+                          shopName: widget.shopName ?? _shop?.shopName,
+                        ),
+                      ),
+                      child: const Text('Enquire about this product'),
+                    ),
+                ],
               ),
             ),
+          ),
         ],
       ),
     );

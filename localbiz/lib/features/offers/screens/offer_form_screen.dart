@@ -94,7 +94,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
             content: Text(widget.offer == null
                 ? 'Offer created successfully'
                 : 'Offer updated successfully'),
-            backgroundColor: AppColors.success,
+            backgroundColor: AppColors.navy,
           ),
         );
         Navigator.of(context).pop(true);
@@ -104,7 +104,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: $e'),
-            backgroundColor: AppColors.error,
+            backgroundColor: AppColors.danger,
           ),
         );
       }
@@ -118,8 +118,16 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
     final isEditing = widget.offer != null;
 
     return Scaffold(
+      backgroundColor: AppColors.beige,
       appBar: AppBar(
-        title: Text(isEditing ? 'Edit Offer' : 'Add Offer'),
+        title: Text(
+          isEditing ? 'Edit Offer' : 'Add Offer',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontFamily: 'Fraunces',
+                fontWeight: FontWeight.w600,
+                color: AppColors.navy,
+              ),
+        ),
       ),
       body: Form(
         key: _formKey,
@@ -149,16 +157,31 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
               prefixIcon: Icons.description_outlined,
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
+              maxLines: 3,
             ),
             const SizedBox(height: 16),
-            Card(
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppColors.skyBlue, width: 0.5),
+              ),
               child: ListTile(
-                leading: const Icon(Icons.calendar_today_outlined),
-                title: const Text('Valid Until'),
-                subtitle: Text(AppFormatters.formatDate(_validUntil)),
+                leading: Icon(Icons.calendar_today_outlined, color: AppColors.navy),
+                title: Text(
+                  'Valid Until',
+                  style: TextStyle(color: AppColors.navy, fontFamily: 'InstrumentSans'),
+                ),
+                subtitle: Text(
+                  AppFormatters.formatDate(_validUntil),
+                  style: TextStyle(color: AppColors.slateText, fontFamily: 'InstrumentSans'),
+                ),
                 trailing: TextButton(
                   onPressed: _pickDate,
-                  child: const Text('Change'),
+                  child: Text(
+                    'Change',
+                    style: TextStyle(color: AppColors.navy, fontFamily: 'InstrumentSans'),
+                  ),
                 ),
               ),
             ),

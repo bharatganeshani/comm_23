@@ -82,7 +82,10 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
         if (permission == LocationPermission.denied) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Location permission denied')),
+              SnackBar(
+                content: Text('Location permission denied'),
+                backgroundColor: AppColors.danger,
+              ),
             );
           }
           return;
@@ -92,8 +95,10 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       if (permission == LocationPermission.deniedForever) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-                content: Text('Location permissions permanently denied')),
+            SnackBar(
+              content: Text('Location permissions permanently denied'),
+              backgroundColor: AppColors.danger,
+            ),
           );
         }
         return;
@@ -114,7 +119,10 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to get location: $e')),
+          SnackBar(
+            content: Text('Failed to get location: $e'),
+            backgroundColor: AppColors.danger,
+          ),
         );
       }
     } finally {
@@ -181,7 +189,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
             content: Text(widget.shop == null
                 ? 'Shop created successfully'
                 : 'Shop updated successfully'),
-            backgroundColor: AppColors.success,
+            backgroundColor: AppColors.navy,
           ),
         );
         Navigator.of(context).pop(true);
@@ -191,7 +199,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: $e'),
-            backgroundColor: AppColors.error,
+            backgroundColor: AppColors.danger,
           ),
         );
       }
@@ -205,8 +213,16 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
     final isEditing = widget.shop != null;
 
     return Scaffold(
+      backgroundColor: AppColors.beige,
       appBar: AppBar(
-        title: Text(isEditing ? 'Edit Shop' : 'Create Shop'),
+        title: Text(
+          isEditing ? 'Edit Shop' : 'Create Shop',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontFamily: 'Fraunces',
+                fontWeight: FontWeight.w600,
+                color: AppColors.navy,
+              ),
+        ),
       ),
       body: Form(
         key: _formKey,
@@ -229,9 +245,9 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                     top: 12,
                     right: 12,
                     child: CircleAvatar(
-                      backgroundColor: AppColors.surface,
+                      backgroundColor: AppColors.white,
                       child: IconButton(
-                        icon: const Icon(Icons.edit, size: 18),
+                        icon: Icon(Icons.edit, size: 18, color: AppColors.navy),
                         onPressed: _pickImage,
                       ),
                     ),
@@ -242,8 +258,8 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
             ] else ...[
               OutlinedButton.icon(
                 onPressed: _pickImage,
-                icon: const Icon(Icons.add_photo_alternate_outlined),
-                label: const Text('Add Shop Image'),
+                icon: Icon(Icons.add_photo_alternate_outlined, color: AppColors.navy),
+                label: Text('Add Shop Image', style: TextStyle(color: AppColors.navy)),
               ),
               const SizedBox(height: 20),
             ],
@@ -261,13 +277,27 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                   : null,
               decoration: InputDecoration(
                 labelText: 'Category',
-                prefixIcon: const Icon(Icons.category_outlined),
+                prefixIcon: Icon(Icons.category_outlined, color: AppColors.slateText),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: AppColors.skyBlue),
                 ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: AppColors.skyBlue),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: AppColors.navy, width: 1.5),
+                ),
+                filled: true,
+                fillColor: AppColors.white,
               ),
               items: _categories.map((cat) {
-                return DropdownMenuItem(value: cat, child: Text(cat));
+                return DropdownMenuItem(
+                  value: cat,
+                  child: Text(cat, style: TextStyle(color: AppColors.navy, fontFamily: 'InstrumentSans')),
+                );
               }).toList(),
               onChanged: (val) {
                 if (val != null) {
@@ -284,6 +314,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
               prefixIcon: Icons.description_outlined,
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
+              maxLines: 3,
             ),
             const SizedBox(height: 16),
             AppTextField(
@@ -301,8 +332,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                     label: 'Latitude',
                     hint: '0.000000',
                     prefixIcon: Icons.my_location,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -312,8 +342,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                     label: 'Longitude',
                     hint: '0.000000',
                     prefixIcon: Icons.my_location,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   ),
                 ),
               ],
@@ -327,10 +356,11 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.gps_fixed),
-              label: Text(_isGettingLocation
-                  ? 'Getting location...'
-                  : 'Use my location'),
+                  : Icon(Icons.gps_fixed, color: AppColors.navy),
+              label: Text(
+                _isGettingLocation ? 'Getting location...' : 'Use my location',
+                style: TextStyle(color: AppColors.navy),
+              ),
             ),
             const SizedBox(height: 16),
             AppTextField(
