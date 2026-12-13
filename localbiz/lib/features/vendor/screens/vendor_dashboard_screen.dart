@@ -37,10 +37,23 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
 
   final ShopService _shopService = ShopService();
 
+  late final List<Widget> _pages;
+
   @override
   void initState() {
     super.initState();
+    _pages = [
+      _buildDashboardTabPlaceholder(),
+      VendorProductsScreen(profile: widget.profile),
+      VendorOffersScreen(profile: widget.profile),
+      const AnalyticsScreen(),
+      ProfileTab(profile: widget.profile),
+    ];
     _loadVendorOverview();
+  }
+
+  Widget _buildDashboardTabPlaceholder() {
+    return const SizedBox.shrink();
   }
 
   Future<void> _loadVendorOverview() async {
@@ -83,6 +96,11 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
         _interactionCount = interactions;
         _enquiryCount = (enquiryRows as List).length;
         _isLoading = false;
+        _pages[0] = _buildDashboardTab(
+          widget.profile.fullName.trim().split(' ').first.isNotEmpty
+              ? widget.profile.fullName.trim().split(' ').first
+              : 'Vendor',
+        );
       });
     } catch (_) {
       if (!mounted) return;
@@ -101,17 +119,6 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final firstName = widget.profile.fullName.trim().split(' ').first;
-    final displayName = firstName.isNotEmpty ? firstName : 'Vendor';
-
-    final pages = [
-      _buildDashboardTab(displayName),
-      VendorProductsScreen(profile: widget.profile),
-      VendorOffersScreen(profile: widget.profile),
-      const AnalyticsScreen(),
-      ProfileTab(profile: widget.profile),
-    ];
-
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -142,7 +149,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
           ),
         ],
       ),
-      body: IndexedStack(index: _tabIndex, children: pages),
+      body: IndexedStack(index: _tabIndex, children: _pages),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           border: Border(top: BorderSide(color: AppColors.border)),

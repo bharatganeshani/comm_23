@@ -1,17 +1,22 @@
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:latlong2/latlong.dart';
 
 import '../../../core/services/interaction_service.dart';
-import '../../../widgets/area_map.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../widgets/shop_google_map.dart'
+    show ShopGoogleMap;
+import '../../../core/theme/app_theme.dart'
+    show AppColors;
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../../features/offers/services/offer_service.dart';
 import '../../../features/products/services/product_service.dart';
 import '../../../features/shops/screens/product_detail_screen.dart';
 import '../../../models/offer_model.dart';
 import '../../../models/product_model.dart';
-import '../../../models/shop_model.dart';
+import '../../../models/shop_model.dart'
+    show ShopModel;
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
@@ -112,12 +117,11 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
   }
 
   Future<void> _openInMaps() async {
-    final lat = widget.shop.latitude;
-    final lng = widget.shop.longitude;
-    if (lat == null || lng == null) return;
+    final address = widget.shop.address;
+    if (address.isEmpty) return;
 
     final uri = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=$lat,$lng',
+      'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(address)}',
     );
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -130,39 +134,128 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
     }
   }
 
-  Widget _buildMapSection() {
-    final lat = widget.shop.latitude;
-    final lng = widget.shop.longitude;
+  Future<LatLng?> _geocodeAddress(String address) async {
+    try {
+      final geocoding = Geocoding();
+      final locations = await geocoding.locationFromAddress(address);
+      if (locations.isNotEmpty) {
+        final place = locations.first;
+        return LatLng(place.latitude, place.longitude);
+      }
+    } catch (_) {}
+    return null;
+  }
 
-    if (lat == null || lng == null) {
+  Widget _buildMapSection() {
+    final address = widget.shop.address;
+    if (address.isEmpty) {
       return const SizedBox.shrink();
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Location',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 12),
-        AreaMap(
-          center: LatLng(lat, lng),
-          shops: [widget.shop],
-          zoom: 16.0,
-          height: 200,
-        ),
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: _openInMaps,
-            icon: const Icon(Icons.open_in_new, size: 18),
-            label: const Text('Open in Maps'),
-            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
-          ),
-        ),
-      ],
+    return FutureBuilder<LatLng?>(
+      future: _geocodeAddress(address),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Location',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 200,
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const CircularProgressIndicator(),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Loading map...',
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
+
+        if (!snapshot.hasData || snapshot.data == null) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Location',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 200,
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.location_off,
+                        size: 48,
+                        color: AppColors.warning,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Could not locate address on map',
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: AppColors.warning),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: _openInMaps,
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: const Text('Open in Maps'),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+                ),
+              ),
+            ],
+          );
+        }
+
+        final position = snapshot.data!;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Location',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 12),
+            ShopGoogleMap(
+              latitude: position.latitude,
+              longitude: position.longitude,
+              shopName: widget.shop.shopName,
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: _openInMaps,
+                icon: const Icon(Icons.open_in_new, size: 18),
+                label: const Text('Open in Maps'),
+                style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -185,6 +278,11 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                         height: 200,
                         width: double.infinity,
                         fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          height: 200,
+                          color: AppColors.background,
+                          child: const Icon(Icons.broken_image, size: 48, color: AppColors.textSecondary),
+                        ),
                       ),
                     ),
                   const SizedBox(height: 16),

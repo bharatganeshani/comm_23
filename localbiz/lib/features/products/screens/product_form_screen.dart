@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../../../core/services/storage_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -65,9 +66,41 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   Future<void> _pickImage() async {
     final storageService = StorageService();
-    final url = await storageService.pickAndUpload('product-images');
-    if (url != null && mounted) {
-      setState(() => _imageUrl = url);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Uploading image...'), duration: Duration(seconds: 30)),
+    );
+    try {
+      final url = await storageService.pickAndUpload('product-images');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      if (url != null) {
+        setState(() => _imageUrl = url);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Image uploaded'), backgroundColor: AppColors.success),
+        );
+      } else {
+        // User cancelled the picker
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      }
+    } on Exception catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      String message;
+      final errorStr = e.toString().toLowerCase();
+      if (errorStr.contains('row-level security') || errorStr.contains('permission denied')) {
+        message = 'Image upload was blocked. Check the storage policies for product-images.';
+      } else if (errorStr.contains('bucket not found')) {
+        message = 'The product-images bucket was not found.';
+      } else if (errorStr.contains('socket') || errorStr.contains('network') || errorStr.contains('connection')) {
+        message = 'Check your internet connection and try again.';
+      } else {
+        message = 'Image upload failed: $e';
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: AppColors.error),
+      );
+      debugPrint('Image upload error: $e');
     }
   }
 
@@ -116,15 +149,21 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         );
         Navigator.of(context).pop(true);
       }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
+    } on Exception catch (e) {
+      if (!mounted) return;
+      String message;
+      final errorStr = e.toString().toLowerCase();
+      if (errorStr.contains('row-level security') || errorStr.contains('permission denied')) {
+        message = 'Save was blocked. Check the database policies for products.';
+      } else if (errorStr.contains('network') || errorStr.contains('socket') || errorStr.contains('connection')) {
+        message = 'Check your internet connection and try again.';
+      } else {
+        message = 'Save failed: $e';
       }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: AppColors.error),
+      );
+      debugPrint('Product save error: $e');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -151,6 +190,11 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                       height: 200,
                       width: double.infinity,
                       fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        height: 200,
+                        color: AppColors.background,
+                        child: const Icon(Icons.broken_image, size: 48, color: AppColors.textSecondary),
+                      ),
                     ),
                   ),
                   Positioned(

@@ -84,6 +84,39 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 height: 240,
                 width: double.infinity,
                 fit: BoxFit.cover,
+                cacheWidth: 400,
+                cacheHeight: 240,
+                errorBuilder: (_, _, _) => Container(
+                  height: 240,
+                  decoration: BoxDecoration(
+                    color: AppColors.background,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.inventory_2,
+                      size: 64,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+                loadingBuilder: (context, child, progress) {
+                  if (progress == null) return child;
+                  return Container(
+                    height: 240,
+                    decoration: BoxDecoration(
+                      color: AppColors.background,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Center(
+                      child: SizedBox(
+                        width: 30,
+                        height: 30,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  );
+                },
               ),
             )
           else

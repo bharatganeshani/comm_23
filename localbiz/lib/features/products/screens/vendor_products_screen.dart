@@ -190,18 +190,34 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
                       final product = products[i];
                       return Card(
                         child: ListTile(
-                          leading: product.imageUrl != null
-                              ? ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Image.network(
-                                    product.imageUrl!,
-                                    width: 56,
-                                    height: 56,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) =>
-                                        const Icon(Icons.inventory_2),
-                                  ),
-                                )
+                            leading: product.imageUrl != null
+                                ? ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Image.network(
+                                      product.imageUrl!,
+                                      width: 56,
+                                      height: 56,
+                                      fit: BoxFit.cover,
+                                      cacheWidth: 56,
+                                      cacheHeight: 56,
+                                      errorBuilder: (_, _, _) =>
+                                          const Icon(Icons.inventory_2),
+                                      loadingBuilder: (context, child, progress) {
+                                        if (progress == null) return child;
+                                        return const SizedBox(
+                                          width: 56,
+                                          height: 56,
+                                          child: Center(
+                                            child: SizedBox(
+                                              width: 20,
+                                              height: 20,
+                                              child: CircularProgressIndicator(strokeWidth: 2),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  )
                               : Container(
                                   width: 56,
                                   height: 56,

@@ -11,7 +11,7 @@ import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../features/shops/screens/shop_list_screen.dart';
 import '../../../features/shops/screens/search_screen.dart';
 import '../../../features/shops/screens/product_detail_screen.dart';
-import '../../../features/shops/screens/area_map_screen.dart';
+import '../../../features/shops/nearby_map_screen.dart';
 import '../../../features/vendor/services/shop_service.dart';
 import '../../../models/offer_model.dart';
 import '../../../models/product_model.dart';
@@ -215,6 +215,13 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const NearbyMapScreen()),
+            ),
+            tooltip: 'Nearby Map',
+          ),
+          IconButton(
             icon: const Icon(Icons.smart_toy_outlined),
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const ChatScreen())),
@@ -330,18 +337,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
               );
             },
           ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AreaMapScreen()),
-                );
-              },
-              child: const Text('View on map'),
-            ),
-          ),
-          const SizedBox(height: 12),
+
           if (_isLoading)
             const Center(child: CircularProgressIndicator())
           else if (filteredShops.isEmpty)

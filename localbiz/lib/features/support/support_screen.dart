@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/services/support_service.dart';
@@ -20,7 +22,6 @@ class _SupportScreenState extends State<SupportScreen> {
 
   List<Map<String, dynamic>> _messages = [];
   String? _conversationId;
-  bool _isLoading = false;
   bool _isSending = false;
   bool _ticketCreated = false;
 
@@ -30,6 +31,9 @@ class _SupportScreenState extends State<SupportScreen> {
   @override
   void initState() {
     super.initState();
+    _messages = [
+      {'role': 'assistant', 'content': _welcomeMessage, 'created_at': DateTime.now().toIso8601String()}
+    ];
     _loadConversation();
   }
 
@@ -41,25 +45,17 @@ class _SupportScreenState extends State<SupportScreen> {
   }
 
   Future<void> _loadConversation() async {
-    setState(() => _isLoading = true);
     try {
       _conversationId = await _supportService.latestConversationId();
       if (_conversationId != null) {
-        _messages = await _supportService.loadMessages(_conversationId!);
+        final allMessages = await _supportService.loadMessages(_conversationId!);
+        if (mounted) {
+          setState(() {
+            _messages = allMessages.take(20).toList();
+          });
+        }
       }
-      if (_messages.isEmpty) {
-        _messages = [
-          {'role': 'assistant', 'content': _welcomeMessage, 'created_at': DateTime.now().toIso8601String()}
-        ];
-      }
-    } catch (e) {
-      _messages = [
-        {'role': 'assistant', 'content': _welcomeMessage, 'created_at': DateTime.now().toIso8601String()}
-      ];
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-      _scrollToBottom();
-    }
+    } catch (_) {}
   }
 
   Future<void> _sendMessage() async {
@@ -74,11 +70,25 @@ class _SupportScreenState extends State<SupportScreen> {
     _scrollToBottom();
 
     try {
-      final result = await _supportService.sendMessage(text, _conversationId);
+      final result = await _supportService
+          .sendMessage(text, _conversationId)
+          .timeout(const Duration(seconds: 20));
       _conversationId = result.conversationId;
       if (mounted) {
         setState(() {
           _messages.add({'role': 'assistant', 'content': result.reply, 'created_at': DateTime.now().toIso8601String()});
+          _isSending = false;
+        });
+        _scrollToBottom();
+      }
+    } on TimeoutException catch (_) {
+      if (mounted) {
+        setState(() {
+          _messages.add({
+            'role': 'assistant',
+            'content': 'The assistant took too long to respond. Please try again.',
+            'created_at': DateTime.now().toIso8601String()
+          });
           _isSending = false;
         });
         _scrollToBottom();
@@ -158,20 +168,18 @@ class _SupportScreenState extends State<SupportScreen> {
       body: Column(
         children: [
           Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : ListView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.all(16),
-                    itemCount: _messages.length,
-                    itemBuilder: (context, index) {
-                      final msg = _messages[index];
-                      return ChatBubble(
-                        text: msg['content'] as String,
-                        isUser: msg['role'] == 'user',
-                      );
-                    },
-                  ),
+            child: ListView.builder(
+              controller: _scrollController,
+              padding: const EdgeInsets.all(16),
+              itemCount: _messages.length,
+              itemBuilder: (context, index) {
+                final msg = _messages[index];
+                return ChatBubble(
+                  text: msg['content'] as String,
+                  isUser: msg['role'] == 'user',
+                );
+              },
+            ),
           ),
           if (_isSending)
             const Padding(

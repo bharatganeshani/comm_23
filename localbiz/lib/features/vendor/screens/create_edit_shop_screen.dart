@@ -1,6 +1,8 @@
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../../../core/services/storage_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -27,8 +29,6 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
   final _descriptionController = TextEditingController();
   final _addressController = TextEditingController();
   final _contactController = TextEditingController();
-  final _latController = TextEditingController();
-  final _lngController = TextEditingController();
 
   final List<String> _categories = [
     'Stationery',
@@ -55,8 +55,6 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       _descriptionController.text = widget.shop!.description;
       _addressController.text = widget.shop!.address;
       _contactController.text = widget.shop!.contactNumber;
-      _latController.text = widget.shop!.latitude?.toString() ?? '';
-      _lngController.text = widget.shop!.longitude?.toString() ?? '';
       _imageUrl = widget.shop!.imageUrl;
     }
   }
@@ -68,8 +66,6 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
     _descriptionController.dispose();
     _addressController.dispose();
     _contactController.dispose();
-    _latController.dispose();
-    _lngController.dispose();
     super.dispose();
   }
 
@@ -108,10 +104,31 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       );
 
       if (mounted) {
-        setState(() {
-          _latController.text = position.latitude.toString();
-          _lngController.text = position.longitude.toString();
-        });
+        // Reverse geocode to get address from coordinates
+        final geocoding = Geocoding();
+        final placemarks = await geocoding.placemarkFromCoordinates(
+          position.latitude,
+          position.longitude,
+        );
+        if (placemarks.isNotEmpty) {
+          final place = placemarks.first;
+          final address = [
+            place.street,
+            place.subLocality,
+            place.locality,
+            place.administrativeArea,
+            place.postalCode,
+            place.country,
+          ].where((e) => e != null && e.isNotEmpty).join(', ');
+          
+          setState(() {
+            _addressController.text = address;
+          });
+        }
+        
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Address filled from current location')),
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -126,9 +143,41 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
 
   Future<void> _pickImage() async {
     final storageService = StorageService();
-    final url = await storageService.pickAndUpload('shop-images');
-    if (url != null && mounted) {
-      setState(() => _imageUrl = url);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Uploading image...'), duration: Duration(seconds: 30)),
+    );
+    try {
+      final url = await storageService.pickAndUpload('shop-images');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      if (url != null) {
+        setState(() => _imageUrl = url);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Image uploaded'), backgroundColor: AppColors.success),
+        );
+      } else {
+        // User cancelled the picker
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      }
+    } on Exception catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      String message;
+      final errorStr = e.toString().toLowerCase();
+      if (errorStr.contains('row-level security') || errorStr.contains('permission denied')) {
+        message = 'Image upload was blocked. Check the storage policies for shop-images.';
+      } else if (errorStr.contains('bucket not found')) {
+        message = 'The shop-images bucket was not found.';
+      } else if (errorStr.contains('socket') || errorStr.contains('network') || errorStr.contains('connection')) {
+        message = 'Check your internet connection and try again.';
+      } else {
+        message = 'Image upload failed: $e';
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: AppColors.error),
+      );
+      debugPrint('Image upload error: $e');
     }
   }
 
@@ -143,12 +192,6 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
 
     try {
       final shopService = ShopService();
-      final double? lat = _latController.text.isNotEmpty
-          ? double.tryParse(_latController.text)
-          : null;
-      final double? lng = _lngController.text.isNotEmpty
-          ? double.tryParse(_lngController.text)
-          : null;
 
       if (widget.shop == null) {
         await shopService.createShop(
@@ -157,8 +200,6 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
           category: _categoryController.text,
           description: _descriptionController.text.trim(),
           address: _addressController.text.trim(),
-          latitude: lat,
-          longitude: lng,
           contactNumber: _contactController.text.trim(),
           imageUrl: _imageUrl,
         );
@@ -170,8 +211,6 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
           category: _categoryController.text,
           description: _descriptionController.text.trim(),
           address: _addressController.text.trim(),
-          latitude: lat,
-          longitude: lng,
           contactNumber: _contactController.text.trim(),
           imageUrl: _imageUrl,
         );
@@ -190,15 +229,21 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
         );
         Navigator.of(context).pop(true);
       }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
+    } on Exception catch (e) {
+      if (!mounted) return;
+      String message;
+      final errorStr = e.toString().toLowerCase();
+      if (errorStr.contains('row-level security') || errorStr.contains('permission denied')) {
+        message = 'Save was blocked. Check the database policies for shops.';
+      } else if (errorStr.contains('network') || errorStr.contains('socket') || errorStr.contains('connection')) {
+        message = 'Check your internet connection and try again.';
+      } else {
+        message = 'Save failed: $e';
       }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: AppColors.error),
+      );
+      debugPrint('Shop save error: $e');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -225,6 +270,11 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                       height: 200,
                       width: double.infinity,
                       fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        height: 200,
+                        color: AppColors.background,
+                        child: const Icon(Icons.broken_image, size: 48, color: AppColors.textSecondary),
+                      ),
                     ),
                   ),
                   Positioned(
@@ -293,34 +343,6 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
               label: 'Address',
               hint: '123 Main Street, City',
               prefixIcon: Icons.location_on_outlined,
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: AppTextField(
-                    controller: _latController,
-                    label: 'Latitude',
-                    hint: '0.000000',
-                    prefixIcon: Icons.my_location,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: AppTextField(
-                    controller: _lngController,
-                    label: 'Longitude',
-                    hint: '0.000000',
-                    prefixIcon: Icons.my_location,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                  ),
-                ),
-              ],
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(

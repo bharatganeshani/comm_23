@@ -38,11 +38,23 @@ class ProductCard extends StatelessWidget {
                             fit: BoxFit.cover,
                             width: double.infinity,
                             height: 76,
+                            cacheWidth: 168,
+                            cacheHeight: 76,
                             errorBuilder: (_, _, _) => const Icon(
                               Icons.inventory_2_outlined,
                               color: AppColors.textSecondary,
                               size: 28,
                             ),
+                            loadingBuilder: (context, child, progress) {
+                              if (progress == null) return child;
+                              return const Center(
+                                child: SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                              );
+                            },
                           ),
                         )
                       : const Icon(
