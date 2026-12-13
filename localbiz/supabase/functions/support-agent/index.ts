@@ -308,52 +308,54 @@ Deno.serve(async (req: Request) => {
 
   const context = await buildContext(user.id, profile.role, supabase);
 
-  const geminiApiKey = Deno.env.get('GEMINI_API_KEY');
-  const geminiModel = Deno.env.get('GEMINI_MODEL');
+  const nvidiaApiKey = Deno.env.get('NVIDIA_API_KEY');
+  const nvidiaModel = Deno.env.get('NVIDIA_MODEL');
 
-  if (!geminiApiKey || !geminiModel) {
-    console.error('Missing Gemini environment variables');
-    return new Response(JSON.stringify({ error: 'AI service unavailable' }), {
+  if (!nvidiaApiKey || !nvidiaModel) {
+    const missing = !nvidiaApiKey ? 'NVIDIA_API_KEY' : 'NVIDIA_MODEL';
+    console.error(`Missing NVIDIA environment variable: ${missing}`);
+    return new Response(JSON.stringify({ error: 'The help assistant is unavailable right now.' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     });
   }
 
-  const contents = [
-    { role: 'user', parts: [{ text: SYSTEM_INSTRUCTION }] },
-    { role: 'model', parts: [{ text: 'Understood. I will follow these instructions.' }] },
-    { role: 'user', parts: [{ text: `DATA:\n${JSON.stringify(context, null, 2)}` }] },
-    { role: 'model', parts: [{ text: 'I have the data. How can I help?' }] },
-    ...history.map((msg) => ({
-      role: msg.role === 'user' ? 'user' : 'model',
-      parts: [{ text: msg.content }],
+  const messages = [
+    { role: 'system', content: SYSTEM_INSTRUCTION },
+    ...history.slice(-10).map((msg) => ({
+      role: msg.role === 'user' ? 'user' : 'assistant',
+      content: msg.content,
     })),
-    { role: 'user', parts: [{ text: message }] },
+    { role: 'user', content: `DATA:\n${JSON.stringify(context, null, 2)}` },
+    { role: 'user', content: `QUESTION:\n${message}` },
   ];
 
   let reply: string;
   try {
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${geminiApiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents }),
-      }
-    );
+    const nvidiaRes = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${nvidiaApiKey}`,
+      },
+      body: JSON.stringify({
+        model: nvidiaModel,
+        messages,
+        max_tokens: 500,
+        temperature: 0.2,
+      }),
+    });
 
-    if (!geminiRes.ok) {
-      const errText = await geminiRes.text();
-      console.error('Gemini API error:', geminiRes.status, errText);
-      throw new Error('Gemini request failed');
+    if (!nvidiaRes.ok) {
+      const errText = await nvidiaRes.text();
+      console.error('NVIDIA API error:', nvidiaRes.status, errText);
+      throw new Error('NVIDIA request failed');
     }
 
-    const geminiData = await geminiRes.json();
-    reply =
-      geminiData.candidates?.[0]?.content?.parts?.[0]?.text ??
-      'I could not generate a response. Please try again.';
+    const nvidiaData = await nvidiaRes.json();
+    reply = nvidiaData.choices?.[0]?.message?.content ?? 'Sorry, no answer.';
   } catch (e) {
-    console.error('Gemini call error:', e);
+    console.error('NVIDIA call error:', e);
     return new Response(JSON.stringify({ error: 'The help assistant is unavailable right now.' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
