@@ -166,13 +166,17 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       String message;
       final errorStr = e.toString().toLowerCase();
       if (errorStr.contains('row-level security') || errorStr.contains('permission denied')) {
-        message = 'Image upload was blocked. Check the storage policies for shop-images.';
+        message = 'Upload blocked by storage policy. Contact admin.';
       } else if (errorStr.contains('bucket not found')) {
-        message = 'The shop-images bucket was not found.';
+        message = 'Storage bucket "shop-images" not found.';
       } else if (errorStr.contains('socket') || errorStr.contains('network') || errorStr.contains('connection')) {
         message = 'Check your internet connection and try again.';
+      } else if (errorStr.contains('file') || errorStr.contains('path')) {
+        message = 'Could not read the selected image file.';
+      } else if (errorStr.contains('timeout')) {
+        message = 'Upload timed out. Please try again.';
       } else {
-        message = 'Image upload failed: $e';
+        message = 'Image upload failed. Please try again.';
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message), backgroundColor: AppColors.error),
