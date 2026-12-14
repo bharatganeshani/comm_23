@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/auth/services/auth_provider.dart';
-import 'features/customer/screens/customer_home_screen.dart';
+import 'features/customer/screens/map_screen.dart';
 import 'features/vendor/screens/vendor_dashboard_screen.dart';
 import 'models/user_profile.dart';
 
@@ -56,9 +56,9 @@ class _AppInitializerState extends State<_AppInitializer> {
         return MaterialApp(
           title: 'LocalBiz',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light as ThemeData?,
-          darkTheme: AppTheme.dark as ThemeData?,
-          themeMode: themeController.mode as ThemeMode?,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: themeController.mode,
           home: const _AuthGate(),
         );
       },
@@ -94,7 +94,7 @@ class _AuthGate extends StatelessWidget {
         if (profile.role == UserRole.vendor) {
           return VendorDashboardScreen(profile: profile);
         }
-        return CustomerHomeScreen(profile: profile);
+        return MapScreen(profile: profile);
     }
   }
 }

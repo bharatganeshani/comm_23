@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_theme.dart';
 import '../../models/shop_model.dart';
 
 class ShopCard extends StatelessWidget {
@@ -22,6 +21,9 @@ class ShopCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final displayCategory = category ?? shop.category;
     final displayHours = hours ?? 'Hours not available';
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final secondaryColor = colorScheme.onSurfaceVariant;
 
     return InkWell(
       onTap: onTap,
@@ -38,10 +40,10 @@ class ShopCard extends StatelessWidget {
                     children: [
                       Text(
                         shop.shopName,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        style: textTheme.titleLarge?.copyWith(
                               fontFamily: 'Fraunces',
-                              fontWeight: FontWeight.w600,
-                              color: Theme.of(context).textTheme.titleMedium?.color,
+                              fontWeight: FontWeight.w700,
+                              color: colorScheme.onSurface,
                             ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -49,9 +51,9 @@ class ShopCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         '$displayCategory · $displayHours',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).textTheme.bodySmall?.color,
+                        style: textTheme.bodySmall?.copyWith(
                               fontFamily: 'InstrumentSans',
+                              color: secondaryColor,
                             ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -64,9 +66,9 @@ class ShopCard extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 12),
                     child: Text(
                       '${distanceKm!.toStringAsFixed(1)} km',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).textTheme.bodySmall?.color,
+                      style: textTheme.bodySmall?.copyWith(
                             fontFamily: 'InstrumentSans',
+                            color: secondaryColor,
                           ),
                     ),
                   ),
@@ -76,7 +78,7 @@ class ShopCard extends StatelessWidget {
             Divider(
               height: 1,
               thickness: 1,
-              color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+              color: colorScheme.outline,
             ),
           ],
         ),
