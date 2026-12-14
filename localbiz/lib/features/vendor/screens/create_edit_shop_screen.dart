@@ -324,11 +324,14 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                 ),
                 filled: true,
                 fillColor: cs.surface,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                labelStyle: TextStyle(color: cs.onSurfaceVariant, fontSize: 14, fontFamily: 'InstrumentSans'),
+                hintStyle: TextStyle(color: cs.onSurfaceVariant, fontSize: 14, fontFamily: 'InstrumentSans'),
               ),
               items: _categories.map((cat) {
                 return DropdownMenuItem(
                   value: cat,
-                  child: Text(cat, style: TextStyle(color: cs.onSurface, fontFamily: 'InstrumentSans')),
+                  child: Text(cat, style: TextStyle(color: cs.onSurface, fontSize: 14, fontFamily: 'InstrumentSans')),
                 );
               }).toList(),
               onChanged: (val) {
