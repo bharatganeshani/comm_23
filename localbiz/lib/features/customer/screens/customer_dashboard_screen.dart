@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../features/customer/widgets/category_chips.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
@@ -30,7 +31,8 @@ class CustomerDashboardScreen extends StatefulWidget {
   final UserProfile profile;
 
   @override
-  State<CustomerDashboardScreen> createState() => _CustomerDashboardScreenState();
+  State<CustomerDashboardScreen> createState() =>
+      _CustomerDashboardScreenState();
 }
 
 class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
@@ -142,16 +144,19 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     var shops = _shops;
     if (_selectedCategory != 'All') {
       shops = shops
-          .where((s) =>
-              s.category.toLowerCase() == _selectedCategory.toLowerCase())
+          .where(
+            (s) => s.category.toLowerCase() == _selectedCategory.toLowerCase(),
+          )
           .toList();
     }
     final q = _searchQuery.trim().toLowerCase();
     if (q.isNotEmpty) {
       shops = shops
-          .where((s) =>
-              s.shopName.toLowerCase().contains(q) ||
-              s.category.toLowerCase().contains(q))
+          .where(
+            (s) =>
+                s.shopName.toLowerCase().contains(q) ||
+                s.category.toLowerCase().contains(q),
+          )
           .toList();
     }
     return shops;
@@ -160,10 +165,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   void _onShopTap(ShopModel shop) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => ShopDetailScreen(
-          shop: shop,
-          customerId: widget.profile.id,
-        ),
+        builder: (_) =>
+            ShopDetailScreen(shop: shop, customerId: widget.profile.id),
       ),
     );
   }
@@ -213,25 +216,34 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.smart_toy_outlined, color: Theme.of(context).colorScheme.onSurface),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ChatScreen()),
+            icon: Icon(
+              Icons.smart_toy_outlined,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
-            tooltip: 'Ask Assistant',
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const ChatScreen())),
+            tooltip: 'Ask Joe',
           ),
         ],
       ),
       body: IndexedStack(index: _tabIndex, children: pages),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const ChatScreen()),
+        onPressed: () =>
+            Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const ChatScreen())),
+        tooltip: 'Ask Joe',
+        child: Icon(
+          Icons.smart_toy_rounded,
+          color: Theme.of(context).colorScheme.onPrimary,
         ),
-        tooltip: 'Ask Assistant',
-        child: Icon(Icons.smart_toy_rounded, color: Theme.of(context).colorScheme.onPrimary),
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: Theme.of(context).dividerTheme.color ?? Colors.transparent)),
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+            ),
+          ),
         ),
         child: NavigationBar(
           selectedIndex: _tabIndex,
@@ -274,18 +286,18 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           Text(
             'Hello, $displayName',
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontFamily: 'Fraunces',
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).textTheme.headlineMedium?.color,
-                ),
+              fontFamily: 'Fraunces',
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).textTheme.headlineMedium?.color,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             'Discover trusted shops, products, and offers near you.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).textTheme.bodyMedium?.color,
-                  fontFamily: 'InstrumentSans',
-                ),
+              color: Theme.of(context).textTheme.bodyMedium?.color,
+              fontFamily: 'InstrumentSans',
+            ),
           ),
           const SizedBox(height: 18),
           CustomerSearchBar(
@@ -305,19 +317,24 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.secondaryContainer,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Theme.of(context).colorScheme.secondary),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.secondary,
+                ),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.location_off, color: Theme.of(context).colorScheme.secondary),
+                  Icon(
+                    Icons.location_off,
+                    color: Theme.of(context).colorScheme.secondary,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Location access denied. Showing all shops without distance.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.secondary,
-                            fontFamily: 'InstrumentSans',
-                          ),
+                        color: Theme.of(context).colorScheme.secondary,
+                        fontFamily: 'InstrumentSans',
+                      ),
                     ),
                   ),
                 ],
@@ -344,7 +361,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           else if (filteredShops.isEmpty)
             const EmptyStateCard(
               title: 'No nearby shops yet',
-              subtitle: 'Local shops will appear here as vendors join LocalBiz.',
+              subtitle:
+                  'Local shops will appear here as vendors join LocalBiz.',
             )
           else
             SizedBox(
@@ -359,12 +377,13 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                   if (_userPosition != null &&
                       shop.latitude != null &&
                       shop.longitude != null) {
-                    distanceKm = Geolocator.distanceBetween(
-                      _userPosition!.latitude,
-                      _userPosition!.longitude,
-                      shop.latitude!,
-                      shop.longitude!,
-                    ) /
+                    distanceKm =
+                        Geolocator.distanceBetween(
+                          _userPosition!.latitude,
+                          _userPosition!.longitude,
+                          shop.latitude!,
+                          shop.longitude!,
+                        ) /
                         1000;
                   }
                   return ShopCard(
@@ -392,8 +411,10 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                 scrollDirection: Axis.horizontal,
                 itemCount: _products.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (_, i) =>
-                    ProductCard(product: _products[i], onTap: () => _onProductTap(_products[i])),
+                itemBuilder: (_, i) => ProductCard(
+                  product: _products[i],
+                  onTap: () => _onProductTap(_products[i]),
+                ),
               ),
             ),
           const SizedBox(height: 24),
@@ -433,11 +454,14 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text('Explore shops', style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontFamily: 'Fraunces',
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).textTheme.titleLarge?.color,
-              )),
+          Text(
+            'Explore shops',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontFamily: 'Fraunces',
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).textTheme.titleLarge?.color,
+            ),
+          ),
           const SizedBox(height: 12),
           CategoryChips(
             categories: _categories,
@@ -468,11 +492,14 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text('Latest offers', style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontFamily: 'Fraunces',
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).textTheme.titleLarge?.color,
-              )),
+          Text(
+            'Latest offers',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontFamily: 'Fraunces',
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).textTheme.titleLarge?.color,
+            ),
+          ),
           const SizedBox(height: 12),
           if (_offers.isEmpty)
             const EmptyStateCard(

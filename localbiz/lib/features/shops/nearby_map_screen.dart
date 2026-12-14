@@ -124,7 +124,10 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
     _mapController!.animateCamera(
       CameraUpdate.newCameraPosition(
         CameraPosition(
-          target: LatLng(_currentPosition!.latitude, _currentPosition!.longitude),
+          target: LatLng(
+            _currentPosition!.latitude,
+            _currentPosition!.longitude,
+          ),
           zoom: 14.0,
         ),
       ),
@@ -274,9 +277,8 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to search: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Failed to search: $e')));
     }
   }
 
@@ -335,10 +337,9 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
             ),
           IconButton(
             icon: const Icon(Icons.help_outline_rounded),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SupportScreen()),
-            ),
-            tooltip: 'Help Assistant',
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const SupportScreen())),
+            tooltip: 'Ask Joe',
           ),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 160),
@@ -375,16 +376,17 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
             ),
           ),
           Expanded(
-            child: Stack(
-              children: _buildStackChildren(context, initialCamera),
-            ),
+            child: Stack(children: _buildStackChildren(context, initialCamera)),
           ),
         ],
       ),
     );
   }
 
-  List<Widget> _buildStackChildren(BuildContext context, CameraPosition initialCamera) {
+  List<Widget> _buildStackChildren(
+    BuildContext context,
+    CameraPosition initialCamera,
+  ) {
     final cs = Theme.of(context).colorScheme;
     final children = <Widget>[
       GoogleMap(
@@ -422,9 +424,8 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
                   Expanded(
                     child: Text(
                       'Showing the default area. Allow location to centre the map on you.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: cs.onErrorContainer,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: cs.onErrorContainer),
                     ),
                   ),
                 ],
@@ -589,16 +590,14 @@ class _ShopBottomSheet extends StatelessWidget {
                     children: [
                       Text(
                         shop.shopName,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              color: cs.onSurface,
-                            ),
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(color: cs.onSurface),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         shop.category,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: cs.onSurfaceVariant,
-                            ),
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: cs.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -609,14 +608,17 @@ class _ShopBottomSheet extends StatelessWidget {
             if (shop.address.isNotEmpty) ...[
               Row(
                 children: [
-                  Icon(Icons.location_on_outlined, size: 18, color: cs.onSurfaceVariant),
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: 18,
+                    color: cs.onSurfaceVariant,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       shop.address,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: cs.onSurface,
-                          ),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: cs.onSurface),
                     ),
                   ),
                 ],
@@ -626,13 +628,16 @@ class _ShopBottomSheet extends StatelessWidget {
             if (shop.contactNumber.isNotEmpty) ...[
               Row(
                 children: [
-                  Icon(Icons.phone_outlined, size: 18, color: cs.onSurfaceVariant),
+                  Icon(
+                    Icons.phone_outlined,
+                    size: 18,
+                    color: cs.onSurfaceVariant,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     shop.contactNumber,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: cs.onSurface,
-                        ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: cs.onSurface),
                   ),
                 ],
               ),

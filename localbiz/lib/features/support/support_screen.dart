@@ -18,14 +18,27 @@ class _SupportScreenState extends State<SupportScreen> {
   final SupportService _supportService = SupportService.instance;
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
+  Timer? _idleTimer;
 
   List<Map<String, dynamic>> _messages = [];
   String? _conversationId;
   bool _isSending = false;
   bool _isLoadingConversation = true;
+  bool _showStarterPrompts = true;
+  bool _showIdleActions = false;
+  bool _isChangingConversation = false;
+
+  static const Duration _idlePromptDelay = Duration(minutes: 10);
+  static const Duration _chatRetention = Duration(days: 30);
 
   static const String _welcomeMessage =
-      'Hi. Ask me how to use LocalBiz, or about shops and products near you. I answer from the app\'s data only.';
+      'Hey, I’m Joe, your LocalBiz guide. I can help you find shops and products, learn how to use the app, or manage your shop. What would you like to do?';
+
+  static const List<String> _starterPrompts = [
+    'What can you help me with?',
+    'Help me find a product',
+    'How do I manage my shop?',
+  ];
 
   @override
   void initState() {
@@ -42,6 +55,7 @@ class _SupportScreenState extends State<SupportScreen> {
 
   @override
   void dispose() {
+    _idleTimer?.cancel();
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -59,6 +73,8 @@ class _SupportScreenState extends State<SupportScreen> {
             _messages.addAll(allMessages);
             _isLoadingConversation = false;
           });
+          _scrollToBottom();
+          _resetIdleTimer();
         }
       } else {
         if (mounted) {
@@ -79,19 +95,26 @@ class _SupportScreenState extends State<SupportScreen> {
     final text = _messageController.text.trim();
     if (text.isEmpty || _isSending) return;
 
+    _idleTimer?.cancel();
     setState(() {
       _messages.add({
         'role': 'user',
         'content': text,
         'created_at': DateTime.now().toIso8601String(),
       });
+      _showStarterPrompts = false;
+      _showIdleActions = false;
       _isSending = true;
       _messageController.clear();
     });
     _scrollToBottom();
 
     try {
-      final result = await _supportService.sendMessage(text, _conversationId);
+      final conversationId =
+          _conversationId ?? await _supportService.createConversation();
+      _conversationId = conversationId;
+      if (!mounted) return;
+      final result = await _supportService.sendMessage(text, conversationId);
       _conversationId = result.conversationId;
       if (mounted) {
         setState(() {
@@ -103,6 +126,7 @@ class _SupportScreenState extends State<SupportScreen> {
           _isSending = false;
         });
         _scrollToBottom();
+        _resetIdleTimer();
       }
     } on TimeoutException {
       if (mounted) {
@@ -116,6 +140,7 @@ class _SupportScreenState extends State<SupportScreen> {
         });
         _scrollToBottom();
         _showSnackBar('The help assistant took too long. Try again.');
+        _resetIdleTimer();
       }
     } on Exception catch (e) {
       if (mounted) {
@@ -130,8 +155,117 @@ class _SupportScreenState extends State<SupportScreen> {
         });
         _scrollToBottom();
         _showSnackBar(errorMessage);
+        _resetIdleTimer();
       }
     }
+  }
+
+  void _resetIdleTimer() {
+    _idleTimer?.cancel();
+    if (_showIdleActions && mounted) {
+      setState(() => _showIdleActions = false);
+    }
+    final hasMessages = _messages.any((message) => message['role'] == 'user');
+    if (!mounted || _isSending || _conversationId == null || !hasMessages) {
+      return;
+    }
+    _idleTimer = Timer(_idlePromptDelay, () {
+      final hasMessages = _messages.any((message) => message['role'] == 'user');
+      if (mounted && !_isSending && _conversationId != null && hasMessages) {
+        setState(() => _showIdleActions = true);
+      }
+    });
+  }
+
+  Future<void> _startNewChat() async {
+    if (_isSending || _isChangingConversation) return;
+    _idleTimer?.cancel();
+    setState(() {
+      _isChangingConversation = true;
+      _showIdleActions = false;
+    });
+    try {
+      final newConversationId = await _supportService.startNewConversation(
+        _conversationId,
+      );
+      if (!mounted) return;
+      _messageController.clear();
+      setState(() {
+        _conversationId = newConversationId;
+        _messages = [_welcomeEntry()];
+        _showStarterPrompts = true;
+        _isChangingConversation = false;
+      });
+      _scrollToBottom();
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isChangingConversation = false);
+        _showSnackBar(
+          'Could not start a new chat: ${e.toString().replaceFirst('Exception: ', '')}',
+        );
+        _resetIdleTimer();
+      }
+    }
+  }
+
+  Future<void> _confirmEndChat() async {
+    final shouldEnd = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('End and delete this chat?'),
+        content: const Text(
+          'This conversation and its messages will be deleted now.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('End chat'),
+          ),
+        ],
+      ),
+    );
+    if (shouldEnd != true || !mounted) return;
+
+    _idleTimer?.cancel();
+    setState(() {
+      _isChangingConversation = true;
+      _showIdleActions = false;
+    });
+    try {
+      await _supportService.endChat(_conversationId);
+      if (!mounted) return;
+      _messageController.clear();
+      setState(() {
+        _conversationId = null;
+        _messages = [_welcomeEntry()];
+        _showStarterPrompts = true;
+        _isChangingConversation = false;
+      });
+      _scrollToBottom();
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isChangingConversation = false);
+        _showSnackBar(
+          'Could not end chat: ${e.toString().replaceFirst('Exception: ', '')}',
+        );
+        _resetIdleTimer();
+      }
+    }
+  }
+
+  Map<String, dynamic> _welcomeEntry() => {
+    'role': 'assistant',
+    'content': _welcomeMessage,
+    'created_at': DateTime.now().toIso8601String(),
+  };
+
+  void _sendStarterPrompt(String prompt) {
+    _messageController.text = prompt;
+    _sendMessage();
   }
 
   void _showSnackBar(String message) {
@@ -160,7 +294,7 @@ class _SupportScreenState extends State<SupportScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Help Assistant'),
+        title: const Text('Joe'),
         actions: [
           TextButton(onPressed: () {}, child: const Text('Contact the team')),
           const SizedBox(width: 8),
@@ -176,9 +310,30 @@ class _SupportScreenState extends State<SupportScreen> {
                   ListView.builder(
                     controller: _scrollController,
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-                    itemCount: _messages.length + 1,
+                    itemCount:
+                        _messages.length + (_showStarterPrompts ? 1 : 0) + 1,
                     itemBuilder: (context, index) {
-                      if (index == _messages.length) {
+                      if (_showStarterPrompts && index == _messages.length) {
+                        return Padding(
+                          padding: const EdgeInsets.fromLTRB(48, 8, 8, 12),
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: _starterPrompts
+                                .map(
+                                  (prompt) => ActionChip(
+                                    label: Text(prompt),
+                                    onPressed: _isSending
+                                        ? null
+                                        : () => _sendStarterPrompt(prompt),
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                        );
+                      }
+                      if (index >=
+                          _messages.length + (_showStarterPrompts ? 1 : 0)) {
                         return Padding(
                           padding: const EdgeInsets.only(top: 16, bottom: 8),
                           child: Center(
@@ -235,6 +390,7 @@ class _SupportScreenState extends State<SupportScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
+                  if (_showIdleActions) _buildIdleActions(colorScheme),
                   Text(
                     '${_messageController.text.length}/500',
                     style: textTheme.bodySmall?.copyWith(
@@ -253,6 +409,7 @@ class _SupportScreenState extends State<SupportScreen> {
                           prefixIcon: Icons.chat_bubble_outline_rounded,
                           textInputAction: TextInputAction.send,
                           onSubmitted: (_) => _sendMessage(),
+                          onChanged: (_) => _resetIdleTimer(),
                           keyboardType: TextInputType.text,
                           maxLength: 500,
                           maxLines: 3,
@@ -291,6 +448,55 @@ class _SupportScreenState extends State<SupportScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildIdleActions(ColorScheme colorScheme) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Still there? Choose what to do with this chat.',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _isChangingConversation ? null : _resetIdleTimer,
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: const Text('Continue'),
+              ),
+              OutlinedButton.icon(
+                onPressed: _isChangingConversation ? null : _startNewChat,
+                icon: const Icon(Icons.add_comment_outlined),
+                label: const Text('New chat'),
+              ),
+              TextButton.icon(
+                onPressed: _isChangingConversation ? null : _confirmEndChat,
+                icon: const Icon(Icons.delete_outline_rounded),
+                label: const Text('End chat'),
+              ),
+            ],
+          ),
+          Text(
+            'Chats inactive for 30 days are deleted automatically.',
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: colorScheme.onSurfaceVariant),
+          ),
+        ],
       ),
     );
   }

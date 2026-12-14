@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../features/customer/screens/map_screen.dart';
@@ -59,22 +60,21 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.map_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const NearbyMapScreen()),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const NearbyMapScreen())),
             tooltip: 'Nearby Map',
           ),
-            IconButton(
-              icon: const Icon(Icons.help_outline_rounded),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SupportScreen()),
-              ),
-              tooltip: 'Help Assistant',
-            ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 160),
-              child: const ThemeSwitch(),
-            ),
+          IconButton(
+            icon: const Icon(Icons.help_outline_rounded),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const SupportScreen())),
+            tooltip: 'Ask Joe',
+          ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 160),
+            child: const ThemeSwitch(),
+          ),
         ],
       ),
       body: IndexedStack(
@@ -123,9 +123,8 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
     return Center(
       child: Text(
         'Hello, $displayName',
-        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              color: cs.onSurface,
-            ),
+        style: Theme.of(context).textTheme.headlineMedium
+            ?.copyWith(color: cs.onSurface),
       ),
     );
   }

@@ -17,13 +17,16 @@ class CheckerBackground extends StatelessWidget {
     final checkColor = isDark ? DarkPalette.surface : _lightCheck;
 
     return RepaintBoundary(
-      child: CustomPaint(
-        painter: _CheckerPainter(
-          baseColor: baseColor,
-          checkColor: checkColor,
-          cellSize: 92,
+      child: Opacity(
+        opacity: 0.5,
+        child: CustomPaint(
+          painter: _CheckerPainter(
+            baseColor: baseColor,
+            checkColor: checkColor,
+            cellSize: 92,
+          ),
+          child: const SizedBox.expand(),
         ),
-        child: const SizedBox.expand(),
       ),
     );
   }
