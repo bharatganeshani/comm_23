@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/support_service.dart';
-import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/checker_background.dart';
 import '../../../widgets/chat_bubble.dart';
@@ -32,7 +31,11 @@ class _SupportScreenState extends State<SupportScreen> {
   void initState() {
     super.initState();
     _messages = [
-      {'role': 'assistant', 'content': _welcomeMessage, 'created_at': DateTime.now().toIso8601String()}
+      {
+        'role': 'assistant',
+        'content': _welcomeMessage,
+        'created_at': DateTime.now().toIso8601String(),
+      },
     ];
     _loadConversation();
   }
@@ -48,7 +51,9 @@ class _SupportScreenState extends State<SupportScreen> {
     try {
       _conversationId = await _supportService.latestConversationId();
       if (_conversationId != null) {
-        final allMessages = await _supportService.loadMessages(_conversationId!);
+        final allMessages = await _supportService.loadMessages(
+          _conversationId!,
+        );
         if (mounted) {
           setState(() {
             _messages.addAll(allMessages);
@@ -63,7 +68,9 @@ class _SupportScreenState extends State<SupportScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isLoadingConversation = false);
-        _showSnackBar('Failed to load conversation: ${e.toString().replaceFirst('Exception: ', '')}');
+        _showSnackBar(
+          'Failed to load conversation: ${e.toString().replaceFirst('Exception: ', '')}',
+        );
       }
     }
   }
@@ -73,7 +80,11 @@ class _SupportScreenState extends State<SupportScreen> {
     if (text.isEmpty || _isSending) return;
 
     setState(() {
-      _messages.add({'role': 'user', 'content': text, 'created_at': DateTime.now().toIso8601String()});
+      _messages.add({
+        'role': 'user',
+        'content': text,
+        'created_at': DateTime.now().toIso8601String(),
+      });
       _isSending = true;
       _messageController.clear();
     });
@@ -84,7 +95,11 @@ class _SupportScreenState extends State<SupportScreen> {
       _conversationId = result.conversationId;
       if (mounted) {
         setState(() {
-          _messages.add({'role': 'assistant', 'content': result.reply, 'created_at': DateTime.now().toIso8601String()});
+          _messages.add({
+            'role': 'assistant',
+            'content': result.reply,
+            'created_at': DateTime.now().toIso8601String(),
+          });
           _isSending = false;
         });
         _scrollToBottom();
@@ -95,7 +110,7 @@ class _SupportScreenState extends State<SupportScreen> {
           _messages.add({
             'role': 'assistant',
             'content': 'The help assistant took too long. Try again.',
-            'created_at': DateTime.now().toIso8601String()
+            'created_at': DateTime.now().toIso8601String(),
           });
           _isSending = false;
         });
@@ -109,7 +124,7 @@ class _SupportScreenState extends State<SupportScreen> {
           _messages.add({
             'role': 'assistant',
             'content': errorMessage,
-            'created_at': DateTime.now().toIso8601String()
+            'created_at': DateTime.now().toIso8601String(),
           });
           _isSending = false;
         });
@@ -121,9 +136,8 @@ class _SupportScreenState extends State<SupportScreen> {
 
   void _showSnackBar(String message) {
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -148,10 +162,7 @@ class _SupportScreenState extends State<SupportScreen> {
       appBar: AppBar(
         title: const Text('Help Assistant'),
         actions: [
-          TextButton(
-            onPressed: () {},
-            child: const Text('Contact the team'),
-          ),
+          TextButton(onPressed: () {}, child: const Text('Contact the team')),
           const SizedBox(width: 8),
         ],
       ),
@@ -198,7 +209,9 @@ class _SupportScreenState extends State<SupportScreen> {
                           height: 24,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(colorScheme.primary),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              colorScheme.primary,
+                            ),
                           ),
                         ),
                       ),
@@ -244,18 +257,32 @@ class _SupportScreenState extends State<SupportScreen> {
                           maxLength: 500,
                           maxLines: 3,
                           minLines: 1,
-                          suffixIcon: _isSending ? null : IconButton(
-                            icon: const Icon(Icons.clear),
-                            onPressed: () => _messageController.clear(),
-                          ),
+                          suffixIcon: _isSending
+                              ? null
+                              : IconButton(
+                                  icon: const Icon(Icons.clear),
+                                  onPressed: () => _messageController.clear(),
+                                ),
                         ),
                       ),
                       const SizedBox(width: 12),
-                      AppButton(
-                        label: 'Send',
-                        icon: Icons.send_rounded,
-                        onPressed: _isSending ? null : _sendMessage,
-                        isLoading: _isSending,
+                      SizedBox(
+                        width: 56,
+                        height: 56,
+                        child: IconButton.filled(
+                          tooltip: 'Send message',
+                          onPressed: _isSending ? null : _sendMessage,
+                          icon: _isSending
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(Icons.send_rounded),
+                        ),
                       ),
                     ],
                   ),
