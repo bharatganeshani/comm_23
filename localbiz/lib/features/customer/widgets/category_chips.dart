@@ -15,9 +15,6 @@ class CategoryChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final selectedLabelColor = isDark ? colorScheme.onPrimary : Colors.white;
-    final unselectedLabelColor = colorScheme.onSurface;
 
     return SizedBox(
       height: 38,
@@ -42,7 +39,7 @@ class CategoryChips extends StatelessWidget {
             labelStyle: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: selected ? selectedLabelColor : unselectedLabelColor,
+              color: selected ? colorScheme.onPrimary : colorScheme.onSurface,
               fontFamily: 'InstrumentSans',
             ),
             shape: RoundedRectangleBorder(

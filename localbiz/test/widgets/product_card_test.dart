@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localbiz/shared/widgets/product_card.dart';
 import 'package:localbiz/models/product_model.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 void main() {
   testWidgets('ProductCard shows Out of stock when available is false', (WidgetTester tester) async {

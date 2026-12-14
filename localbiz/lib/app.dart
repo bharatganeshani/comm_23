@@ -19,19 +19,19 @@ class App extends StatelessWidget {
         ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
         ChangeNotifierProvider<ThemeController>(create: (_) => ThemeController()),
       ],
-      child: const _AppInitializer(),
+      child: const _AppBuilder(),
     );
   }
 }
 
-class _AppInitializer extends StatefulWidget {
-  const _AppInitializer();
+class _AppBuilder extends StatefulWidget {
+  const _AppBuilder();
 
   @override
-  State<_AppInitializer> createState() => _AppInitializerState();
+  State<_AppBuilder> createState() => _AppBuilderState();
 }
 
-class _AppInitializerState extends State<_AppInitializer> {
+class _AppBuilderState extends State<_AppBuilder> {
   late final ThemeController _themeController;
 
   @override
@@ -45,21 +45,17 @@ class _AppInitializerState extends State<_AppInitializer> {
   Widget build(BuildContext context) {
     return Consumer<ThemeController>(
       builder: (context, themeController, _) {
-        if (!themeController.initialized) {
-          return const MaterialApp(
-            debugShowCheckedModeBanner: false,
-            home: Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            ),
-          );
-        }
         return MaterialApp(
           title: 'LocalBiz',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: themeController.mode,
-          home: const _AuthGate(),
+          home: themeController.initialized
+              ? const _AuthGate()
+              : const Scaffold(
+                  body: Center(child: CircularProgressIndicator()),
+                ),
         );
       },
     );

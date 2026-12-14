@@ -2,6 +2,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../../core/services/supabase_client.dart';
 import '../../../models/shop_model.dart';
 
@@ -43,10 +44,14 @@ class ShopService {
     String address = '',
     String contactNumber = '',
     String? imageUrl,
+    double? latitude,
+    double? longitude,
   }) async {
-    // Geocode address to get coordinates
-    LatLng? coordinates;
-    if (address.isNotEmpty) {
+    // Prefer coordinates supplied by the device/browser location picker.
+    LatLng? coordinates = latitude != null && longitude != null
+        ? LatLng(latitude, longitude)
+        : null;
+    if (coordinates == null && address.isNotEmpty) {
       coordinates = await _geocodeAddress(address);
     }
 
@@ -85,11 +90,15 @@ class ShopService {
     String address = '',
     String contactNumber = '',
     String? imageUrl,
+    double? latitude,
+    double? longitude,
     bool? isActive,
   }) async {
-    // Geocode address to get coordinates
-    LatLng? coordinates;
-    if (address.isNotEmpty) {
+    // Prefer coordinates supplied by the device/browser location picker.
+    LatLng? coordinates = latitude != null && longitude != null
+        ? LatLng(latitude, longitude)
+        : null;
+    if (coordinates == null && address.isNotEmpty) {
       coordinates = await _geocodeAddress(address);
     }
 
@@ -137,13 +146,18 @@ class ShopService {
     }
   }
 
-  Future<List<ShopModel>> getAllShops({bool onlyActive = true, int limit = 20}) async {
+  Future<List<ShopModel>> getAllShops({
+    bool onlyActive = true,
+    int limit = 20,
+  }) async {
     try {
       var query = supabase.from('shops').select();
       if (onlyActive) {
         query = query.eq('is_active', true);
       }
-      final response = await query.order('created_at', ascending: false).limit(limit);
+      final response = await query
+          .order('created_at', ascending: false)
+          .limit(limit);
 
       return (response as List)
           .map((e) => ShopModel.fromMap(e as Map<String, dynamic>))

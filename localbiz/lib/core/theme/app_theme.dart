@@ -2,31 +2,10 @@ import 'package:flutter/material.dart';
 import 'palette.dart';
 
 class AppColors {
-  // Light mode colors (from LightPalette)
-  static const Color primary = LightPalette.primary;
-  static const Color primaryDark = Color(0xFF1F3A4A);
-  static const Color primarySoft = Color(0xFFE8EDF2);
-  static const Color background = LightPalette.background;
-  static const Color surface = LightPalette.surface;
-  static const Color textPrimary = LightPalette.primary;
-  static const Color textSecondary = LightPalette.secondary;
-  static const Color border = LightPalette.border;
-
   // Semantic colors used in both themes
   static const Color success = Color(0xFF16A34A);
   static const Color warning = Color(0xFFD97706);
   static const Color error = Color(0xFFDC2626);
-
-  // Backward compatibility aliases for old color names
-  static const Color beige = background;
-  static const Color navy = textPrimary;
-  static const Color slateText = textSecondary;
-  static const Color skyBlue = border;
-  static const Color danger = error;
-  static const Color white = surface;
-  static const Color slate = border;
-  static const Color textPrimaryLight = textPrimary;
-  static const Color textSecondaryLight = textSecondary;
 }
 
 class AppTheme {

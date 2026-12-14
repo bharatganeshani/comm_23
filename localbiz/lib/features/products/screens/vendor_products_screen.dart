@@ -1,5 +1,4 @@
-import 'package:material_ui/material_ui.dart';
-import '../../../core/theme/app_theme.dart';
+import 'package:flutter/material.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../features/products/services/product_service.dart';
 import '../../../features/products/screens/product_form_screen.dart';
@@ -62,7 +61,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
   Future<void> _navigateToCreateEditShop() async {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => CreateEditShopScreen(shop: _shop),
+        builder: (_) => CreateEditShopScreen(profile: widget.profile, shop: _shop),
       ),
     );
     if (result == true) {
@@ -82,6 +81,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
   }
 
   Future<void> _deleteProduct(ProductModel product) async {
+    final cs = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -90,27 +90,24 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontFamily: 'Fraunces',
                 fontWeight: FontWeight.w600,
-                color: AppColors.navy,
+                color: cs.onSurface,
               ),
         ),
         content: Text(
           'Are you sure you want to delete ${product.productName}?',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.slateText,
+                color: cs.onSurfaceVariant,
                 fontFamily: 'InstrumentSans',
               ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(
-              'Cancel',
-              style: TextStyle(color: AppColors.slateText),
-            ),
+            child: Text('Cancel', style: TextStyle(color: cs.onSurfaceVariant)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+            style: ElevatedButton.styleFrom(backgroundColor: cs.error),
             child: const Text('Delete'),
           ),
         ],
@@ -126,8 +123,8 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Product deleted'),
-              backgroundColor: AppColors.navy,
+              content: const Text('Product deleted'),
+              backgroundColor: cs.primary,
             ),
           );
         }
@@ -136,7 +133,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to delete product: $e'),
-              backgroundColor: AppColors.error,
+              backgroundColor: cs.error,
             ),
           );
         }
@@ -146,15 +143,16 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: AppColors.beige,
+      backgroundColor: cs.background,
       appBar: AppBar(
         title: Text(
           'Products',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontFamily: 'Fraunces',
                 fontWeight: FontWeight.w600,
-                color: AppColors.navy,
+                color: cs.onSurface,
               ),
         ),
         actions: [
@@ -168,26 +166,26 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
       body: _isLoadingShop
           ? const LoadingView(message: 'Loading shop...')
           : _shop == null
-          ? EmptyStateCard(
-              title: 'No shop yet',
-              subtitle: 'Create a shop first to start adding products.',
-              actionLabel: 'Create shop',
-              onAction: () {
-                Navigator.of(context)
-                    .push(
-                      MaterialPageRoute(
-                        builder: (_) => const CreateEditShopScreen(),
-                      ),
-                    )
-                    .then((_) => _loadShop());
-              },
-            )
-          : _ProductsListView(
-              productService: _productService,
-              shopId: _shop!.id,
-              onNavigateToEdit: _navigateToEditProduct,
-              onDelete: _deleteProduct,
-            ),
+              ? EmptyStateCard(
+                  title: 'No shop yet',
+                  subtitle: 'Create a shop first to start adding products.',
+                  actionLabel: 'Create shop',
+                  onAction: () {
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (_) => CreateEditShopScreen(profile: widget.profile),
+                          ),
+                        )
+                        .then((_) => _loadShop());
+                  },
+                )
+              : _ProductsListView(
+                  productService: _productService,
+                  shopId: _shop!.id,
+                  onNavigateToEdit: _navigateToEditProduct,
+                  onDelete: _deleteProduct,
+                ),
     );
   }
 }
@@ -219,13 +217,14 @@ class _ProductsListView extends StatelessWidget {
     );
   }
 
-  Widget _buildProductImage(ProductModel product) {
+  Widget _buildProductImage(BuildContext context, ProductModel product) {
+    final cs = Theme.of(context).colorScheme;
     if (product.imageUrl == null) {
       return Container(
         width: 56,
         height: 56,
         decoration: BoxDecoration(
-          color: AppColors.background,
+          color: cs.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(8),
         ),
         child: const Icon(Icons.inventory_2),
@@ -251,6 +250,7 @@ class _ProductsListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return StreamBuilder<List<ProductModel>>(
       stream: productService.productsForShop(shopId),
       builder: (context, snapshot) {
@@ -280,19 +280,19 @@ class _ProductsListView extends StatelessWidget {
             final product = products[i];
             return Card(
               child: ListTile(
-                leading: _buildProductImage(product),
+                leading: _buildProductImage(context, product),
                 title: Text(
                   product.productName,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontFamily: 'Fraunces',
                         fontWeight: FontWeight.w600,
-                        color: AppColors.navy,
+                        color: cs.onSurface,
                       ),
                 ),
                 subtitle: Text(
                   '${AppFormatters.formatPrice(product.price)} • ${product.category}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.slateText,
+                        color: cs.onSurfaceVariant,
                         fontFamily: 'InstrumentSans',
                       ),
                 ),
@@ -318,7 +318,7 @@ class _ProductsListView extends StatelessWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text('Failed to update: $e'),
-                                backgroundColor: AppColors.error,
+                                backgroundColor: cs.error,
                               ),
                             );
                           }
@@ -326,22 +326,22 @@ class _ProductsListView extends StatelessWidget {
                       },
                     ),
                     IconButton(
-                      icon: Icon(Icons.edit_outlined, color: AppColors.navy),
+                      icon: Icon(Icons.edit_outlined, color: cs.onSurface),
                       onPressed: () => onNavigateToEdit(product),
                       tooltip: 'Edit product',
                     ),
                     IconButton(
-                      icon: Icon(Icons.delete_outline, color: AppColors.error),
+                      icon: Icon(Icons.delete_outline, color: cs.error),
                       onPressed: () => onDelete(product),
                       tooltip: 'Delete product',
                     ),
                   ],
                 ),
               ),
-              );
-            },
-          );
-        },
-      );
-    }
+            );
+          },
+        );
+      },
+    );
   }
+}

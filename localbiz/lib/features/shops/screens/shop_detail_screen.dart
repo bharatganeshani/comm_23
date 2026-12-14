@@ -1,13 +1,11 @@
 import 'package:geocoding/geocoding.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../../core/services/interaction_service.dart';
 import '../../../widgets/shop_google_map.dart'
     show ShopGoogleMap;
-import '../../../core/theme/app_theme.dart'
-    show AppColors;
 import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../../features/offers/services/offer_service.dart';
@@ -91,302 +89,287 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
     );
   }
 
-  Future<void> _makeCall() async {
-    final uri = Uri.parse('tel:${widget.shop.contactNumber}');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not launch phone dialer')),
-        );
-      }
-    }
-  }
-
-  void _onProductTap(ProductModel product) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => ProductDetailScreen(
-          product: product,
-          customerId: widget.customerId,
-          vendorId: widget.shop.ownerId,
-          shopName: widget.shop.shopName,
-        ),
-      ),
-    );
-  }
-
-  Future<void> _openInMaps() async {
-    final address = widget.shop.address;
-    if (address.isEmpty) return;
-
-    final uri = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(address)}',
-    );
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open Google Maps')),
-        );
-      }
-    }
-  }
-
-  Future<LatLng?> _geocodeAddress(String address) async {
-    try {
-      final geocoding = Geocoding();
-      final locations = await geocoding.locationFromAddress(address);
-      if (locations.isNotEmpty) {
-        final place = locations.first;
-        return LatLng(place.latitude, place.longitude);
-      }
-    } catch (_) {}
-    return null;
-  }
-
-  Widget _buildMapSection() {
-    final address = widget.shop.address;
-    if (address.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return FutureBuilder<LatLng?>(
-      future: _geocodeAddress(address),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Location',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 200,
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const CircularProgressIndicator(),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Loading map...',
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: AppColors.textSecondary),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          );
-        }
-
-        if (!snapshot.hasData || snapshot.data == null) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Location',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 200,
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.location_off,
-                        size: 48,
-                        color: AppColors.warning,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Could not locate address on map',
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: AppColors.warning),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: _openInMaps,
-                  icon: const Icon(Icons.open_in_new, size: 18),
-                  label: const Text('Open in Maps'),
-                  style: TextButton.styleFrom(foregroundColor: AppColors.primary),
-                ),
-              ),
-            ],
-          );
-        }
-
-        final position = snapshot.data!;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Location',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 12),
-            ShopGoogleMap(
-              latitude: position.latitude,
-              longitude: position.longitude,
-              shopName: widget.shop.shopName,
-            ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: _openInMaps,
-                icon: const Icon(Icons.open_in_new, size: 18),
-                label: const Text('Open in Maps'),
-                style: TextButton.styleFrom(foregroundColor: AppColors.primary),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+
     return Scaffold(
-      appBar: AppBar(title: Text(widget.shop.shopName)),
-      body: _isLoading
-          ? const LoadingView()
-          : RefreshIndicator(
-              onRefresh: _loadData,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  if (widget.shop.imageUrl != null)
-                    ClipRRect(
+      backgroundColor: cs.background,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            backgroundColor: cs.background,
+            elevation: 0,
+            leading: Padding(
+              padding: const EdgeInsets.all(8),
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                style: TextButton.styleFrom(
+                  foregroundColor: cs.primary,
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  'Back',
+                  style: tt.bodyMedium?.copyWith(
+                        color: cs.primary,
+                        fontFamily: 'InstrumentSans',
+                        fontWeight: FontWeight.w500,
+                      ),
+                ),
+              ),
+            ),
+            flexibleSpace: FlexibleSpaceBar(
+              background: widget.shop.imageUrl != null
+                  ? ClipRRect(
                       borderRadius: BorderRadius.circular(16),
                       child: Image.network(
                         widget.shop.imageUrl!,
-                        height: 200,
                         width: double.infinity,
+                        height: 240,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          height: 200,
-                          color: AppColors.background,
-                          child: const Icon(Icons.broken_image, size: 48, color: AppColors.textSecondary),
+                        cacheWidth: 400,
+                        cacheHeight: 240,
+                        errorBuilder: (_, _, _) => Container(
+                          height: 240,
+                          decoration: BoxDecoration(
+                            color: cs.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Center(
+                            child: Icon(
+                              Icons.storefront,
+                              size: 64,
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                        loadingBuilder: (context, child, progress) {
+                          if (progress == null) return child;
+                          return Container(
+                            height: 240,
+                            decoration: BoxDecoration(
+                              color: cs.surfaceContainerHighest,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: const Center(
+                              child: SizedBox(
+                                width: 30,
+                                height: 30,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    )
+                  : Container(
+                      height: 240,
+                      decoration: BoxDecoration(
+                        color: cs.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.storefront,
+                          size: 64,
+                          color: cs.onSurfaceVariant,
                         ),
                       ),
                     ),
-                  const SizedBox(height: 16),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.shop.shopName,
+                              style: tt.headlineMedium?.copyWith(
+                                    fontFamily: 'Fraunces',
+                                    fontWeight: FontWeight.w600,
+                                    color: cs.onSurface,
+                                  ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              widget.shop.category,
+                              style: tt.bodyMedium?.copyWith(
+                                    color: cs.onSurfaceVariant,
+                                    fontFamily: 'InstrumentSans',
+                                  ),
+                            ),
+                          ],
                         ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          color: AppColors.primarySoft,
-                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: cs.outline, width: 1),
+                          borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          widget.shop.category,
-                          style: const TextStyle(
-                            color: AppColors.primary,
+                          widget.shop.isActive ? 'Open' : 'Closed',
+                          style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            fontSize: 13,
+                            fontFamily: 'InstrumentSans',
+                            color: widget.shop.isActive ? cs.primary : cs.onSurfaceVariant,
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   if (widget.shop.description.isNotEmpty) ...[
                     Text(
                       widget.shop.description,
-                      style: Theme.of(context).textTheme.bodyMedium,
+                      style: tt.bodyMedium?.copyWith(
+                            color: cs.onSurface,
+                            fontFamily: 'InstrumentSans',
+                          ),
                     ),
                     const SizedBox(height: 16),
                   ],
-                  const Divider(),
-                  const SizedBox(height: 8),
+                  if (widget.shop.address.isNotEmpty) ...[
+                    Row(
+                      children: [
+                        Icon(Icons.location_on_outlined, size: 18, color: cs.onSurfaceVariant),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            widget.shop.address,
+                            style: tt.bodyMedium?.copyWith(
+                                  color: cs.onSurface,
+                                  fontFamily: 'InstrumentSans',
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  if (widget.shop.contactNumber.isNotEmpty) ...[
+                    Row(
+                      children: [
+                        Icon(Icons.phone_outlined, size: 18, color: cs.onSurfaceVariant),
+                        const SizedBox(width: 8),
+                        Text(
+                          widget.shop.contactNumber,
+                          style: tt.bodyMedium?.copyWith(
+                                color: cs.onSurface,
+                                fontFamily: 'InstrumentSans',
+                              ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   Row(
                     children: [
-                      const Icon(Icons.location_on_outlined, size: 18),
-                      const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
-                          widget.shop.address.isNotEmpty
-                              ? widget.shop.address
-                              : 'Address not provided',
-                          style: Theme.of(context).textTheme.bodyMedium,
+                        child: OutlinedButton.icon(
+                          icon: const Icon(Icons.open_in_new, size: 18),
+                          label: const Text('Open in Maps'),
+                          onPressed: () => _openInMaps(widget.shop),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                          label: const Text('Enquire'),
+                          onPressed: () => showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            builder: (_) => EnquirySheet(
+                              shopId: widget.shop.id,
+                              vendorId: widget.shop.ownerId,
+                              customerId: widget.customerId,
+                              productId: null,
+                              shopName: widget.shop.shopName,
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const Icon(Icons.phone_outlined, size: 18),
-                      const SizedBox(width: 8),
-                      Text(
-                        widget.shop.contactNumber.isNotEmpty
-                            ? widget.shop.contactNumber
-                            : 'Contact not provided',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                      const Spacer(),
-                      if (widget.shop.contactNumber.isNotEmpty)
-                        AppButton(
-                          label: 'Call',
-                          icon: Icons.call,
-                          onPressed: _makeCall,
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _buildMapSection(),
                   const SizedBox(height: 24),
                   SectionHeader(
                     title: 'Products',
-                    actionLabel: _products.isNotEmpty ? 'View all' : null,
-                    onActionTap: _products.isNotEmpty ? () {} : null,
+                    actionLabel: 'View all',
+                    onActionTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ProductDetailScreen(
+                            product: ProductModel(
+                              id: '',
+                              shopId: widget.shop.id,
+                              productName: '',
+                              description: '',
+                              price: 0,
+                              category: '',
+                              imageUrl: null,
+                              isAvailable: true,
+                              createdAt: DateTime.now(),
+                            ),
+                            customerId: '',
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                  const SizedBox(height: 12),
-                  if (_products.isEmpty)
+                  const SizedBox(height: 10),
+                  if (_isLoading)
+                    const Center(child: CircularProgressIndicator())
+                  else if (_products.isEmpty)
                     const EmptyStateCard(
                       title: 'No products yet',
-                      subtitle: 'This shop has not listed any products.',
+                      subtitle: 'Products will appear here when the vendor adds them.',
                     )
                   else
                     SizedBox(
-                      height: 174,
+                      height: 280,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: _products.length,
                         separatorBuilder: (_, _) => const SizedBox(width: 12),
                         itemBuilder: (_, i) => ProductCard(
                           product: _products[i],
-                          onTap: () => _onProductTap(_products[i]),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => ProductDetailScreen(
+                                product: _products[i],
+                                customerId: '',
+                                vendorId: widget.shop.ownerId,
+                                shopName: widget.shop.shopName,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   const SizedBox(height: 24),
-                  SectionHeader(title: 'Active Offers'),
-                  const SizedBox(height: 12),
+                  SectionHeader(
+                    title: 'Offers',
+                    actionLabel: 'View all',
+                    onActionTap: () {},
+                  ),
+                  const SizedBox(height: 10),
                   if (_offers.isEmpty)
                     const EmptyStateCard(
-                      title: 'No active offers',
-                      subtitle: 'Check back later for deals.',
+                      title: 'No offers available',
+                      subtitle: 'Check back soon for deals from this shop.',
                     )
                   else
                     ..._offers.map(
@@ -399,219 +382,21 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                         ),
                       ),
                     ),
-                  const SizedBox(height: 24),
-                  if (widget.shop.contactNumber.isNotEmpty)
-                    AppButton(
-                      label: 'Enquire about this shop',
-                      icon: Icons.chat_bubble_outline_rounded,
-                      onPressed: () => showModalBottomSheet(
-                        context: context,
-                        isScrollControlled: true,
-                        builder: (_) => EnquirySheet(
-                          shopId: widget.shop.id,
-                          vendorId: widget.shop.ownerId,
-                          customerId: widget.customerId,
-                          shopName: widget.shop.shopName,
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),
-    );
-  }
-}
-
-class _EnquirySheetContent extends StatefulWidget {
-  const _EnquirySheetContent({
-    required this.shopId,
-    required this.vendorId,
-    required this.customerId,
-    required this.shopName,
-  });
-
-  final String shopId;
-  final String vendorId;
-  final String customerId;
-  final String shopName;
-
-  @override
-  State<_EnquirySheetContent> createState() => _EnquirySheetContentState();
-}
-
-class _EnquirySheetContentState extends State<_EnquirySheetContent> {
-  final _formKey = GlobalKey<FormState>();
-  final _messageController = TextEditingController();
-  bool _isLoading = false;
-
-  @override
-  void dispose() {
-    _messageController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _isLoading = true);
-
-    try {
-      final enquiryService = EnquiryService();
-      final interactionService = InteractionService();
-
-      await enquiryService.sendEnquiry(
-        shopId: widget.shopId,
-        vendorId: widget.vendorId,
-        customerId: widget.customerId,
-        message: _messageController.text.trim(),
-        productId: null,
-      );
-
-      await interactionService.logInteraction(
-        eventType: 'enquiry',
-        shopId: widget.shopId,
-        vendorId: widget.vendorId,
-        productId: null,
-      );
-
-      if (mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Enquiry sent to ${widget.shopName}'),
-            backgroundColor: AppColors.navy,
           ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to send enquiry: $e'),
-            backgroundColor: AppColors.danger,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Form(
-      key: _formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Enquire at ${widget.shopName}',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontFamily: 'Fraunces',
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.navy,
-                ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'General enquiry',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.slateText,
-                  fontFamily: 'InstrumentSans',
-                ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _messageController,
-            maxLines: 4,
-            maxLength: 500,
-            style: const TextStyle(
-              color: AppColors.navy,
-              fontFamily: 'InstrumentSans',
-            ),
-            decoration: InputDecoration(
-              hintText: 'Ask about stock, price or timing',
-              hintStyle: const TextStyle(
-                color: AppColors.slateText,
-                fontFamily: 'InstrumentSans',
-              ),
-              counterText: '',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.skyBlue),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.skyBlue),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.navy, width: 1.5),
-              ),
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.danger),
-              ),
-              filled: true,
-              fillColor: AppColors.white,
-            ),
-            validator: (v) {
-              if (v == null || v.trim().isEmpty) {
-                return 'Message is required';
-              }
-              if (v.trim().length < 10) {
-                return 'Enter at least 10 characters so the shop knows what you need.';
-              }
-              if (v.trim().length > 500) {
-                return 'Keep it under 500 characters.';
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              '${_messageController.text.length}/500',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.slateText,
-                    fontFamily: 'InstrumentSans',
-                  ),
-          ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                  child: const Text('Cancel'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: _isLoading ? null : _submit,
-                  child: _isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
-                          ),
-                        )
-                      : const Text('Send enquiry'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
         ],
       ),
     );
+  }
+
+  void _openInMaps(ShopModel shop) {
+    final address = shop.address;
+    if (address.isEmpty) return;
+    final uri = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(address)}',
+    );
+    launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 }

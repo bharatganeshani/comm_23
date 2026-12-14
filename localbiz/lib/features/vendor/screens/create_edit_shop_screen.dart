@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -46,6 +49,10 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
 
   String? _imageUrl;
   XFile? _pickedImage;
+  Uint8List? _pickedImageBytes;
+  double? _latitude;
+  double? _longitude;
+  bool _settingAddressFromLocation = false;
   bool _isSaving = false;
   bool _isGettingLocation = false;
 
@@ -59,11 +66,15 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       _addressController.text = widget.shop!.address;
       _contactController.text = widget.shop!.contactNumber;
       _imageUrl = widget.shop!.imageUrl;
+      _latitude = widget.shop!.latitude;
+      _longitude = widget.shop!.longitude;
     }
+    _addressController.addListener(_onAddressChanged);
   }
 
   @override
   void dispose() {
+    _addressController.removeListener(_onAddressChanged);
     _nameController.dispose();
     _categoryController.dispose();
     _descriptionController.dispose();
@@ -72,64 +83,92 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
     super.dispose();
   }
 
+  void _onAddressChanged() {
+    if (_settingAddressFromLocation) return;
+    _latitude = null;
+    _longitude = null;
+  }
+
   Future<void> _getCurrentLocation() async {
     setState(() => _isGettingLocation = true);
 
     try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        throw Exception('Location services are turned off.');
+      }
+
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text('Location permission denied'),
-                backgroundColor: Theme.of(context).colorScheme.error,
-              ),
-            );
-          }
-          return;
+          throw Exception('Location permission was denied.');
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('Location permissions permanently denied'),
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
-          );
-        }
-        return;
+        throw Exception(
+          'Location permission is blocked. Enable it in your browser or system settings.',
+        );
       }
 
       final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 20),
+        ),
       );
 
       if (!mounted) return;
-      final geocoding = Geocoding();
-      final placemarks = await geocoding.placemarkFromCoordinates(
-        position.latitude,
-        position.longitude,
-      );
-      if (placemarks?.isNotEmpty ?? false) {
-        final place = placemarks!.first;
-        _addressController.text = [
-          place.street,
-          place.subLocality,
-          place.locality,
-          place.administrativeArea,
-          place.postalCode,
-          place.country,
-        ].where((e) => e?.isNotEmpty ?? false).join(', ');
+      String address = '';
+      try {
+        final placemarks = await Geocoding().placemarkFromCoordinates(
+          position.latitude,
+          position.longitude,
+        );
+        if (placemarks?.isNotEmpty ?? false) {
+          final place = placemarks!.first;
+          address = [
+            place.street,
+            place.subLocality,
+            place.locality,
+            place.administrativeArea,
+            place.postalCode,
+            place.country,
+          ].where((e) => e?.isNotEmpty ?? false).join(', ');
+        }
+      } catch (_) {
+        // Browser location can work even when native reverse geocoding is unavailable.
       }
+      if (!mounted) return;
+
+      _settingAddressFromLocation = true;
+      _addressController.text = address.isNotEmpty
+          ? address
+          : 'Current location (${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)})';
+      _settingAddressFromLocation = false;
+      _latitude = position.latitude;
+      _longitude = position.longitude;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            address.isEmpty
+                ? 'Coordinates captured. Add a street address if you want it shown to customers.'
+                : 'Location added to your shop.',
+          ),
+        ),
+      );
     } catch (e) {
       if (mounted) {
+        final message = e is TimeoutException
+            ? 'Location timed out. Allow location access in your browser/device settings and try again.'
+            : e.toString().contains('Location services are turned off')
+            ? 'Turn on location services, then try again.'
+            : e.toString().contains('Location permission')
+            ? e.toString().replaceFirst('Exception: ', '')
+            : 'Could not get location. Allow location access in your browser/device settings. On web, use localhost or HTTPS.';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to get location: $e'),
+            content: Text(message),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -140,10 +179,30 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
   }
 
   Future<void> _pickImage() async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
-    if (picked != null) {
-      setState(() => _pickedImage = picked);
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+        maxWidth: 1600,
+      );
+      if (picked != null) {
+        final bytes = await picked.readAsBytes();
+        if (mounted) {
+          setState(() {
+            _pickedImage = picked;
+            _pickedImageBytes = bytes;
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not open or read that image: $e'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+      }
     }
   }
 
@@ -169,8 +228,8 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
         address: _addressController.text.trim(),
         contactNumber: _contactController.text.trim(),
         imageUrl: imageUrl,
-        latitude: widget.shop?.latitude,
-        longitude: widget.shop?.longitude,
+        latitude: _latitude,
+        longitude: _longitude,
         isActive: true,
         createdAt: widget.shop?.createdAt ?? DateTime.now(),
       );
@@ -185,6 +244,8 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
           address: shop.address,
           contactNumber: shop.contactNumber,
           imageUrl: shop.imageUrl,
+          latitude: _latitude,
+          longitude: _longitude,
         );
       } else {
         await shopService.updateShop(
@@ -196,13 +257,19 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
           address: shop.address,
           contactNumber: shop.contactNumber,
           imageUrl: shop.imageUrl,
+          latitude: _latitude,
+          longitude: _longitude,
         );
       }
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(widget.shop == null ? 'Shop created successfully' : 'Shop updated successfully'),
+          content: Text(
+            widget.shop == null
+                ? 'Shop created successfully'
+                : 'Shop updated successfully',
+          ),
           backgroundColor: cs.primary,
         ),
       );
@@ -211,9 +278,12 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       if (!mounted) return;
       String message;
       final errorStr = e.toString().toLowerCase();
-      if (errorStr.contains('row-level security') || errorStr.contains('permission denied')) {
+      if (errorStr.contains('row-level security') ||
+          errorStr.contains('permission denied')) {
         message = 'Save was blocked. Check the database policies for shops.';
-      } else if (errorStr.contains('network') || errorStr.contains('socket') || errorStr.contains('connection')) {
+      } else if (errorStr.contains('network') ||
+          errorStr.contains('socket') ||
+          errorStr.contains('connection')) {
         message = 'Check your internet connection and try again.';
       } else {
         message = 'Save failed: $e';
@@ -239,10 +309,10 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
         title: Text(
           isEditing ? 'Edit Shop' : 'Create Shop',
           style: tt.titleLarge?.copyWith(
-                fontFamily: 'Fraunces',
-                fontWeight: FontWeight.w600,
-                color: cs.onSurface,
-              ),
+            fontFamily: 'Fraunces',
+            fontWeight: FontWeight.w600,
+            color: cs.onSurface,
+          ),
         ),
       ),
       body: Form(
@@ -250,34 +320,94 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            if (_imageUrl != null) ...[
+            if (_pickedImageBytes != null || _imageUrl != null) ...[
               Stack(
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      _imageUrl!,
-                      height: 200,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        height: 200,
-                        color: cs.surfaceContainerHighest,
-                        child: Icon(Icons.broken_image, size: 48, color: cs.onSurfaceVariant),
-                      ),
-                    ),
+                    child: _pickedImageBytes != null
+                        ? Image.memory(
+                            _pickedImageBytes!,
+                            height: 200,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          )
+                        : Image.network(
+                            _imageUrl!,
+                            height: 200,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              height: 200,
+                              color: cs.surfaceContainerHighest,
+                              child: Icon(
+                                Icons.broken_image,
+                                size: 48,
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
                   ),
                   Positioned(
                     top: 12,
                     right: 12,
-                    child: CircleAvatar(
-                      backgroundColor: cs.surface,
-                      child: IconButton(
-                        icon: Icon(Icons.edit, size: 18, color: cs.onSurface),
-                        onPressed: _isSaving ? null : _pickImage,
-                      ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: cs.surface,
+                          child: IconButton(
+                            tooltip: 'Change image',
+                            icon: Icon(
+                              Icons.edit,
+                              size: 18,
+                              color: cs.onSurface,
+                            ),
+                            onPressed: _isSaving ? null : _pickImage,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        CircleAvatar(
+                          backgroundColor: cs.surface,
+                          child: IconButton(
+                            tooltip: 'Remove image',
+                            icon: Icon(
+                              Icons.close,
+                              size: 18,
+                              color: cs.onSurface,
+                            ),
+                            onPressed: _isSaving
+                                ? null
+                                : () => setState(() {
+                                    _pickedImage = null;
+                                    _pickedImageBytes = null;
+                                    _imageUrl = null;
+                                  }),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                  if (_pickedImageBytes != null)
+                    Positioned(
+                      left: 12,
+                      bottom: 12,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.black54,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          child: Text(
+                            'Image preview',
+                            style: TextStyle(color: Colors.white, fontSize: 12),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -290,7 +420,9 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                   foregroundColor: cs.primary,
                   side: BorderSide(color: cs.outline),
                   minimumSize: const Size(double.infinity, 48),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -309,7 +441,10 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                   : null,
               decoration: InputDecoration(
                 labelText: 'Category',
-                prefixIcon: Icon(Icons.category_outlined, color: cs.onSurfaceVariant),
+                prefixIcon: Icon(
+                  Icons.category_outlined,
+                  color: cs.onSurfaceVariant,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(color: cs.outline),
@@ -324,14 +459,32 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                 ),
                 filled: true,
                 fillColor: cs.surface,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                labelStyle: TextStyle(color: cs.onSurfaceVariant, fontSize: 14, fontFamily: 'InstrumentSans'),
-                hintStyle: TextStyle(color: cs.onSurfaceVariant, fontSize: 14, fontFamily: 'InstrumentSans'),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                labelStyle: TextStyle(
+                  color: cs.onSurfaceVariant,
+                  fontSize: 14,
+                  fontFamily: 'InstrumentSans',
+                ),
+                hintStyle: TextStyle(
+                  color: cs.onSurfaceVariant,
+                  fontSize: 14,
+                  fontFamily: 'InstrumentSans',
+                ),
               ),
               items: _categories.map((cat) {
                 return DropdownMenuItem(
                   value: cat,
-                  child: Text(cat, style: TextStyle(color: cs.onSurface, fontSize: 14, fontFamily: 'InstrumentSans')),
+                  child: Text(
+                    cat,
+                    style: TextStyle(
+                      color: cs.onSurface,
+                      fontSize: 14,
+                      fontFamily: 'InstrumentSans',
+                    ),
+                  ),
                 );
               }).toList(),
               onChanged: (val) {
@@ -365,7 +518,10 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                   ? SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: cs.onSurface),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: cs.onSurface,
+                      ),
                     )
                   : Icon(Icons.gps_fixed, color: cs.primary),
               label: Text(
@@ -376,7 +532,9 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                 foregroundColor: cs.primary,
                 side: BorderSide(color: cs.outline),
                 minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
             const SizedBox(height: 16),
