@@ -1,10 +1,11 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../../core/services/support_service.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
+import '../../../shared/widgets/checker_background.dart';
 import '../../../widgets/chat_bubble.dart';
 
 class SupportScreen extends StatefulWidget {
@@ -141,25 +142,44 @@ class _SupportScreenState extends State<SupportScreen> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Help Assistant'),
-        backgroundColor: colorScheme.surface,
-        foregroundColor: colorScheme.onSurface,
+        actions: [
+          TextButton(
+            onPressed: () {},
+            child: const Text('Contact the team'),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
-      backgroundColor: colorScheme.surface,
       body: SafeArea(
         child: Column(
           children: [
             Expanded(
               child: Stack(
                 children: [
+                  const CheckerBackground(),
                   ListView.builder(
                     controller: _scrollController,
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-                    itemCount: _messages.length,
+                    itemCount: _messages.length + 1,
                     itemBuilder: (context, index) {
+                      if (index == _messages.length) {
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 16, bottom: 8),
+                          child: Center(
+                            child: Text(
+                              'Replies come from the app\'s data only.',
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.secondary,
+                              ),
+                            ),
+                          ),
+                        );
+                      }
                       final msg = _messages[index];
                       return ChatBubble(
                         text: msg['content'] as String,
@@ -186,40 +206,58 @@ class _SupportScreenState extends State<SupportScreen> {
                 ],
               ),
             ),
-            Padding(
+            Container(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(color: colorScheme.outline, width: 1),
+                ),
+              ),
               padding: EdgeInsets.only(
                 left: 16,
                 right: 16,
                 top: 8,
                 bottom: MediaQuery.of(context).viewInsets.bottom + 16,
               ),
-              child: Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Expanded(
-                    child: AppTextField(
-                      controller: _messageController,
-                      label: '',
-                      hint: 'Ask about shops, products, offers...',
-                      prefixIcon: Icons.chat_bubble_outline_rounded,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _sendMessage(),
-                      keyboardType: TextInputType.text,
-                      maxLength: 500,
-                      maxLines: 3,
-                      minLines: 1,
-                      suffixIcon: _isSending ? null : IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () => _messageController.clear(),
-                      ),
+                  Text(
+                    '${_messageController.text.length}/500',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.secondary,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  AppButton(
-                    label: 'Send',
-                    icon: Icons.send_rounded,
-                    onPressed: _isSending ? null : _sendMessage,
-                    isLoading: _isSending,
+                  const SizedBox(height: 4),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: AppTextField(
+                          controller: _messageController,
+                          label: '',
+                          hint: 'Ask about shops, products, offers...',
+                          prefixIcon: Icons.chat_bubble_outline_rounded,
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (_) => _sendMessage(),
+                          keyboardType: TextInputType.text,
+                          maxLength: 500,
+                          maxLines: 3,
+                          minLines: 1,
+                          suffixIcon: _isSending ? null : IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () => _messageController.clear(),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      AppButton(
+                        label: 'Send',
+                        icon: Icons.send_rounded,
+                        onPressed: _isSending ? null : _sendMessage,
+                        isLoading: _isSending,
+                      ),
+                    ],
                   ),
                 ],
               ),

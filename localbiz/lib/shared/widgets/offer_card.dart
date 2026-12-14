@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../core/services/interaction_service.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/offer_model.dart';
 
@@ -66,98 +65,46 @@ class _OfferCardState extends State<OfferCard> {
   @override
   Widget build(BuildContext context) {
     final validDate = AppFormatters.formatDate(widget.offer.validUntil);
-    final isActive = widget.offer.isActive;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return InkWell(
       onTap: _handleTap,
+      borderRadius: BorderRadius.circular(8),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           border: Border.all(
-            color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+            color: colorScheme.onSurfaceVariant,
             width: 1,
-            style: BorderStyle.solid,
+            style: BorderStyle.solid, // Note: Flutter doesn't support dashed borders natively without custom painter
           ),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.offer.title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontFamily: 'Fraunces',
-                          fontWeight: FontWeight.w600,
-                          color: Theme.of(context).textTheme.titleMedium?.color,
-                        ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+            Text(
+              widget.offer.title,
+              style: textTheme.titleMedium?.copyWith(
+                    fontFamily: 'Fraunces',
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
                   ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
-                      width: 1,
-                    ),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    widget.offer.discount,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      fontFamily: 'InstrumentSans',
-                      color: Theme.of(context).textTheme.titleMedium?.color,
-                    ),
-                  ),
-                ),
-              ],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 6),
             Text(
               widget.offer.description.isNotEmpty
                   ? widget.offer.description
                   : 'Valid until $validDate',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).textTheme.bodySmall?.color,
+              style: textTheme.bodySmall?.copyWith(
                     fontFamily: 'InstrumentSans',
+                    color: colorScheme.onSurfaceVariant,
                   ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: isActive
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).dividerTheme.color ?? Colors.transparent,
-                      width: 1,
-                    ),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    isActive ? 'Active' : 'Expired',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      fontFamily: 'InstrumentSans',
-                      color: isActive
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).textTheme.bodySmall?.color,
-                    ),
-                  ),
-                ),
-              ],
             ),
           ],
         ),

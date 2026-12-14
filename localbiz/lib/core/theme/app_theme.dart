@@ -2,29 +2,10 @@ import 'package:flutter/material.dart';
 import 'palette.dart';
 
 class AppColors {
-  // Light mode colors
-  static const Color primary = Color(0xFF1E5BFF);
-  static const Color primaryDark = Color(0xFF1344CC);
-  static const Color primarySoft = Color(0xFFEEF3FF);
-  static const Color background = Color(0xFFF8FAFC);
-  static const Color surface = Colors.white;
-  static const Color textPrimary = Color(0xFF0F172A);
-  static const Color textSecondary = Color(0xFF64748B);
-  static const Color border = Color(0xFFE2E8F0);
+  // Semantic colors used in both themes
   static const Color success = Color(0xFF16A34A);
   static const Color warning = Color(0xFFD97706);
   static const Color error = Color(0xFFDC2626);
-
-  // Backward compatibility aliases for old color names
-  static const Color beige = background;
-  static const Color navy = textPrimary;
-  static const Color slateText = textSecondary;
-  static const Color skyBlue = border;
-  static const Color danger = error;
-  static const Color white = surface;
-  static const Color slate = border;
-  static const Color textPrimaryLight = textPrimary;
-  static const Color textSecondaryLight = textSecondary;
 }
 
 class AppTheme {
@@ -34,15 +15,15 @@ class AppTheme {
   static ThemeData _buildLightTheme() {
     return _buildTheme(
       brightness: Brightness.light,
-      background: AppColors.background,
-      surface: AppColors.surface,
-      primary: AppColors.primary,
-      secondary: AppColors.textSecondary,
-      border: AppColors.border,
-      textPrimary: AppColors.textPrimary,
-      textSecondary: AppColors.textSecondary,
+      background: LightPalette.background,
+      surface: LightPalette.surface,
+      primary: LightPalette.primary,
+      secondary: LightPalette.secondary,
+      border: LightPalette.border,
+      textPrimary: LightPalette.primary,
+      textSecondary: LightPalette.secondary,
       onPrimary: Colors.white,
-      onSurface: AppColors.textPrimary,
+      onSurface: LightPalette.primary,
       error: AppColors.error,
     );
   }
@@ -104,20 +85,27 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
+        surfaceTintColor: Colors.transparent,
         titleTextStyle: TextStyle(
           color: textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w700,
+          fontFamily: 'Fraunces',
           letterSpacing: -0.2,
         ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: border,
+        thickness: 1,
+        space: 1,
       ),
       cardTheme: CardThemeData(
         color: surface,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: border, width: 1),
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: border, width: 0.5),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -158,71 +146,100 @@ class AppTheme {
           backgroundColor: primary,
           foregroundColor: onPrimary,
           elevation: 0,
-          minimumSize: const Size(double.infinity, 50),
+          minimumSize: const Size(double.infinity, 48),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, fontFamily: 'InstrumentSans'),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: textPrimary,
-          minimumSize: const Size(double.infinity, 50),
-          side: BorderSide(color: border),
+          foregroundColor: brightness == Brightness.light ? primary : textPrimary,
+          minimumSize: const Size(double.infinity, 48),
+          side: BorderSide(color: border, width: 1),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          textStyle: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, fontFamily: 'InstrumentSans', color: brightness == Brightness.light ? primary : textPrimary),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surface,
-        indicatorColor: brightness == Brightness.light ? AppColors.primarySoft : DarkPalette.primary,
+        indicatorColor: brightness == Brightness.light
+            ? LightPalette.primary.withOpacity(0.15)
+            : DarkPalette.primary,
         elevation: 0,
+        surfaceTintColor: Colors.transparent,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 12,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? primary : textSecondary,
+            fontWeight: selected ? FontWeight.w500 : FontWeight.w500,
+            fontFamily: 'InstrumentSans',
+            color: selected ? (brightness == Brightness.light ? primary : textPrimary) : textSecondary,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
             size: 22,
-            color: selected ? primary : textSecondary,
+            color: selected ? (brightness == Brightness.light ? primary : textPrimary) : textSecondary,
           );
         }),
+      ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: surface,
+        selectedItemColor: brightness == Brightness.light ? primary : textPrimary,
+        unselectedItemColor: textSecondary,
+        selectedLabelStyle: const TextStyle(
+          fontFamily: 'InstrumentSans',
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontFamily: 'InstrumentSans',
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ),
+        type: BottomNavigationBarType.fixed,
+        elevation: 0,
       ),
       textTheme: base.textTheme.copyWith(
         headlineMedium: TextStyle(
           color: textPrimary,
           fontSize: 24,
           fontWeight: FontWeight.w700,
+          fontFamily: 'Fraunces',
           letterSpacing: -0.4,
         ),
         titleLarge: TextStyle(
           color: textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w700,
+          fontFamily: 'Fraunces',
           letterSpacing: -0.2,
         ),
         titleMedium: TextStyle(
           color: textPrimary,
           fontSize: 15,
           fontWeight: FontWeight.w600,
+          fontFamily: 'Fraunces',
         ),
-        bodyLarge: TextStyle(color: textPrimary, fontSize: 15),
+        bodyLarge: TextStyle(color: textPrimary, fontSize: 15, fontFamily: 'InstrumentSans'),
         bodyMedium: TextStyle(
           color: textSecondary,
           fontSize: 14,
+          fontFamily: 'InstrumentSans',
         ),
         bodySmall: TextStyle(
           color: textSecondary,
           fontSize: 12,
+          fontFamily: 'InstrumentSans',
         ),
+        labelLarge: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, fontFamily: 'InstrumentSans'),
+        labelMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, fontFamily: 'InstrumentSans'),
+        labelSmall: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, fontFamily: 'InstrumentSans'),
       ),
     );
   }

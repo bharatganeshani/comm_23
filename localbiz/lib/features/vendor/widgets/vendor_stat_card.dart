@@ -1,5 +1,4 @@
-import 'package:material_ui/material_ui.dart';
-import '../../../core/theme/app_theme.dart';
+import 'package:flutter/material.dart';
 
 class VendorStatCard extends StatelessWidget {
   const VendorStatCard({
@@ -13,12 +12,13 @@ class VendorStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: cs.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.skyBlue, width: 0.5),
+        border: Border.all(color: cs.outline, width: 0.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -28,7 +28,7 @@ class VendorStatCard extends StatelessWidget {
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontFamily: 'Fraunces',
                   fontWeight: FontWeight.w600,
-                  color: AppColors.navy,
+                  color: cs.onSurface,
                   fontSize: 26,
                 ),
           ),
@@ -36,7 +36,7 @@ class VendorStatCard extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.slateText,
+                  color: cs.onSurfaceVariant,
                   fontFamily: 'InstrumentSans',
                 ),
           ),

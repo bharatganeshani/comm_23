@@ -3,6 +3,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'dart:async';
 import '../../../core/services/supabase_client.dart';
 import '../../../core/services/interaction_service.dart';
 import '../../../features/customer/widgets/category_chips.dart';
@@ -13,6 +14,9 @@ import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../../../widgets/theme_switch.dart';
+import '../../../features/support/support_screen.dart';
+import '../../../shared/widgets/profile_tab.dart';
+import '../../../features/auth/services/auth_provider.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key, required this.profile});
@@ -40,6 +44,10 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
   BitmapDescriptor? _markerNormal;
   BitmapDescriptor? _markerSelected;
 
+  int _selectedNavIndex = 0;
+  bool _mapReady = false;
+  Timer? _mapLoadTimer;
+
   static const List<String> _categories = [
     'All',
     'Stationery',
@@ -63,12 +71,18 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
     _requestLocationPermission();
     _loadDarkMapStyle();
     _loadMarkerBitmaps();
+    _mapLoadTimer = Timer(const Duration(seconds: 10), () {
+      if (mounted && !_mapReady) {
+        setState(() {});
+      }
+    });
   }
 
   @override
   void dispose() {
     _searchController.dispose();
     _mapController?.dispose();
+    _mapLoadTimer?.cancel();
     super.dispose();
   }
 
@@ -81,19 +95,9 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
   }
 
   Future<void> _loadMarkerBitmaps() async {
-    try {
-      _markerNormal = await BitmapDescriptor.asset(
-        const ImageConfiguration(size: Size(48, 48)),
-        'assets/marker_normal.png',
-      );
-      _markerSelected = await BitmapDescriptor.asset(
-        const ImageConfiguration(size: Size(48, 48)),
-        'assets/marker_selected.png',
-      );
-    } catch (_) {
-      _markerNormal = null;
-      _markerSelected = null;
-    }
+    // Marker assets not bundled; use default markers
+    _markerNormal = null;
+    _markerSelected = null;
   }
 
   Future<void> _requestLocationPermission() async {
@@ -261,80 +265,117 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
   Widget build(BuildContext context) {
     super.build(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
     final selectedShop = _selectedShopId != null
         ? _shops.firstWhere((s) => s.id == _selectedShopId)
         : null;
 
+    // Show Profile tab when selected
+    if (_selectedNavIndex == 3) {
+      return Scaffold(
+        body: SafeArea(
+          child: ProfileTab(profile: widget.profile),
+        ),
+      );
+    }
+
     return Scaffold(
       body: Stack(
         children: [
-          GoogleMap(
-            initialCameraPosition: _defaultCameraPosition,
-            onMapCreated: (controller) {
-              _mapController = controller;
-              if (_userPosition != null) {
-                _animateToUserLocation();
-              }
-              if (isDark && _darkMapStyle != null) {
-                controller.setMapStyle(_darkMapStyle!);
-              }
-            },
-            markers: _markers,
-            myLocationEnabled: true,
-            myLocationButtonEnabled: false,
-            zoomControlsEnabled: false,
-            mapToolbarEnabled: false,
-            onTap: (_) => setState(() {
-              _selectedShopId = null;
-              _updateMarkers();
-            }),
+          Positioned.fill(
+            child: GoogleMap(
+              initialCameraPosition: _defaultCameraPosition,
+              onMapCreated: (controller) {
+                _mapController = controller;
+                _mapReady = true;
+                _mapLoadTimer?.cancel();
+                if (_userPosition != null) {
+                  _animateToUserLocation();
+                }
+                if (isDark) {
+                  try {
+                    if (_darkMapStyle != null) {
+                      controller.setMapStyle(_darkMapStyle!);
+                    }
+                  } catch (_) {
+                    // Ignore style errors
+                  }
+                }
+              },
+              markers: _markers,
+              myLocationEnabled: true,
+              myLocationButtonEnabled: false,
+              zoomControlsEnabled: false,
+              mapToolbarEnabled: false,
+              mapType: MapType.normal,
+              onTap: (_) => setState(() {
+                _selectedShopId = null;
+                _updateMarkers();
+              }),
+            ),
           ),
           SafeArea(
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                  child: Row(
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: CustomerSearchBar(
-                              controller: _searchController,
-                              onChanged: _onSearchChanged,
-                              onSubmitted: (_) {},
+                      Text(
+                        'LocalBiz',
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontFamily: 'Fraunces',
+                              fontWeight: FontWeight.w700,
+                              color: colorScheme.onSurface,
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          ThemeSwitch(),
-                        ],
                       ),
-                      const SizedBox(height: 8),
-                      CategoryChips(
-                        categories: _categories,
-                        selectedCategory: _selectedCategory,
-                        onSelected: _onCategoryChanged,
+                      const Spacer(),
+                      IconButton(
+                        icon: Icon(Icons.help_outline, size: 22, color: colorScheme.onSurface),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const SupportScreen()),
+                        ),
+                        tooltip: 'Help',
+                      ),
+                      const SizedBox(width: 4),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 160),
+                        child: const ThemeSwitch(),
                       ),
                     ],
                   ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  child: CustomerSearchBar(
+                    controller: _searchController,
+                    onChanged: _onSearchChanged,
+                    onSubmitted: (_) {},
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  child: CategoryChips(
+                    categories: _categories,
+                    selectedCategory: _selectedCategory,
+                    onSelected: _onCategoryChanged,
+                  ),
+                ),
                 if (_locationPermissionDenied)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Theme.of(context).scaffoldBackgroundColor,
+                        color: colorScheme.surface,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
-                        ),
+                        border: Border.all(color: colorScheme.outline),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             Icons.location_off,
-                            color: Theme.of(context).textTheme.bodySmall?.color,
+                            color: colorScheme.onSurfaceVariant,
                             size: 18,
                           ),
                           const SizedBox(width: 8),
@@ -342,7 +383,7 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                             child: Text(
                               'Showing the default area. Allow location to centre the map on you.',
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: Theme.of(context).textTheme.bodySmall?.color,
+                                    color: colorScheme.onSurfaceVariant,
                                     fontFamily: 'InstrumentSans',
                                   ),
                             ),
@@ -352,6 +393,20 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                     ),
                   ),
                 const Spacer(),
+                if (!_mapReady)
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Center(
+                      child: Text(
+                        'The map is not loading. Check your internet connection and the Google Maps key.',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontFamily: 'InstrumentSans',
+                            ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
                 if (selectedShop != null)
                   _buildShopCard(selectedShop),
                 if (_filteredShops.isEmpty && !_isLoading && selectedShop == null)
@@ -361,7 +416,7 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                       child: Text(
                         'No shops in this area. Move the map or zoom out.',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context).textTheme.bodyMedium?.color,
+                              color: colorScheme.onSurfaceVariant,
                               fontFamily: 'InstrumentSans',
                             ),
                         textAlign: TextAlign.center,
@@ -374,6 +429,56 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                     child: LoadingView(message: 'Loading shops...'),
                   ),
               ],
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SafeArea(
+              top: false,
+              child: Container(
+                margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                decoration: BoxDecoration(
+                  color: colorScheme.surface,
+                  border: Border.all(color: colorScheme.outline),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: colorScheme.shadow.withValues(alpha: 0.08),
+                      blurRadius: 12,
+                      offset: const Offset(0, -2),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: BottomNavigationBar(
+                    currentIndex: _selectedNavIndex,
+                    onTap: (index) => setState(() => _selectedNavIndex = index),
+                    items: const [
+                      BottomNavigationBarItem(
+                        icon: Icon(Icons.map_outlined, size: 22),
+                        activeIcon: Icon(Icons.map, size: 22),
+                        label: 'Map',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Icon(Icons.list_outlined, size: 22),
+                        activeIcon: Icon(Icons.list, size: 22),
+                        label: 'List',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Icon(Icons.chat_bubble_outline, size: 22),
+                        activeIcon: Icon(Icons.chat_bubble, size: 22),
+                        label: 'Enquiries',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Icon(Icons.person_outline_rounded, size: 22),
+                        activeIcon: Icon(Icons.person_rounded, size: 22),
+                        label: 'Profile',
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -395,15 +500,15 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
           1000;
     }
 
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return Container(
       margin: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
-          width: 0.5,
-        ),
+        border: Border.all(color: colorScheme.outline, width: 0.5),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -419,10 +524,10 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                     Expanded(
                       child: Text(
                         shop.shopName,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        style: textTheme.titleLarge?.copyWith(
                               fontFamily: 'Fraunces',
                               fontWeight: FontWeight.w600,
-                              color: Theme.of(context).textTheme.titleMedium?.color,
+                              color: colorScheme.onSurface,
                             ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -431,17 +536,17 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                     TextButton(
                       onPressed: _onCloseShopCard,
                       style: TextButton.styleFrom(
-                        foregroundColor: Theme.of(context).textTheme.bodySmall?.color,
+                        foregroundColor: colorScheme.onSurfaceVariant,
                         padding: EdgeInsets.zero,
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: Text(
                         'Close',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).textTheme.bodySmall?.color,
+                        style: textTheme.bodySmall?.copyWith(
                               fontFamily: 'InstrumentSans',
                               fontWeight: FontWeight.w500,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                       ),
                     ),
@@ -450,9 +555,9 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                 const SizedBox(height: 4),
                 Text(
                   '${shop.category} · Hours not available · ${distanceKm != null ? '${distanceKm.toStringAsFixed(1)} km' : 'Distance unknown'}',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).textTheme.bodySmall?.color,
+                  style: textTheme.bodySmall?.copyWith(
                         fontFamily: 'InstrumentSans',
+                        color: colorScheme.onSurfaceVariant,
                       ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -460,9 +565,9 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                 const SizedBox(height: 4),
                 Text(
                   shop.address.isNotEmpty ? shop.address : 'Address not provided',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).textTheme.bodyMedium?.color,
+                  style: textTheme.bodySmall?.copyWith(
                         fontFamily: 'InstrumentSans',
+                        color: colorScheme.onSurfaceVariant,
                       ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -480,6 +585,12 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                                 }
                               }
                             : null,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(double.infinity, 48),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
                         child: const Text('Call'),
                       ),
                     ),
@@ -504,21 +615,23 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                             ),
                           ),
                         ),
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(double.infinity, 48),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
                         child: const Text('Enquire'),
                       ),
                     ),
                   ],
                 ),
-              ),
-                  ],
-                ),
-              ),
+              ],
             ),
+          ),
         ],
       ),
-    ),
-  ),
-);
+    );
   }
 }
 
@@ -599,6 +712,9 @@ class _EnquirySheetContentState extends State<_EnquirySheetContent> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return Form(
       key: _formKey,
       child: Column(
@@ -607,19 +723,19 @@ class _EnquirySheetContentState extends State<_EnquirySheetContent> {
         children: [
           Text(
             'Enquire at ${widget.shopName}',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            style: textTheme.titleLarge?.copyWith(
                   fontFamily: 'Fraunces',
                   fontWeight: FontWeight.w600,
-                  color: Theme.of(context).textTheme.titleLarge?.color,
+                  color: colorScheme.onSurface,
                 ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           Text(
             'General enquiry',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).textTheme.bodySmall?.color,
+            style: textTheme.bodySmall?.copyWith(
                   fontFamily: 'InstrumentSans',
+                  color: colorScheme.onSurfaceVariant,
                 ),
             textAlign: TextAlign.center,
           ),
@@ -629,44 +745,34 @@ class _EnquirySheetContentState extends State<_EnquirySheetContent> {
             maxLines: 4,
             maxLength: 500,
             style: TextStyle(
-              color: Theme.of(context).textTheme.bodyLarge?.color,
+              color: colorScheme.onSurface,
               fontFamily: 'InstrumentSans',
             ),
             decoration: InputDecoration(
               hintText: 'Ask about stock, price or timing',
               hintStyle: TextStyle(
-                color: Theme.of(context).textTheme.bodySmall?.color,
+                color: colorScheme.onSurfaceVariant,
                 fontFamily: 'InstrumentSans',
               ),
               counterText: '',
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(
-                  color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
-                ),
+                borderSide: BorderSide(color: colorScheme.outline),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(
-                  color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
-                ),
+                borderSide: BorderSide(color: colorScheme.outline),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.primary,
-                  width: 1.5,
-                ),
+                borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
               ),
               errorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.primary,
-                  width: 1.5,
-                ),
+                borderSide: BorderSide(color: colorScheme.error, width: 1.5),
               ),
               filled: true,
-              fillColor: Theme.of(context).cardTheme.color,
+              fillColor: colorScheme.surface,
             ),
             validator: (v) {
               if (v == null || v.trim().isEmpty) {
@@ -686,9 +792,9 @@ class _EnquirySheetContentState extends State<_EnquirySheetContent> {
             alignment: Alignment.centerRight,
             child: Text(
               '${_messageController.text.length}/500',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).textTheme.bodySmall?.color,
+              style: textTheme.bodySmall?.copyWith(
                     fontFamily: 'InstrumentSans',
+                    color: colorScheme.onSurfaceVariant,
                   ),
           ),
           ),
@@ -698,6 +804,12 @@ class _EnquirySheetContentState extends State<_EnquirySheetContent> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                   child: const Text('Cancel'),
                 ),
               ),
@@ -705,13 +817,19 @@ class _EnquirySheetContentState extends State<_EnquirySheetContent> {
               Expanded(
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _submit,
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                   child: _isLoading
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.onPrimary),
                           ),
                         )
                       : const Text('Send enquiry'),

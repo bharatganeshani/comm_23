@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/auth/services/auth_provider.dart';
-import 'features/customer/screens/customer_home_screen.dart';
+import 'features/customer/screens/map_screen.dart';
 import 'features/vendor/screens/vendor_dashboard_screen.dart';
 import 'models/user_profile.dart';
 
@@ -19,19 +19,19 @@ class App extends StatelessWidget {
         ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
         ChangeNotifierProvider<ThemeController>(create: (_) => ThemeController()),
       ],
-      child: const _AppInitializer(),
+      child: const _AppBuilder(),
     );
   }
 }
 
-class _AppInitializer extends StatefulWidget {
-  const _AppInitializer();
+class _AppBuilder extends StatefulWidget {
+  const _AppBuilder();
 
   @override
-  State<_AppInitializer> createState() => _AppInitializerState();
+  State<_AppBuilder> createState() => _AppBuilderState();
 }
 
-class _AppInitializerState extends State<_AppInitializer> {
+class _AppBuilderState extends State<_AppBuilder> {
   late final ThemeController _themeController;
 
   @override
@@ -45,21 +45,17 @@ class _AppInitializerState extends State<_AppInitializer> {
   Widget build(BuildContext context) {
     return Consumer<ThemeController>(
       builder: (context, themeController, _) {
-        if (!themeController.initialized) {
-          return const MaterialApp(
-            debugShowCheckedModeBanner: false,
-            home: Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            ),
-          );
-        }
         return MaterialApp(
           title: 'LocalBiz',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light as ThemeData?,
-          darkTheme: AppTheme.dark as ThemeData?,
-          themeMode: themeController.mode as ThemeMode?,
-          home: const _AuthGate(),
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: themeController.mode,
+          home: themeController.initialized
+              ? const _AuthGate()
+              : const Scaffold(
+                  body: Center(child: CircularProgressIndicator()),
+                ),
         );
       },
     );
@@ -94,7 +90,7 @@ class _AuthGate extends StatelessWidget {
         if (profile.role == UserRole.vendor) {
           return VendorDashboardScreen(profile: profile);
         }
-        return CustomerHomeScreen(profile: profile);
+        return MapScreen(profile: profile);
     }
   }
 }

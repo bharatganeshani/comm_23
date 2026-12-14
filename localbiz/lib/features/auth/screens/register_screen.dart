@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
@@ -114,7 +114,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
           icon: Icon(Icons.arrow_back_rounded, color: Theme.of(context).colorScheme.onSurface),
           onPressed: isBusy ? null : () => Navigator.of(context).pop(),
         ),
-        actions: const [ThemeSwitch()],
+        actions: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 160),
+            child: const ThemeSwitch(),
+          ),
+        ],
       ),
       body: SafeArea(
         child: Center(

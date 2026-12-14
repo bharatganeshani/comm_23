@@ -1,7 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../features/customer/widgets/category_chips.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../models/shop_model.dart';
@@ -70,6 +69,7 @@ class _ShopListScreenState extends State<ShopListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final shops = _filteredShops;
 
     return Scaffold(
@@ -79,52 +79,40 @@ class _ShopListScreenState extends State<ShopListScreen> {
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontFamily: 'Fraunces',
                 fontWeight: FontWeight.w600,
-                color: AppColors.navy,
+                color: cs.onSurface,
               ),
         ),
       ),
-      body: Column(
-        children: [
-          CategoryChips(
-            categories: _categories,
-            selectedCategory: _selectedCategory,
-            onSelected: (cat) => setState(() => _selectedCategory = cat),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: shops.isEmpty
-                ? const EmptyStateCard(
-                    title: 'No shops match this filter',
-                    subtitle: 'Try another category or pull down to refresh.',
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    itemCount: shops.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (_, i) {
-                      final shop = shops[i];
-                      double? distanceKm;
-                      if (widget.userPosition != null &&
-                          shop.latitude != null &&
-                          shop.longitude != null) {
-                        distanceKm = Geolocator.distanceBetween(
-                          widget.userPosition!.latitude,
-                          widget.userPosition!.longitude,
-                          shop.latitude!,
-                          shop.longitude!,
-                        ) /
-                            1000;
-                      }
-                      return ShopCard(
-                        shop: shop,
-                        distanceKm: distanceKm,
-                        onTap: () => _onShopTap(shop),
-                      );
-                    },
-                  ),
-          ),
-        ],
-      ),
+      body: shops.isEmpty
+          ? const EmptyStateCard(
+              title: 'No shops found',
+              subtitle: 'Try a different category or search term.',
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: shops.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (_, i) {
+                final shop = shops[i];
+                double? distanceKm;
+                if (widget.userPosition != null &&
+                    shop.latitude != null &&
+                    shop.longitude != null) {
+                  distanceKm = Geolocator.distanceBetween(
+                    widget.userPosition!.latitude,
+                    widget.userPosition!.longitude,
+                    shop.latitude!,
+                    shop.longitude!,
+                  ) /
+                      1000;
+                }
+                return ShopCard(
+                  shop: shop,
+                  distanceKm: distanceKm,
+                  onTap: () => _onShopTap(shop),
+                );
+              },
+            ),
     );
   }
 }

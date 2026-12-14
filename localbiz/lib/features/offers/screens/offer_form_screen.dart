@@ -1,5 +1,4 @@
-import 'package:material_ui/material_ui.dart';
-import '../../../core/theme/app_theme.dart';
+import 'package:flutter/material.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../features/offers/services/offer_service.dart';
@@ -68,6 +67,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
 
     try {
       final offerService = OfferService();
+      final cs = Theme.of(context).colorScheme;
 
       if (widget.offer == null) {
         await offerService.addOffer(
@@ -94,7 +94,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
             content: Text(widget.offer == null
                 ? 'Offer created successfully'
                 : 'Offer updated successfully'),
-            backgroundColor: AppColors.navy,
+            backgroundColor: cs.primary,
           ),
         );
         Navigator.of(context).pop(true);
@@ -104,7 +104,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: $e'),
-            backgroundColor: AppColors.danger,
+            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
@@ -115,17 +115,18 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final isEditing = widget.offer != null;
 
     return Scaffold(
-      backgroundColor: AppColors.beige,
+      backgroundColor: cs.background,
       appBar: AppBar(
         title: Text(
           isEditing ? 'Edit Offer' : 'Add Offer',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontFamily: 'Fraunces',
                 fontWeight: FontWeight.w600,
-                color: AppColors.navy,
+                color: cs.onSurface,
               ),
         ),
       ),
@@ -162,25 +163,25 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
             const SizedBox(height: 16),
             Container(
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.skyBlue, width: 0.5),
+                border: Border.all(color: Theme.of(context).colorScheme.outline, width: 0.5),
               ),
               child: ListTile(
-                leading: Icon(Icons.calendar_today_outlined, color: AppColors.navy),
+                leading: Icon(Icons.calendar_today_outlined, color: Theme.of(context).colorScheme.primary),
                 title: Text(
                   'Valid Until',
-                  style: TextStyle(color: AppColors.navy, fontFamily: 'InstrumentSans'),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontFamily: 'InstrumentSans'),
                 ),
                 subtitle: Text(
                   AppFormatters.formatDate(_validUntil),
-                  style: TextStyle(color: AppColors.slateText, fontFamily: 'InstrumentSans'),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontFamily: 'InstrumentSans'),
                 ),
                 trailing: TextButton(
                   onPressed: _pickDate,
                   child: Text(
                     'Change',
-                    style: TextStyle(color: AppColors.navy, fontFamily: 'InstrumentSans'),
+                    style: TextStyle(color: Theme.of(context).colorScheme.primary, fontFamily: 'InstrumentSans'),
                   ),
                 ),
               ),

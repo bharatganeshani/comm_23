@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../core/theme/app_theme.dart';
 import '../../features/auth/services/auth_provider.dart';
 import '../../models/user_profile.dart';
 import 'app_button.dart';
@@ -11,6 +10,7 @@ class ProfileTab extends StatelessWidget {
   final UserProfile profile;
 
   Future<void> _confirmSignOut(BuildContext context) async {
+    final cs = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -23,9 +23,9 @@ class ProfileTab extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text(
+            child: Text(
               'Sign out',
-              style: TextStyle(color: AppColors.error),
+              style: TextStyle(color: cs.error),
             ),
           ),
         ],
@@ -39,6 +39,7 @@ class ProfileTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final isBusy = context.watch<AuthProvider>().isBusy;
     final initials = profile.fullName.trim().isNotEmpty
         ? profile.fullName.trim()[0].toUpperCase()
@@ -54,13 +55,13 @@ class ProfileTab extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 28,
-                  backgroundColor: AppColors.primarySoft,
+                  backgroundColor: cs.primaryContainer,
                   child: Text(
                     initials,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: cs.primary,
                     ),
                   ),
                 ),
@@ -71,12 +72,16 @@ class ProfileTab extends StatelessWidget {
                     children: [
                       Text(
                         profile.fullName.isNotEmpty ? profile.fullName : 'LocalBiz User',
-                        style: Theme.of(context).textTheme.titleLarge,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              color: cs.onSurface,
+                            ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         profile.email,
-                        style: Theme.of(context).textTheme.bodySmall,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
                       ),
                       const SizedBox(height: 8),
                       Container(
@@ -85,15 +90,15 @@ class ProfileTab extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primarySoft,
+                          color: cs.primaryContainer,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           '${profile.role.label} Account',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                            color: cs.primary,
                           ),
                         ),
                       ),
@@ -109,7 +114,7 @@ class ProfileTab extends StatelessWidget {
           child: Column(
             children: [
               ListTile(
-                leading: const Icon(Icons.phone_outlined, color: AppColors.textSecondary),
+                leading: Icon(Icons.phone_outlined, color: cs.onSurfaceVariant),
                 title: const Text('Phone number'),
                 subtitle: Text(
                   profile.phone.isNotEmpty ? profile.phone : 'Not provided',
@@ -117,7 +122,7 @@ class ProfileTab extends StatelessWidget {
               ),
               const Divider(height: 1),
               ListTile(
-                leading: const Icon(Icons.verified_user_outlined, color: AppColors.textSecondary),
+                leading: Icon(Icons.verified_user_outlined, color: cs.onSurfaceVariant),
                 title: const Text('Account role'),
                 subtitle: Text(profile.role.label),
               ),
@@ -128,7 +133,7 @@ class ProfileTab extends StatelessWidget {
         AppButton(
           label: 'Sign out',
           outlined: true,
-          isLoading: isBusy,
+          isLoading: false,
           icon: Icons.logout_rounded,
           onPressed: () => _confirmSignOut(context),
         ),

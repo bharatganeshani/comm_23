@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
@@ -57,7 +57,12 @@ class _LoginScreenState extends State<LoginScreen> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
-        actions: const [ThemeSwitch()],
+        actions: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 160),
+            child: const ThemeSwitch(),
+          ),
+        ],
       ),
       body: SafeArea(
         child: Center(

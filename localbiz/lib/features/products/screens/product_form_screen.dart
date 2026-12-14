@@ -1,6 +1,5 @@
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../core/services/storage_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -71,12 +70,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   }
 
   Future<void> _pickImage() async {
-    final storageService = StorageService();
-    if (!mounted) return;
-
-    final picked = await storageService.pickImage();
-    if (!mounted) return;
-
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
     if (picked != null) {
       setState(() => _pickedImage = picked);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -90,6 +85,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     if (_isSaving) return;
 
     setState(() => _isSaving = true);
+    final cs = Theme.of(context).colorScheme;
 
     try {
       final storageService = StorageService();
@@ -105,13 +101,13 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           if (!mounted) return;
           ScaffoldMessenger.of(context).hideCurrentSnackBar();
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Image uploaded'), backgroundColor: AppColors.success),
+            SnackBar(content: const Text('Image uploaded'), backgroundColor: AppColors.success),
           );
         } on Exception catch (e) {
           if (!mounted) return;
           ScaffoldMessenger.of(context).hideCurrentSnackBar();
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(e.toString()), backgroundColor: AppColors.error),
+            SnackBar(content: Text(e.toString()), backgroundColor: cs.error),
           );
           return;
         }
@@ -149,7 +145,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             content: Text(widget.product == null
                 ? 'Product created successfully'
                 : 'Product updated successfully'),
-            backgroundColor: AppColors.navy,
+            backgroundColor: cs.primary,
           ),
         );
         Navigator.of(context).pop(true);
@@ -166,7 +162,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         message = 'Save failed: $e';
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), backgroundColor: AppColors.error),
+        SnackBar(content: Text(message), backgroundColor: cs.error),
       );
       debugPrint('Product save error: $e');
     } finally {
@@ -177,16 +173,18 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.product != null;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: AppColors.beige,
+      backgroundColor: cs.background,
       appBar: AppBar(
         title: Text(
           isEditing ? 'Edit Product' : 'Add Product',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontFamily: 'Fraunces',
                 fontWeight: FontWeight.w600,
-                color: AppColors.navy,
+                color: cs.onSurface,
               ),
         ),
       ),
@@ -205,20 +203,20 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                       height: 200,
                       width: double.infinity,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        height: 200,
-                        color: AppColors.background,
-                        child: const Icon(Icons.broken_image, size: 48, color: AppColors.textSecondary),
-                      ),
+                    errorBuilder: (_, __, ___) => Container(
+                      height: 200,
+                      color: cs.surfaceContainerHighest,
+                      child: Icon(Icons.broken_image, size: 48, color: cs.onSurfaceVariant),
+                    ),
                     ),
                   ),
                   Positioned(
                     top: 12,
                     right: 12,
                     child: CircleAvatar(
-                      backgroundColor: AppColors.white,
+                      backgroundColor: cs.surface,
                       child: IconButton(
-                        icon: const Icon(Icons.edit, size: 18),
+                        icon: Icon(Icons.edit, size: 18, color: cs.onSurface),
                         onPressed: _isSaving ? null : _pickImage,
                       ),
                     ),
@@ -231,6 +229,12 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                 onPressed: _isSaving ? null : _pickImage,
                 icon: const Icon(Icons.add_photo_alternate_outlined),
                 label: const Text('Add Product Image'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: cs.primary,
+                  side: BorderSide(color: cs.outline),
+                  minimumSize: const Size(double.infinity, 48),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
               ),
               const SizedBox(height: 20),
             ],
@@ -267,26 +271,26 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   : null,
               decoration: InputDecoration(
                 labelText: 'Category',
-                prefixIcon: Icon(Icons.category_outlined, color: AppColors.slateText),
+                prefixIcon: Icon(Icons.category_outlined, color: cs.onSurfaceVariant),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.skyBlue),
+                  borderSide: BorderSide(color: cs.outline),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.skyBlue),
+                  borderSide: BorderSide(color: cs.outline),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.navy, width: 1.5),
+                  borderSide: BorderSide(color: cs.primary, width: 1.5),
                 ),
                 filled: true,
-                fillColor: AppColors.white,
+                fillColor: cs.surface,
               ),
               items: _categories.map((cat) {
                 return DropdownMenuItem(
                   value: cat,
-                  child: Text(cat, style: TextStyle(color: AppColors.navy, fontFamily: 'InstrumentSans')),
+                  child: Text(cat, style: TextStyle(color: cs.onSurface, fontFamily: 'InstrumentSans')),
                 );
               }).toList(),
               onChanged: (val) {
@@ -300,16 +304,16 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             SwitchListTile(
               title: Text(
                 'Available',
-                style: TextStyle(color: AppColors.navy, fontFamily: 'InstrumentSans'),
+                style: TextStyle(color: cs.onSurface, fontFamily: 'InstrumentSans'),
               ),
               subtitle: Text(
                 'Visible to customers',
-                style: TextStyle(color: AppColors.slateText, fontFamily: 'InstrumentSans'),
+                style: TextStyle(color: cs.onSurfaceVariant, fontFamily: 'InstrumentSans'),
               ),
               value: _isAvailable,
               onChanged: _isSaving ? null : (val) => setState(() => _isAvailable = val),
               contentPadding: EdgeInsets.zero,
-              activeColor: AppColors.navy,
+              activeColor: cs.primary,
             ),
             const SizedBox(height: 24),
             AppButton(

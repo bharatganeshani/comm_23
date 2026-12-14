@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../features/offers/services/offer_service.dart';
 import '../../../features/offers/screens/offer_form_screen.dart';
@@ -64,7 +63,7 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
   Future<void> _navigateToCreateEditShop() async {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => CreateEditShopScreen(shop: _shop),
+        builder: (_) => CreateEditShopScreen(profile: widget.profile, shop: _shop),
       ),
     );
     if (result == true) {
@@ -84,6 +83,7 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
   }
 
   Future<void> _deleteOffer(OfferModel offer) async {
+    final cs = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -92,27 +92,24 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontFamily: 'Fraunces',
                 fontWeight: FontWeight.w600,
-                color: AppColors.navy,
+                color: cs.onSurface,
               ),
         ),
         content: Text(
           'Are you sure you want to delete ${offer.title}?',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.slateText,
+                color: cs.onSurfaceVariant,
                 fontFamily: 'InstrumentSans',
               ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(
-              'Cancel',
-              style: TextStyle(color: AppColors.slateText),
-            ),
+            child: Text('Cancel', style: TextStyle(color: cs.onSurfaceVariant)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
+            style: ElevatedButton.styleFrom(backgroundColor: cs.error),
             child: const Text('Delete'),
           ),
         ],
@@ -128,8 +125,8 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Offer deleted'),
-              backgroundColor: AppColors.navy,
+              content: const Text('Offer deleted'),
+              backgroundColor: cs.primary,
             ),
           );
         }
@@ -138,7 +135,7 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to delete offer: $e'),
-              backgroundColor: AppColors.danger,
+              backgroundColor: cs.error,
             ),
           );
         }
@@ -148,15 +145,16 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: AppColors.beige,
+      backgroundColor: cs.background,
       appBar: AppBar(
         title: Text(
           'Offers',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontFamily: 'Fraunces',
                 fontWeight: FontWeight.w600,
-                color: AppColors.navy,
+                color: cs.onSurface,
               ),
         ),
         actions: [
@@ -213,10 +211,10 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
                               alignment: Alignment.centerRight,
                               padding: const EdgeInsets.symmetric(horizontal: 20),
                               decoration: BoxDecoration(
-                                color: AppColors.danger,
+                                color: cs.error,
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: Icon(Icons.delete_outline, color: AppColors.white),
+                              child: Icon(Icons.delete_outline, color: cs.onError),
                             ),
                             confirmDismiss: (_) => _deleteOffer(offer).then((_) => true),
                             child: OfferCard(

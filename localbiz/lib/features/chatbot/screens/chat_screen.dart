@@ -197,7 +197,7 @@ class _ChatBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final isUser = message.isUser;
     final bubbleColor = isUser ? Theme.of(context).colorScheme.primary : Theme.of(context).cardTheme.color;
-    final textColor = isUser ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color;
+    final textColor = isUser ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).textTheme.bodyLarge?.color;
     final borderColor = isUser ? Theme.of(context).colorScheme.primary : Theme.of(context).dividerTheme.color;
 
     return Padding(

@@ -166,22 +166,24 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
                             width: double.infinity,
                             child: OutlinedButton(
                               onPressed: () async {
+                                final messenger = ScaffoldMessenger.of(context);
+                                final cs = Theme.of(context).colorScheme;
                                 try {
                                   await _enquiryService.markReplied(enquiry.id);
                                   if (mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
+                                    messenger.showSnackBar(
                                       SnackBar(
-                                        content: Text('Marked as replied'),
-                                        backgroundColor: Theme.of(context).colorScheme.primary,
+                                        content: const Text('Marked as replied'),
+                                        backgroundColor: cs.primary,
                                       ),
                                     );
                                   }
                                 } catch (e) {
                                   if (mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
+                                    messenger.showSnackBar(
                                       SnackBar(
                                         content: Text('Failed to mark as replied: $e'),
-                                        backgroundColor: Theme.of(context).colorScheme.error,
+                                        backgroundColor: cs.error,
                                       ),
                                     );
                                   }

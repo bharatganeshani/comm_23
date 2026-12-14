@@ -8,6 +8,7 @@ class ThemeSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<ThemeController>();
+    final colorScheme = Theme.of(context).colorScheme;
     return SegmentedButton<ThemeMode>(
       segments: const [
         ButtonSegment<ThemeMode>(
@@ -27,9 +28,18 @@ class ThemeSwitch extends StatelessWidget {
       style: ButtonStyle(
         visualDensity: VisualDensity.compact,
         minimumSize: WidgetStateProperty.all(const Size(80, 32)),
-        textStyle: WidgetStateProperty.all(
-          const TextStyle(fontSize: 12, fontFamily: 'InstrumentSans'),
-        ),
+        textStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 12,
+            fontFamily: 'InstrumentSans',
+            color: selected ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
+          );
+        }),
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return selected ? colorScheme.onPrimary : colorScheme.onSurfaceVariant;
+        }),
       ),
     );
   }

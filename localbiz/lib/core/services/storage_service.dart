@@ -1,7 +1,7 @@
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
-import 'dart:io' show File;
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../services/supabase_client.dart';
 
 class StorageService {
@@ -30,26 +30,39 @@ class StorageService {
       }
 
       final userId = user.id;
-      final path = '$userId/${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final mimeType = picked.mimeType ?? 'image/jpeg';
+      final extension = mimeType.split('/').last.split('+').first;
+      final path =
+          '$userId/${DateTime.now().millisecondsSinceEpoch}.$extension';
 
-      await supabase.storage.from(bucket).upload(
-        path,
-        File(picked.path),
-        fileOptions: const FileOptions(contentType: 'image/jpeg', upsert: false),
-      );
+      await supabase.storage
+          .from(bucket)
+          .uploadBinary(
+            path,
+            await picked.readAsBytes(),
+            fileOptions: FileOptions(contentType: mimeType, upsert: false),
+          );
 
       return supabase.storage.from(bucket).getPublicUrl(path);
     } on Exception catch (e) {
       final errorStr = e.toString().toLowerCase();
       String message;
 
-      if (errorStr.contains('not signed in') || errorStr.contains('unauthorized') || errorStr.contains('401')) {
+      if (errorStr.contains('not signed in') ||
+          errorStr.contains('unauthorized') ||
+          errorStr.contains('401')) {
         message = 'Please sign in again.';
-      } else if (errorStr.contains('row-level security') || errorStr.contains('permission denied') || errorStr.contains('403')) {
+      } else if (errorStr.contains('row-level security') ||
+          errorStr.contains('permission denied') ||
+          errorStr.contains('403')) {
         message = 'Image upload was blocked. Check the $bucket storage policy.';
-      } else if (errorStr.contains('bucket not found') || errorStr.contains('404')) {
+      } else if (errorStr.contains('bucket not found') ||
+          errorStr.contains('404')) {
         message = 'The $bucket bucket was not found in Supabase.';
-      } else if (errorStr.contains('socket') || errorStr.contains('network') || errorStr.contains('connection') || errorStr.contains('timeout')) {
+      } else if (errorStr.contains('socket') ||
+          errorStr.contains('network') ||
+          errorStr.contains('connection') ||
+          errorStr.contains('timeout')) {
         message = 'Check your internet connection and try again.';
       } else {
         message = 'Image upload failed. Please try again.';
@@ -60,6 +73,8 @@ class StorageService {
     }
   }
 
-  Future<String> uploadShopImage(XFile picked) => uploadImage(picked, 'shop-images');
-  Future<String> uploadProductImage(XFile picked) => uploadImage(picked, 'product-images');
+  Future<String> uploadShopImage(XFile picked) =>
+      uploadImage(picked, 'shop-images');
+  Future<String> uploadProductImage(XFile picked) =>
+      uploadImage(picked, 'product-images');
 }

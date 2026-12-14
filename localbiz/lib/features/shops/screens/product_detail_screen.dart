@@ -1,9 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/material.dart' as flutter_material show SliverAppBar, FlexibleSpaceBar;
-import 'package:material_ui/material_ui.dart' hide SliverAppBar, FlexibleSpaceBar;
 import 'package:provider/provider.dart';
 import '../../../core/services/supabase_client.dart';
 import '../../../core/services/interaction_service.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
@@ -13,7 +12,6 @@ import '../../../models/shop_model.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
-import '../../../shared/widgets/picture_slot.dart';
 import '../../../shared/widgets/section_header.dart';
 
 class ProductDetailScreen extends StatefulWidget {
@@ -82,28 +80,30 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final effectiveVendorId = widget.vendorId ?? _shop?.ownerId;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: AppColors.beige,
+      backgroundColor: cs.background,
       body: CustomScrollView(
         slivers: [
           flutter_material.SliverAppBar(
-            backgroundColor: AppColors.beige,
+            backgroundColor: cs.background,
             elevation: 0,
             leading: Padding(
               padding: const EdgeInsets.all(8),
               child: TextButton(
                 onPressed: () => Navigator.of(context).pop(),
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.navy,
+                  foregroundColor: cs.primary,
                   padding: EdgeInsets.zero,
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 child: Text(
                   'Back',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.navy,
+                  style: tt.bodyMedium?.copyWith(
+                        color: cs.primary,
                         fontFamily: 'InstrumentSans',
                         fontWeight: FontWeight.w500,
                       ),
@@ -124,14 +124,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         errorBuilder: (_, _, _) => Container(
                           height: 240,
                           decoration: BoxDecoration(
-                            color: AppColors.background,
+                            color: cs.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          child: const Center(
+                          child: Center(
                             child: Icon(
                               Icons.inventory_2,
                               size: 64,
-                              color: AppColors.textSecondary,
+                              color: cs.onSurfaceVariant,
                             ),
                           ),
                         ),
@@ -140,7 +140,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           return Container(
                             height: 240,
                             decoration: BoxDecoration(
-                              color: AppColors.background,
+                              color: cs.surfaceContainerHighest,
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: const Center(
@@ -157,19 +157,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   : Container(
                       height: 240,
                       decoration: BoxDecoration(
-                        color: AppColors.background,
+                        color: cs.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      child: const Center(
+                      child: Center(
                         child: Icon(
                           Icons.inventory_2,
                           size: 64,
-                          color: AppColors.textSecondary,
+                          color: cs.onSurfaceVariant,
                         ),
                       ),
                     ),
-        ),
-        ),
+            ),
+          ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -184,17 +184,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           children: [
                             Text(
                               widget.product.productName,
-                              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                              style: tt.headlineMedium?.copyWith(
                                     fontFamily: 'Fraunces',
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.navy,
+                                    color: cs.onSurface,
                                   ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               widget.product.category,
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: AppColors.slateText,
+                              style: tt.bodyMedium?.copyWith(
+                                    color: cs.onSurfaceVariant,
                                     fontFamily: 'InstrumentSans',
                                   ),
                             ),
@@ -204,16 +204,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          border: Border.all(color: AppColors.slate, width: 1),
+                          border: Border.all(color: cs.outline, width: 1),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
                           AppFormatters.formatPrice(widget.product.price),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
                             fontFamily: 'InstrumentSans',
-                            color: AppColors.navy,
+                            color: cs.onSurface,
                           ),
                         ),
                       ),
@@ -224,7 +224,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
                       border: Border.all(
-                        color: widget.product.isAvailable ? AppColors.navy : AppColors.slate,
+                        color: widget.product.isAvailable ? cs.primary : cs.outline,
                         width: 1,
                       ),
                       borderRadius: BorderRadius.circular(4),
@@ -237,7 +237,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontFamily: 'InstrumentSans',
-                            color: widget.product.isAvailable ? AppColors.navy : AppColors.slateText,
+                            color: widget.product.isAvailable ? cs.primary : cs.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -247,35 +247,35 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   if (widget.product.description.isNotEmpty) ...[
                     Text(
                       'Description',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      style: tt.titleMedium?.copyWith(
                             fontFamily: 'Fraunces',
                             fontWeight: FontWeight.w600,
-                            color: AppColors.navy,
+                            color: cs.onSurface,
                           ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       widget.product.description,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppColors.navy,
+                      style: tt.bodyMedium?.copyWith(
+                            color: cs.onSurface,
                             fontFamily: 'InstrumentSans',
                           ),
                     ),
                     const SizedBox(height: 16),
                   ],
                   if (_shop != null || widget.shopName != null) ...[
-                    const Divider(color: AppColors.skyBlue, height: 1),
+                    Divider(color: cs.outline, height: 1),
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        const Icon(Icons.storefront_outlined, size: 18, color: AppColors.slateText),
+                        Icon(Icons.storefront_outlined, size: 18, color: cs.onSurfaceVariant),
                         const SizedBox(width: 8),
                         Text(
                           widget.shopName ?? _shop?.shopName ?? 'Unknown shop',
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          style: tt.titleMedium?.copyWith(
                                 fontFamily: 'Fraunces',
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.navy,
+                                color: cs.onSurface,
                               ),
                         ),
                         const Spacer(),
@@ -293,15 +293,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             }
                           },
                           style: TextButton.styleFrom(
-                            foregroundColor: AppColors.navy,
+                            foregroundColor: cs.primary,
                             padding: EdgeInsets.zero,
                             minimumSize: Size.zero,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
                           child: Text(
                             'View shop',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: AppColors.navy,
+                            style: tt.bodySmall?.copyWith(
+                                  color: cs.primary,
                                   fontFamily: 'InstrumentSans',
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -310,29 +310,29 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       ],
                     ),
                   ],
-                  const SizedBox(height: 24),
-                  if (effectiveVendorId != null)
-                    ElevatedButton(
-                      onPressed: () => showModalBottomSheet(
-                        context: context,
-                        isScrollControlled: true,
-                        builder: (_) => EnquirySheet(
-                          shopId: widget.product.shopId,
-                          vendorId: effectiveVendorId!,
-                          customerId: widget.customerId,
-                          productId: widget.product.id,
-                          productName: widget.product.productName,
-                          shopName: widget.shopName ?? _shop?.shopName,
-                        ),
-                      ),
-                      child: const Text('Enquire about this product'),
-                    ),
                 ],
               ),
             ),
           ),
-        ],
-      ),
+          const SizedBox(height: 24),
+          if (effectiveVendorId != null)
+            ElevatedButton(
+              onPressed: () => showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => EnquirySheet(
+                  shopId: widget.product.shopId,
+                  vendorId: effectiveVendorId,
+                  customerId: widget.customerId,
+                  productId: widget.product.id,
+                  productName: widget.product.productName,
+                  shopName: widget.shopName ?? _shop?.shopName,
+                ),
+              ),
+              child: const Text('Enquire about this product'),
+            ),
+          ],
+        ),
     );
   }
 }

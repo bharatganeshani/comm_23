@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
 import '../../../features/products/services/product_service.dart';
@@ -12,6 +11,7 @@ import '../../../models/shop_model.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/shop_card.dart';
+import '../../../shared/widgets/product_card.dart';
 import '../../auth/services/auth_provider.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -74,7 +74,7 @@ class _SearchScreenState extends State<SearchScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Search failed: $e'),
-            backgroundColor: AppColors.error,
+            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
@@ -83,61 +83,56 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Search')),
+      appBar: AppBar(
+        title: Text(
+          'Search',
+          style: tt.titleLarge?.copyWith(
+                fontFamily: 'Fraunces',
+                fontWeight: FontWeight.w600,
+                color: cs.onSurface,
+              ),
+        ),
+      ),
       body: Column(
         children: [
-          CustomerSearchBar(
-            controller: _searchController,
-            onChanged: (value) {},
-            onSubmitted: (_) => _search(),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: CustomerSearchBar(
+              controller: _searchController,
+              onChanged: (v) => _searchController.text = v,
+              onSubmitted: (_) => _search(),
+            ),
           ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: SegmentedButton<int>(
-                  segments: const [
-                    ButtonSegment(
-                      value: 0,
-                      label: Text('Shops'),
-                      icon: Icon(Icons.store_outlined),
-                    ),
-                    ButtonSegment(
-                      value: 1,
-                      label: Text('Products'),
-                      icon: Icon(Icons.inventory_2_outlined),
-                    ),
-                  ],
-                  selected: {_tabIndex},
-                  onSelectionChanged: (set) {
-                    setState(() => _tabIndex = set.first);
-                  },
-                ),
-              ),
+          const SizedBox(height: 8),
+          SegmentedButton<int>(
+            segments: const [
+              ButtonSegment<int>(value: 0, label: Text('Shops')),
+              ButtonSegment<int>(value: 1, label: Text('Products')),
             ],
+            selected: {_tabIndex},
+            onSelectionChanged: (set) => setState(() => _tabIndex = set.first),
           ),
           const SizedBox(height: 16),
           Expanded(
             child: _isLoading
-                ? const LoadingView()
-                : _query.isEmpty
-                    ? const EmptyStateCard(
-                        title: 'Search for shops or products',
-                        subtitle: 'Type a name, category, or keyword to begin.',
-                      )
-                    : _tabIndex == 0
-                        ? _buildShopsTab()
-                        : _buildProductsTab(),
+                ? const LoadingView(message: 'Searching...')
+                : _tabIndex == 0
+                    ? _buildShopsList()
+                    : _buildProductsList(),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildShopsTab() {
+  Widget _buildShopsList() {
+    final cs = Theme.of(context).colorScheme;
     if (_shops.isEmpty) {
-      return const EmptyStateCard(
+      return EmptyStateCard(
         title: 'No shops found',
         subtitle: 'Try a different search term.',
       );
@@ -145,104 +140,51 @@ class _SearchScreenState extends State<SearchScreen> {
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: _shops.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (_, i) {
-        final shop = _shops[i];
-        return ShopCard(
-          shop: shop,
-          onTap: () {
-            final authProvider = context.read<AuthProvider>();
-            final profile = authProvider.profile;
-            if (profile != null) {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => ShopDetailScreen(
-                    shop: shop,
-                    customerId: profile.id,
-                  ),
-                ),
-              );
-            }
-          },
-        );
-      },
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemBuilder: (_, i) => ShopCard(
+        shop: _shops[i],
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => ShopDetailScreen(
+                shop: _shops[i],
+                customerId: '',
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
-  Widget _buildProductsTab() {
+  Widget _buildProductsList() {
+    final cs = Theme.of(context).colorScheme;
     if (_products.isEmpty) {
-      return const EmptyStateCard(
+      return EmptyStateCard(
         title: 'No products found',
         subtitle: 'Try a different search term.',
       );
     }
-    return ListView.separated(
+    return GridView.builder(
       padding: const EdgeInsets.all(16),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        childAspectRatio: 0.7,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+      ),
       itemCount: _products.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (_, i) {
-        final product = _products[i];
-        return Card(
-          child: ListTile(
-            leading: product.imageUrl != null
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      product.imageUrl!,
-                      width: 56,
-                      height: 56,
-                      fit: BoxFit.cover,
-                      cacheWidth: 56,
-                      cacheHeight: 56,
-                      errorBuilder: (_, _, _) =>
-                          const Icon(Icons.inventory_2),
-                      loadingBuilder: (context, child, progress) {
-                        if (progress == null) return child;
-                        return const SizedBox(
-                          width: 56,
-                          height: 56,
-                          child: Center(
-                            child: SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  )
-                : Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: AppColors.background,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.inventory_2),
-                  ),
-            title: Text(product.productName),
-            subtitle: Text(
-              '${AppFormatters.formatPrice(product.price)} • ${product.category}',
+      itemBuilder: (_, i) => ProductCard(
+        product: _products[i],
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ProductDetailScreen(
+              product: _products[i],
+              customerId: '',
             ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              final authProvider = context.read<AuthProvider>();
-              final profile = authProvider.profile;
-              if (profile != null) {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => ProductDetailScreen(
-                      product: product,
-                      customerId: profile.id,
-                    ),
-                  ),
-                );
-              }
-            },
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

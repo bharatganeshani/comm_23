@@ -14,6 +14,8 @@ class CategoryChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return SizedBox(
       height: 38,
       child: ListView.separated(
@@ -28,15 +30,16 @@ class CategoryChips extends StatelessWidget {
             selected: selected,
             onSelected: (_) => onSelected(category),
             showCheckmark: false,
-            backgroundColor: Theme.of(context).cardTheme.color,
-            selectedColor: Theme.of(context).colorScheme.primary,
+            backgroundColor: colorScheme.surface,
+            selectedColor: colorScheme.primary,
             side: BorderSide(
-              color: selected ? Theme.of(context).colorScheme.primary : Theme.of(context).dividerTheme.color ?? Colors.transparent,
+              color: selected ? colorScheme.primary : colorScheme.outline,
+              width: 1,
             ),
             labelStyle: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: selected ? Colors.white : Theme.of(context).textTheme.titleMedium?.color,
+              color: selected ? colorScheme.onPrimary : colorScheme.onSurface,
               fontFamily: 'InstrumentSans',
             ),
             shape: RoundedRectangleBorder(

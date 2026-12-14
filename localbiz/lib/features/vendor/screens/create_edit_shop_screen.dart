@@ -1,22 +1,26 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/storage_service.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
 import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/vendor/services/shop_service.dart';
 import '../../../models/shop_model.dart';
+import '../../../models/user_profile.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
 
 class CreateEditShopScreen extends StatefulWidget {
-  const CreateEditShopScreen({super.key, this.shop});
+  const CreateEditShopScreen({super.key, required this.profile, this.shop});
 
+  final UserProfile profile;
   final ShopModel? shop;
 
   @override
@@ -45,6 +49,10 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
 
   String? _imageUrl;
   XFile? _pickedImage;
+  Uint8List? _pickedImageBytes;
+  double? _latitude;
+  double? _longitude;
+  bool _settingAddressFromLocation = false;
   bool _isSaving = false;
   bool _isGettingLocation = false;
 
@@ -58,11 +66,15 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       _addressController.text = widget.shop!.address;
       _contactController.text = widget.shop!.contactNumber;
       _imageUrl = widget.shop!.imageUrl;
+      _latitude = widget.shop!.latitude;
+      _longitude = widget.shop!.longitude;
     }
+    _addressController.addListener(_onAddressChanged);
   }
 
   @override
   void dispose() {
+    _addressController.removeListener(_onAddressChanged);
     _nameController.dispose();
     _categoryController.dispose();
     _descriptionController.dispose();
@@ -71,76 +83,93 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
     super.dispose();
   }
 
+  void _onAddressChanged() {
+    if (_settingAddressFromLocation) return;
+    _latitude = null;
+    _longitude = null;
+  }
+
   Future<void> _getCurrentLocation() async {
     setState(() => _isGettingLocation = true);
 
     try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        throw Exception('Location services are turned off.');
+      }
+
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Location permission denied'),
-                backgroundColor: AppColors.danger,
-              ),
-            );
-          }
-          return;
+          throw Exception('Location permission was denied.');
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Location permissions permanently denied'),
-              backgroundColor: AppColors.danger,
-            ),
-          );
-        }
-        return;
+        throw Exception(
+          'Location permission is blocked. Enable it in your browser or system settings.',
+        );
       }
 
       final position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 20),
         ),
       );
 
-      if (mounted) {
-        final geocoding = Geocoding();
-        final placemarks = await geocoding.placemarkFromCoordinates(
+      if (!mounted) return;
+      String address = '';
+      try {
+        final placemarks = await Geocoding().placemarkFromCoordinates(
           position.latitude,
           position.longitude,
         );
-        if (placemarks.isNotEmpty) {
-          final place = placemarks.first;
-          final address = [
+        if (placemarks?.isNotEmpty ?? false) {
+          final place = placemarks!.first;
+          address = [
             place.street,
             place.subLocality,
             place.locality,
             place.administrativeArea,
             place.postalCode,
             place.country,
-          ].where((e) => e != null && e.isNotEmpty).join(', ');
-
-          setState(() {
-            _addressController.text = address;
-          });
+          ].where((e) => e?.isNotEmpty ?? false).join(', ');
         }
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Address filled from current location')),
-        );
+      } catch (_) {
+        // Browser location can work even when native reverse geocoding is unavailable.
       }
+      if (!mounted) return;
+
+      _settingAddressFromLocation = true;
+      _addressController.text = address.isNotEmpty
+          ? address
+          : 'Current location (${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)})';
+      _settingAddressFromLocation = false;
+      _latitude = position.latitude;
+      _longitude = position.longitude;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            address.isEmpty
+                ? 'Coordinates captured. Add a street address if you want it shown to customers.'
+                : 'Location added to your shop.',
+          ),
+        ),
+      );
     } catch (e) {
       if (mounted) {
+        final message = e is TimeoutException
+            ? 'Location timed out. Allow location access in your browser/device settings and try again.'
+            : e.toString().contains('Location services are turned off')
+            ? 'Turn on location services, then try again.'
+            : e.toString().contains('Location permission')
+            ? e.toString().replaceFirst('Exception: ', '')
+            : 'Could not get location. Allow location access in your browser/device settings. On web, use localhost or HTTPS.';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to get location: $e'),
-            backgroundColor: AppColors.danger,
+            content: Text(message),
+            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
@@ -150,105 +179,117 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
   }
 
   Future<void> _pickImage() async {
-    final storageService = StorageService();
-    if (!mounted) return;
-
-    final picked = await storageService.pickImage();
-    if (!mounted) return;
-
-    if (picked != null) {
-      setState(() => _pickedImage = picked);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Image selected. Tap Save to upload.')),
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+        maxWidth: 1600,
       );
+      if (picked != null) {
+        final bytes = await picked.readAsBytes();
+        if (mounted) {
+          setState(() {
+            _pickedImage = picked;
+            _pickedImageBytes = bytes;
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not open or read that image: $e'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+      }
     }
   }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_isSaving) return;
-
-    final authProvider = context.read<AuthProvider>();
-    final profile = authProvider.profile;
-    if (profile == null) return;
 
     setState(() => _isSaving = true);
+    final cs = Theme.of(context).colorScheme;
 
     try {
-      final storageService = StorageService();
-      String? finalImageUrl = _imageUrl;
-
+      String? imageUrl = _imageUrl;
       if (_pickedImage != null) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Uploading image...'), duration: Duration(seconds: 30)),
-        );
-        try {
-          finalImageUrl = await storageService.uploadShopImage(_pickedImage!);
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Image uploaded'), backgroundColor: AppColors.success),
-          );
-        } on Exception catch (e) {
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(e.toString()), backgroundColor: AppColors.error),
-          );
-          return;
-        }
+        final storage = StorageService();
+        imageUrl = await storage.uploadShopImage(_pickedImage!);
       }
 
-      final shopService = ShopService();
+      final shop = ShopModel(
+        id: widget.shop?.id ?? '',
+        ownerId: widget.profile.id,
+        shopName: _nameController.text.trim(),
+        category: _categoryController.text.trim(),
+        description: _descriptionController.text.trim(),
+        address: _addressController.text.trim(),
+        contactNumber: _contactController.text.trim(),
+        imageUrl: imageUrl,
+        latitude: _latitude,
+        longitude: _longitude,
+        isActive: true,
+        createdAt: widget.shop?.createdAt ?? DateTime.now(),
+      );
 
+      final shopService = ShopService();
       if (widget.shop == null) {
         await shopService.createShop(
-          ownerId: profile.id,
-          shopName: _nameController.text.trim(),
-          category: _categoryController.text,
-          description: _descriptionController.text.trim(),
-          address: _addressController.text.trim(),
-          contactNumber: _contactController.text.trim(),
-          imageUrl: finalImageUrl,
+          ownerId: widget.profile.id,
+          shopName: shop.shopName,
+          category: shop.category,
+          description: shop.description,
+          address: shop.address,
+          contactNumber: shop.contactNumber,
+          imageUrl: shop.imageUrl,
+          latitude: _latitude,
+          longitude: _longitude,
         );
       } else {
         await shopService.updateShop(
           shopId: widget.shop!.id,
-          ownerId: profile.id,
-          shopName: _nameController.text.trim(),
-          category: _categoryController.text,
-          description: _descriptionController.text.trim(),
-          address: _addressController.text.trim(),
-          contactNumber: _contactController.text.trim(),
-          imageUrl: finalImageUrl,
+          ownerId: widget.profile.id,
+          shopName: shop.shopName,
+          category: shop.category,
+          description: shop.description,
+          address: shop.address,
+          contactNumber: shop.contactNumber,
+          imageUrl: shop.imageUrl,
+          latitude: _latitude,
+          longitude: _longitude,
         );
       }
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(widget.shop == null
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.shop == null
                 ? 'Shop created successfully'
-                : 'Shop updated successfully'),
-            backgroundColor: AppColors.navy,
+                : 'Shop updated successfully',
           ),
-        );
-        Navigator.of(context).pop(true);
-      }
+          backgroundColor: cs.primary,
+        ),
+      );
+      Navigator.of(context).pop(true);
     } on Exception catch (e) {
       if (!mounted) return;
       String message;
       final errorStr = e.toString().toLowerCase();
-      if (errorStr.contains('row-level security') || errorStr.contains('permission denied')) {
+      if (errorStr.contains('row-level security') ||
+          errorStr.contains('permission denied')) {
         message = 'Save was blocked. Check the database policies for shops.';
-      } else if (errorStr.contains('network') || errorStr.contains('socket') || errorStr.contains('connection')) {
+      } else if (errorStr.contains('network') ||
+          errorStr.contains('socket') ||
+          errorStr.contains('connection')) {
         message = 'Check your internet connection and try again.';
       } else {
         message = 'Save failed: $e';
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), backgroundColor: AppColors.error),
+        SnackBar(content: Text(message), backgroundColor: cs.error),
       );
       debugPrint('Shop save error: $e');
     } finally {
@@ -259,17 +300,19 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.shop != null;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: AppColors.beige,
+      backgroundColor: cs.background,
       appBar: AppBar(
         title: Text(
           isEditing ? 'Edit Shop' : 'Create Shop',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontFamily: 'Fraunces',
-                fontWeight: FontWeight.w600,
-                color: AppColors.navy,
-              ),
+          style: tt.titleLarge?.copyWith(
+            fontFamily: 'Fraunces',
+            fontWeight: FontWeight.w600,
+            color: cs.onSurface,
+          ),
         ),
       ),
       body: Form(
@@ -277,34 +320,94 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            if (_imageUrl != null) ...[
+            if (_pickedImageBytes != null || _imageUrl != null) ...[
               Stack(
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      _imageUrl!,
-                      height: 200,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        height: 200,
-                        color: AppColors.background,
-                        child: const Icon(Icons.broken_image, size: 48, color: AppColors.textSecondary),
-                      ),
-                    ),
+                    child: _pickedImageBytes != null
+                        ? Image.memory(
+                            _pickedImageBytes!,
+                            height: 200,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          )
+                        : Image.network(
+                            _imageUrl!,
+                            height: 200,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              height: 200,
+                              color: cs.surfaceContainerHighest,
+                              child: Icon(
+                                Icons.broken_image,
+                                size: 48,
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
                   ),
                   Positioned(
                     top: 12,
                     right: 12,
-                    child: CircleAvatar(
-                      backgroundColor: AppColors.white,
-                      child: IconButton(
-                        icon: const Icon(Icons.edit, size: 18),
-                        onPressed: _isSaving ? null : _pickImage,
-                      ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: cs.surface,
+                          child: IconButton(
+                            tooltip: 'Change image',
+                            icon: Icon(
+                              Icons.edit,
+                              size: 18,
+                              color: cs.onSurface,
+                            ),
+                            onPressed: _isSaving ? null : _pickImage,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        CircleAvatar(
+                          backgroundColor: cs.surface,
+                          child: IconButton(
+                            tooltip: 'Remove image',
+                            icon: Icon(
+                              Icons.close,
+                              size: 18,
+                              color: cs.onSurface,
+                            ),
+                            onPressed: _isSaving
+                                ? null
+                                : () => setState(() {
+                                    _pickedImage = null;
+                                    _pickedImageBytes = null;
+                                    _imageUrl = null;
+                                  }),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                  if (_pickedImageBytes != null)
+                    Positioned(
+                      left: 12,
+                      bottom: 12,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.black54,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          child: Text(
+                            'Image preview',
+                            style: TextStyle(color: Colors.white, fontSize: 12),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -312,7 +415,15 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
               OutlinedButton.icon(
                 onPressed: _isSaving ? null : _pickImage,
                 icon: const Icon(Icons.add_photo_alternate_outlined),
-                label: const Text('Add Shop Image'),
+                label: const Text('Add shop image'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: cs.primary,
+                  side: BorderSide(color: cs.outline),
+                  minimumSize: const Size(double.infinity, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
               ),
               const SizedBox(height: 20),
             ],
@@ -330,26 +441,50 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                   : null,
               decoration: InputDecoration(
                 labelText: 'Category',
-                prefixIcon: Icon(Icons.category_outlined, color: AppColors.slateText),
+                prefixIcon: Icon(
+                  Icons.category_outlined,
+                  color: cs.onSurfaceVariant,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.skyBlue),
+                  borderSide: BorderSide(color: cs.outline),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.skyBlue),
+                  borderSide: BorderSide(color: cs.outline),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.navy, width: 1.5),
+                  borderSide: BorderSide(color: cs.primary, width: 1.5),
                 ),
                 filled: true,
-                fillColor: AppColors.white,
+                fillColor: cs.surface,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                labelStyle: TextStyle(
+                  color: cs.onSurfaceVariant,
+                  fontSize: 14,
+                  fontFamily: 'InstrumentSans',
+                ),
+                hintStyle: TextStyle(
+                  color: cs.onSurfaceVariant,
+                  fontSize: 14,
+                  fontFamily: 'InstrumentSans',
+                ),
               ),
               items: _categories.map((cat) {
                 return DropdownMenuItem(
                   value: cat,
-                  child: Text(cat, style: TextStyle(color: AppColors.navy, fontFamily: 'InstrumentSans')),
+                  child: Text(
+                    cat,
+                    style: TextStyle(
+                      color: cs.onSurface,
+                      fontSize: 14,
+                      fontFamily: 'InstrumentSans',
+                    ),
+                  ),
                 );
               }).toList(),
               onChanged: (val) {
@@ -380,15 +515,26 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
             OutlinedButton.icon(
               onPressed: _isGettingLocation ? null : _getCurrentLocation,
               icon: _isGettingLocation
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: cs.onSurface,
+                      ),
                     )
-                  : Icon(Icons.gps_fixed, color: AppColors.navy),
+                  : Icon(Icons.gps_fixed, color: cs.primary),
               label: Text(
                 _isGettingLocation ? 'Getting location...' : 'Use my location',
-                style: TextStyle(color: AppColors.navy),
+                style: TextStyle(color: cs.primary),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: cs.primary,
+                side: BorderSide(color: cs.outline),
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -402,7 +548,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
             ),
             const SizedBox(height: 24),
             AppButton(
-              label: isEditing ? 'Update Shop' : 'Create Shop',
+              label: widget.shop == null ? 'Create Shop' : 'Update Shop',
               isLoading: _isSaving,
               onPressed: _isSaving ? null : _submit,
             ),
