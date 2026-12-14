@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 class ChatBubble extends StatelessWidget {
   const ChatBubble({
@@ -13,14 +13,14 @@ class ChatBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final maxBubbleWidth = screenWidth * 0.82;
 
     final userBubbleColor = colorScheme.primary;
     final userTextColor = colorScheme.onPrimary;
     final assistantBubbleColor = colorScheme.surface;
     final assistantTextColor = colorScheme.onSurface;
-    final assistantBorderColor = colorScheme.outline;
-    final avatarBgColor = colorScheme.primaryContainer;
-    final avatarIconColor = colorScheme.onPrimaryContainer;
+    final assistantBorderColor = colorScheme.secondary;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -31,31 +31,34 @@ class ChatBubble extends StatelessWidget {
           if (!isUser) ...[
             CircleAvatar(
               radius: 16,
-              backgroundColor: avatarBgColor,
+              backgroundColor: colorScheme.primaryContainer,
               child: Icon(
                 Icons.smart_toy,
                 size: 16,
-                color: avatarIconColor,
+                color: colorScheme.onPrimaryContainer,
               ),
             ),
             const SizedBox(width: 8),
           ],
           Flexible(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: isUser ? userBubbleColor : assistantBubbleColor,
-                border: Border.all(
-                  color: isUser ? userBubbleColor : assistantBorderColor,
-                  width: 1,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxBubbleWidth),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                decoration: BoxDecoration(
+                  color: isUser ? userBubbleColor : assistantBubbleColor,
+                  border: Border.all(
+                    color: isUser ? userBubbleColor : assistantBorderColor,
+                    width: isUser ? 0 : 1,
+                  ),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                text,
-                style: TextStyle(
-                  color: isUser ? userTextColor : assistantTextColor,
-                  fontSize: 14,
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    color: isUser ? userTextColor : assistantTextColor,
+                    fontSize: 14,
+                  ),
                 ),
               ),
             ),
@@ -64,11 +67,11 @@ class ChatBubble extends StatelessWidget {
             const SizedBox(width: 8),
             CircleAvatar(
               radius: 16,
-              backgroundColor: avatarBgColor,
+              backgroundColor: colorScheme.primaryContainer,
               child: Icon(
                 Icons.person,
                 size: 16,
-                color: avatarIconColor,
+                color: colorScheme.onPrimaryContainer,
               ),
             ),
           ],
