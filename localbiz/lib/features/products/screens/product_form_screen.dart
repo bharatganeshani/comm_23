@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -40,6 +42,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   String? _imageUrl;
   XFile? _pickedImage;
+  Uint8List? _pickedImageBytes;
   bool _isAvailable = true;
   bool _isPopular = false;
   bool _isSaving = false;
@@ -74,7 +77,12 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       imageQuality: 80,
     );
     if (picked != null) {
-      setState(() => _pickedImage = picked);
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _pickedImage = picked;
+        _pickedImageBytes = bytes;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Image selected. Tap Save to upload.')),
       );
@@ -209,26 +217,33 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            if (_imageUrl != null) ...[
+            if (_pickedImageBytes != null || _imageUrl != null) ...[
               Stack(
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      _imageUrl!,
-                      height: 200,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        height: 200,
-                        color: cs.surfaceContainerHighest,
-                        child: Icon(
-                          Icons.broken_image,
-                          size: 48,
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
+                    child: _pickedImageBytes != null
+                        ? Image.memory(
+                            _pickedImageBytes!,
+                            height: 200,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          )
+                        : Image.network(
+                            _imageUrl!,
+                            height: 200,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              height: 200,
+                              color: cs.surfaceContainerHighest,
+                              child: Icon(
+                                Icons.broken_image,
+                                size: 48,
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
                   ),
                   Positioned(
                     top: 12,

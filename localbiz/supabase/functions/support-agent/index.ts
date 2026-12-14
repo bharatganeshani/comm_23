@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const SYSTEM_INSTRUCTION = `You are Joe, the friendly LocalBiz assistant. Help with common questions about the app, shops, products, offers, and vendor tools. Answer simple greetings and questions like "what can you do?" directly and warmly; do not respond to these with "I don't know."
+const SYSTEM_INSTRUCTION = `You are Joe, the friendly LocalBiz assistant. Help with common questions about the app, shops, products, offers, and vendor tools. Answer simple greetings and questions like "what can you do?" directly and warmly; do not respond to these with "I don't know." For basic questions, answer immediately in one to three sentences without lengthy reasoning.
 
 Known LocalBiz guidance:
 - Customers can browse shops on Home, search for shops or products from the Search tab, open a listing for details, and send enquiries. They can check replies in Enquiries. The nearby map is available from the map button and may require location permission.
@@ -359,6 +359,7 @@ Deno.serve(async (req: Request) => {
   try {
     const nvidiaRes = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
       method: 'POST',
+      signal: AbortSignal.timeout(110_000),
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${nvidiaApiKey}`,
@@ -366,7 +367,7 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({
         model: nvidiaModel,
         messages,
-        max_tokens: 500,
+        max_tokens: 4096,
         temperature: 0.2,
       }),
     });
@@ -403,7 +404,10 @@ Deno.serve(async (req: Request) => {
         finishReason: choice?.finish_reason ?? null,
         hasReasoningContent: typeof message?.reasoning_content === 'string',
       }));
-      return jsonResponse({ error: 'NVIDIA returned no answer text. Check the selected model and its response format.' }, 502);
+      const error = choice?.finish_reason === 'length'
+        ? 'The selected model used its output limit before finishing the answer. Try again; if it repeats, choose a chat model with a larger output limit.'
+        : 'NVIDIA returned no answer text. Check the selected model and its response format.';
+      return jsonResponse({ error }, 502);
     }
     reply = extractedReply;
   } catch (e) {

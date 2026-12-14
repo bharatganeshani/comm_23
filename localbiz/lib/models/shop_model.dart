@@ -10,6 +10,7 @@ class ShopModel {
     this.longitude,
     this.contactNumber = '',
     this.imageUrl,
+    this.imageUrls = const [],
     this.isActive = true,
     this.createdAt,
   });
@@ -24,6 +25,7 @@ class ShopModel {
   final double? longitude;
   final String contactNumber;
   final String? imageUrl;
+  final List<String> imageUrls;
   final bool isActive;
   final DateTime? createdAt;
 
@@ -38,7 +40,14 @@ class ShopModel {
       latitude: (map['latitude'] as num?)?.toDouble(),
       longitude: (map['longitude'] as num?)?.toDouble(),
       contactNumber: (map['contact_number'] as String?) ?? '',
-      imageUrl: map['image_url'] as String?,
+      imageUrl:
+          map['image_url'] as String? ??
+          ((map['image_urls'] as List?)?.whereType<String>().firstOrNull),
+      imageUrls: map['image_urls'] is List
+          ? (map['image_urls'] as List).whereType<String>().toList()
+          : (map['image_url'] is String
+                ? [map['image_url'] as String]
+                : const []),
       isActive: (map['is_active'] as bool?) ?? true,
       createdAt: map['created_at'] != null
           ? DateTime.tryParse(map['created_at'].toString())
@@ -57,6 +66,7 @@ class ShopModel {
       'longitude': longitude,
       'contact_number': contactNumber,
       'image_url': imageUrl,
+      'image_urls': imageUrls,
       'is_active': isActive,
     };
   }

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
@@ -47,9 +48,9 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
     'Other',
   ];
 
-  String? _imageUrl;
-  XFile? _pickedImage;
-  Uint8List? _pickedImageBytes;
+  final List<String> _existingImageUrls = [];
+  final List<XFile> _pickedImages = [];
+  final List<Uint8List> _pickedImageBytes = [];
   double? _latitude;
   double? _longitude;
   bool _settingAddressFromLocation = false;
@@ -65,7 +66,11 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       _descriptionController.text = widget.shop!.description;
       _addressController.text = widget.shop!.address;
       _contactController.text = widget.shop!.contactNumber;
-      _imageUrl = widget.shop!.imageUrl;
+      _existingImageUrls.addAll(
+        widget.shop!.imageUrls.isNotEmpty
+            ? widget.shop!.imageUrls
+            : (widget.shop!.imageUrl == null ? [] : [widget.shop!.imageUrl!]),
+      );
       _latitude = widget.shop!.latitude;
       _longitude = widget.shop!.longitude;
     }
@@ -178,21 +183,116 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
     }
   }
 
-  Future<void> _pickImage() async {
+  Future<void> _chooseLocationOnMap() async {
+    LatLng? selectedLocation = _latitude != null && _longitude != null
+        ? LatLng(_latitude!, _longitude!)
+        : null;
+    final initialPosition = selectedLocation ?? const LatLng(12.9716, 77.5946);
+    final result = await showDialog<LatLng>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => Dialog(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680, maxHeight: 620),
+            child: SizedBox(
+              width: MediaQuery.sizeOf(context).width * .9,
+              height: MediaQuery.sizeOf(context).height * .72,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Pin your shop location',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Move the map and tap the shop entrance to place its pin.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 12),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: GoogleMap(
+                          initialCameraPosition: CameraPosition(
+                            target: initialPosition,
+                            zoom: selectedLocation == null ? 12 : 16,
+                          ),
+                          markers: selectedLocation == null
+                              ? const {}
+                              : {
+                                  Marker(
+                                    markerId: const MarkerId('shop-location'),
+                                    position: selectedLocation!,
+                                  ),
+                                },
+                          onTap: (position) =>
+                              setDialogState(() => selectedLocation = position),
+                          myLocationButtonEnabled: true,
+                          zoomControlsEnabled: true,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.of(dialogContext).pop(),
+                          child: const Text('Cancel'),
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          onPressed: selectedLocation == null
+                              ? null
+                              : () =>
+                                    Navigator.of(dialogContext)
+                                        .pop(selectedLocation),
+                          child: const Text('Use this pin'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (result == null || !mounted) return;
+    setState(() {
+      _latitude = result.latitude;
+      _longitude = result.longitude;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Shop pin saved. It will appear on the customer map.'),
+      ),
+    );
+  }
+
+  Future<void> _pickImages() async {
+    final remaining = 10 - _existingImageUrls.length - _pickedImages.length;
+    if (remaining <= 0) return;
     try {
-      final picked = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
+      final picked = await ImagePicker().pickMultiImage(
         imageQuality: 80,
         maxWidth: 1600,
+        limit: remaining,
       );
-      if (picked != null) {
-        final bytes = await picked.readAsBytes();
-        if (mounted) {
-          setState(() {
-            _pickedImage = picked;
-            _pickedImageBytes = bytes;
-          });
-        }
+      final additions = picked.take(remaining).toList();
+      final bytes = await Future.wait(
+        additions.map((image) => image.readAsBytes()),
+      );
+      if (mounted && additions.isNotEmpty) {
+        setState(() {
+          _pickedImages.addAll(additions);
+          _pickedImageBytes.addAll(bytes);
+        });
       }
     } catch (e) {
       if (mounted) {
@@ -213,11 +313,12 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
     final cs = Theme.of(context).colorScheme;
 
     try {
-      String? imageUrl = _imageUrl;
-      if (_pickedImage != null) {
-        final storage = StorageService();
-        imageUrl = await storage.uploadShopImage(_pickedImage!);
+      final imageUrls = [..._existingImageUrls];
+      final storage = StorageService();
+      for (final image in _pickedImages) {
+        imageUrls.add(await storage.uploadShopImage(image));
       }
+      final imageUrl = imageUrls.isEmpty ? null : imageUrls.first;
 
       final shop = ShopModel(
         id: widget.shop?.id ?? '',
@@ -235,8 +336,9 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       );
 
       final shopService = ShopService();
+      ShopModel savedShop;
       if (widget.shop == null) {
-        await shopService.createShop(
+        savedShop = await shopService.createShop(
           ownerId: widget.profile.id,
           shopName: shop.shopName,
           category: shop.category,
@@ -244,11 +346,12 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
           address: shop.address,
           contactNumber: shop.contactNumber,
           imageUrl: shop.imageUrl,
+          imageUrls: imageUrls,
           latitude: _latitude,
           longitude: _longitude,
         );
       } else {
-        await shopService.updateShop(
+        savedShop = await shopService.updateShop(
           shopId: widget.shop!.id,
           ownerId: widget.profile.id,
           shopName: shop.shopName,
@@ -257,12 +360,17 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
           address: shop.address,
           contactNumber: shop.contactNumber,
           imageUrl: shop.imageUrl,
+          imageUrls: imageUrls,
           latitude: _latitude,
           longitude: _longitude,
         );
       }
 
       if (!mounted) return;
+      if (widget.shop == null) {
+        await _showShopCardPreview(savedShop);
+        if (!mounted) return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -297,6 +405,148 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
     }
   }
 
+  Widget _shopPhotoTile({
+    required Widget child,
+    required VoidCallback? onRemove,
+  }) {
+    return SizedBox(
+      width: 92,
+      height: 92,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ClipRRect(borderRadius: BorderRadius.circular(10), child: child),
+          Positioned(
+            top: 3,
+            right: 3,
+            child: CircleAvatar(
+              radius: 15,
+              backgroundColor: Colors.black54,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                tooltip: 'Remove photo',
+                icon: const Icon(Icons.close, size: 17, color: Colors.white),
+                onPressed: onRemove,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showShopCardPreview(ShopModel shop) async {
+    final cs = Theme.of(context).colorScheme;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        clipBehavior: Clip.antiAlias,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: 190,
+                child: shop.imageUrl == null
+                    ? ColoredBox(
+                        color: cs.primaryContainer,
+                        child: Icon(
+                          Icons.storefront,
+                          size: 64,
+                          color: cs.primary,
+                        ),
+                      )
+                    : Image.network(shop.imageUrl!, fit: BoxFit.cover),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'YOUR SHOP CARD',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        letterSpacing: 1.4,
+                        color: cs.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      shop.shopName,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      shop.category,
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(color: cs.primary),
+                    ),
+                    if (shop.description.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        shop.description,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                    if (shop.address.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 18,
+                            color: cs.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(child: Text(shop.address)),
+                        ],
+                      ),
+                    ],
+                    if (shop.contactNumber.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.phone_outlined,
+                            size: 18,
+                            color: cs.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(shop.contactNumber),
+                        ],
+                      ),
+                    ],
+                    if (shop.imageUrls.length > 1) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        '${shop.imageUrls.length} shop photos added',
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: cs.onSurfaceVariant),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                child: FilledButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Looks good'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.shop != null;
@@ -320,113 +570,59 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            if (_pickedImageBytes != null || _imageUrl != null) ...[
-              Stack(
+            if (_existingImageUrls.isNotEmpty || _pickedImages.isNotEmpty) ...[
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: _pickedImageBytes != null
-                        ? Image.memory(
-                            _pickedImageBytes!,
-                            height: 200,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                          )
-                        : Image.network(
-                            _imageUrl!,
-                            height: 200,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              height: 200,
-                              color: cs.surfaceContainerHighest,
-                              child: Icon(
-                                Icons.broken_image,
-                                size: 48,
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                  ),
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          backgroundColor: cs.surface,
-                          child: IconButton(
-                            tooltip: 'Change image',
-                            icon: Icon(
-                              Icons.edit,
-                              size: 18,
-                              color: cs.onSurface,
-                            ),
-                            onPressed: _isSaving ? null : _pickImage,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        CircleAvatar(
-                          backgroundColor: cs.surface,
-                          child: IconButton(
-                            tooltip: 'Remove image',
-                            icon: Icon(
-                              Icons.close,
-                              size: 18,
-                              color: cs.onSurface,
-                            ),
-                            onPressed: _isSaving
-                                ? null
-                                : () => setState(() {
-                                    _pickedImage = null;
-                                    _pickedImageBytes = null;
-                                    _imageUrl = null;
-                                  }),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_pickedImageBytes != null)
-                    Positioned(
-                      left: 12,
-                      bottom: 12,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          child: Text(
-                            'Image preview',
-                            style: TextStyle(color: Colors.white, fontSize: 12),
-                          ),
-                        ),
+                  for (var i = 0; i < _existingImageUrls.length; i++)
+                    _shopPhotoTile(
+                      child: Image.network(
+                        _existingImageUrls[i],
+                        fit: BoxFit.cover,
                       ),
+                      onRemove: _isSaving
+                          ? null
+                          : () =>
+                                setState(() => _existingImageUrls.removeAt(i)),
+                    ),
+                  for (var i = 0; i < _pickedImages.length; i++)
+                    _shopPhotoTile(
+                      child: Image.memory(
+                        _pickedImageBytes[i],
+                        fit: BoxFit.cover,
+                      ),
+                      onRemove: _isSaving
+                          ? null
+                          : () => setState(() {
+                              _pickedImages.removeAt(i);
+                              _pickedImageBytes.removeAt(i);
+                            }),
                     ),
                 ],
               ),
-              const SizedBox(height: 12),
-            ] else ...[
-              OutlinedButton.icon(
-                onPressed: _isSaving ? null : _pickImage,
-                icon: const Icon(Icons.add_photo_alternate_outlined),
-                label: const Text('Add shop image'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: cs.primary,
-                  side: BorderSide(color: cs.outline),
-                  minimumSize: const Size(double.infinity, 48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+              const SizedBox(height: 8),
+            ],
+            OutlinedButton.icon(
+              onPressed:
+                  _isSaving ||
+                      _existingImageUrls.length + _pickedImages.length >= 10
+                  ? null
+                  : _pickImages,
+              icon: const Icon(Icons.add_photo_alternate_outlined),
+              label: Text(
+                'Add shop photos (${_existingImageUrls.length + _pickedImages.length}/10)',
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: cs.primary,
+                side: BorderSide(color: cs.outline),
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              const SizedBox(height: 20),
-            ],
+            ),
+            const SizedBox(height: 20),
             AppTextField(
               controller: _nameController,
               label: 'Shop Name',
@@ -527,6 +723,24 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
               label: Text(
                 _isGettingLocation ? 'Getting location...' : 'Use my location',
                 style: TextStyle(color: cs.primary),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: cs.primary,
+                side: BorderSide(color: cs.outline),
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _isSaving ? null : _chooseLocationOnMap,
+              icon: const Icon(Icons.add_location_alt_outlined),
+              label: Text(
+                _latitude != null && _longitude != null
+                    ? 'Change shop pin on map'
+                    : 'Choose shop location on map',
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: cs.primary,

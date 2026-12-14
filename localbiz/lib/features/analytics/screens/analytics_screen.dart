@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
 import '../../../features/analytics/services/analytics_service.dart';
 import '../../../features/analytics/models/analytics_model.dart';
 import '../../../shared/widgets/empty_state_card.dart';
@@ -8,7 +9,9 @@ import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/section_header.dart';
 
 class AnalyticsScreen extends StatefulWidget {
-  const AnalyticsScreen({super.key});
+  const AnalyticsScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<AnalyticsScreen> createState() => _AnalyticsScreenState();
@@ -53,61 +56,97 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.embedded) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(child: SectionHeader(title: 'Analytics')),
+              IconButton(
+                icon: const Icon(Icons.refresh),
+                onPressed: _loadAnalytics,
+                tooltip: 'Refresh analytics',
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildContent(embedded: true),
+        ],
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
           'Analytics',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontFamily: 'Fraunces',
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).textTheme.titleLarge?.color,
-              ),
+            fontFamily: 'Fraunces',
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).textTheme.titleLarge?.color,
+          ),
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.refresh, color: Theme.of(context).colorScheme.onSurface),
+            icon: Icon(
+              Icons.refresh,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
             onPressed: _loadAnalytics,
             tooltip: 'Refresh',
           ),
         ],
       ),
-      body: _isLoading
-          ? const LoadingView(message: 'Loading analytics...')
-          : _errorMessage != null
-              ? EmptyStateCard(
-                  title: 'Failed to load analytics',
-                  subtitle: _errorMessage!,
-                  actionLabel: 'Retry',
-                  onAction: _loadAnalytics,
-                )
-              : _analyticsData == null || !_analyticsData!.hasData
-                  ? const EmptyStateCard(
-                      title: 'No activity yet',
-                      subtitle: 'Views appear here when customers open your shop.',
-                    )
-                  : RefreshIndicator(
-                      onRefresh: _loadAnalytics,
-                      child: ListView(
-                        padding: const EdgeInsets.all(16),
-                        children: [
-                          _buildSummaryCards(),
-                          const SizedBox(height: 24),
-                          _buildConversionRateCard(),
-                          const SizedBox(height: 24),
-                          SectionHeader(title: 'Daily Shop Views (Last 7 Days)'),
-                          const SizedBox(height: 12),
-                          _buildLineChart(),
-                          const SizedBox(height: 24),
-                          SectionHeader(title: 'Top 5 Products by Views'),
-                          const SizedBox(height: 12),
-                          _buildTopProductsChart(),
-                          const SizedBox(height: 24),
-                          SectionHeader(title: 'Peak Hours (24h)'),
-                          const SizedBox(height: 12),
-                          _buildHourlyChart(),
-                        ],
-                      ),
-                    ),
+      body: _buildContent(embedded: false),
+    );
+  }
+
+  Widget _buildContent({required bool embedded}) {
+    if (_isLoading) {
+      return const LoadingView(message: 'Loading analytics...');
+    }
+    if (_errorMessage != null) {
+      return EmptyStateCard(
+        title: 'Failed to load analytics',
+        subtitle: _errorMessage!,
+        actionLabel: 'Retry',
+        onAction: _loadAnalytics,
+      );
+    }
+    if (_analyticsData == null || !_analyticsData!.hasData) {
+      return const EmptyStateCard(
+        title: 'No activity yet',
+        subtitle: 'Views appear here when customers open your shop.',
+      );
+    }
+
+    final sections = [
+      _buildSummaryCards(),
+      const SizedBox(height: 24),
+      _buildConversionRateCard(),
+      const SizedBox(height: 24),
+      const SectionHeader(title: 'Daily Shop Views (Last 7 Days)'),
+      const SizedBox(height: 12),
+      _buildLineChart(),
+      const SizedBox(height: 24),
+      const SectionHeader(title: 'Top 5 Products by Views'),
+      const SizedBox(height: 12),
+      _buildTopProductsChart(),
+      const SizedBox(height: 24),
+      const SectionHeader(title: 'Peak Hours (24h)'),
+      const SizedBox(height: 12),
+      _buildHourlyChart(),
+    ];
+
+    if (embedded) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: sections,
+      );
+    }
+    return RefreshIndicator(
+      onRefresh: _loadAnalytics,
+      child: ListView(padding: const EdgeInsets.all(16), children: sections),
     );
   }
 
@@ -152,7 +191,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+        border: Border.all(
+          color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,28 +201,28 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           Text(
             'Enquiry rate',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).textTheme.bodyMedium?.color,
-                  fontFamily: 'InstrumentSans',
-                ),
+              color: Theme.of(context).textTheme.bodyMedium?.color,
+              fontFamily: 'InstrumentSans',
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             rate != null ? '${rate.toStringAsFixed(1)}%' : 'No views yet',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontFamily: 'Fraunces',
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).textTheme.headlineSmall?.color,
-                  fontSize: 22,
-                ),
+              fontFamily: 'Fraunces',
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).textTheme.headlineSmall?.color,
+              fontSize: 22,
+            ),
           ),
           if (rate != null) ...[
             const SizedBox(height: 4),
             Text(
               '${_analyticsData!.totalEnquiries} enquiries / ${_analyticsData!.totalShopViews} shop views',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).textTheme.bodySmall?.color,
-                    fontFamily: 'InstrumentSans',
-                  ),
+                color: Theme.of(context).textTheme.bodySmall?.color,
+                fontFamily: 'InstrumentSans',
+              ),
             ),
           ],
         ],
@@ -191,7 +232,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   Widget _buildLineChart() {
     final dailyViews = _analyticsData!.dailyShopViews;
-    final maxY = dailyViews.map((d) => d.count).fold(0, (a, b) => a > b ? a : b);
+    final maxY = dailyViews
+        .map((d) => d.count)
+        .fold(0, (a, b) => a > b ? a : b);
     final maxYFinal = (maxY == 0) ? 10 : (maxY * 1.2).ceil();
 
     return SizedBox(
@@ -201,7 +244,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         decoration: BoxDecoration(
           color: Theme.of(context).cardTheme.color,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+          border: Border.all(
+            color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+          ),
         ),
         child: LineChart(
           LineChartData(
@@ -209,27 +254,37 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               show: true,
               drawVerticalLine: false,
               getDrawingHorizontalLine: (value) => FlLine(
-                color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+                color:
+                    Theme.of(context).dividerTheme.color ?? Colors.transparent,
                 strokeWidth: 1,
               ),
             ),
             titlesData: FlTitlesData(
               show: true,
-              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              rightTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
+              topTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
               bottomTitles: AxisTitles(
                 sideTitles: SideTitles(
                   showTitles: true,
                   reservedSize: 30,
                   interval: 1,
                   getTitlesWidget: (value, meta) {
-                    if (value.toInt() >= dailyViews.length) return const SizedBox();
+                    if (value.toInt() >= dailyViews.length)
+                      return const SizedBox();
                     final date = dailyViews[value.toInt()].date;
                     return Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         DateFormat('E').format(date),
-                        style: TextStyle(fontSize: 11, color: Theme.of(context).textTheme.bodySmall?.color, fontFamily: 'InstrumentSans'),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Theme.of(context).textTheme.bodySmall?.color,
+                          fontFamily: 'InstrumentSans',
+                        ),
                       ),
                     );
                   },
@@ -245,7 +300,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       padding: const EdgeInsets.only(right: 8),
                       child: Text(
                         value.toInt().toString(),
-                        style: TextStyle(fontSize: 11, color: Theme.of(context).textTheme.bodySmall?.color, fontFamily: 'InstrumentSans'),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Theme.of(context).textTheme.bodySmall?.color,
+                          fontFamily: 'InstrumentSans',
+                        ),
                       ),
                     );
                   },
@@ -268,16 +327,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 isStrokeCapRound: true,
                 dotData: FlDotData(
                   show: true,
-                  getDotPainter: (spot, percent, barData, index) => FlDotCirclePainter(
-                    radius: 4,
-                    color: Theme.of(context).colorScheme.primary,
-                    strokeWidth: 2,
-                    strokeColor: Theme.of(context).colorScheme.surface,
-                  ),
+                  getDotPainter: (spot, percent, barData, index) =>
+                      FlDotCirclePainter(
+                        radius: 4,
+                        color: Theme.of(context).colorScheme.primary,
+                        strokeWidth: 2,
+                        strokeColor: Theme.of(context).colorScheme.surface,
+                      ),
                 ),
                 belowBarData: BarAreaData(
                   show: true,
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                  color: Theme.of(context).colorScheme.primary
+                      .withValues(alpha: 0.1),
                 ),
               ),
             ],
@@ -297,15 +358,17 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         decoration: BoxDecoration(
           color: Theme.of(context).cardTheme.color,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+          border: Border.all(
+            color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+          ),
         ),
         child: Center(
           child: Text(
             'No product views yet',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).textTheme.bodyMedium?.color,
-                  fontFamily: 'InstrumentSans',
-                ),
+              color: Theme.of(context).textTheme.bodyMedium?.color,
+              fontFamily: 'InstrumentSans',
+            ),
             textAlign: TextAlign.center,
           ),
         ),
@@ -319,7 +382,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         decoration: BoxDecoration(
           color: Theme.of(context).cardTheme.color,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+          border: Border.all(
+            color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+          ),
         ),
         child: BarChart(
           BarChartData(
@@ -329,25 +394,35 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               show: true,
               drawVerticalLine: false,
               getDrawingHorizontalLine: (value) => FlLine(
-                color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+                color:
+                    Theme.of(context).dividerTheme.color ?? Colors.transparent,
                 strokeWidth: 1,
               ),
             ),
             titlesData: FlTitlesData(
               show: true,
-              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              rightTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
+              topTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
               bottomTitles: AxisTitles(
                 sideTitles: SideTitles(
                   showTitles: true,
                   reservedSize: 60,
                   getTitlesWidget: (value, meta) {
-                    if (value.toInt() >= topProducts.length) return const SizedBox();
+                    if (value.toInt() >= topProducts.length)
+                      return const SizedBox();
                     return Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         topProducts[value.toInt()].productName,
-                        style: TextStyle(fontSize: 10, color: Theme.of(context).textTheme.bodySmall?.color, fontFamily: 'InstrumentSans'),
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Theme.of(context).textTheme.bodySmall?.color,
+                          fontFamily: 'InstrumentSans',
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -364,7 +439,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       padding: const EdgeInsets.only(right: 8),
                       child: Text(
                         value.toInt().toString(),
-                        style: TextStyle(fontSize: 11, color: Theme.of(context).textTheme.bodySmall?.color, fontFamily: 'InstrumentSans'),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Theme.of(context).textTheme.bodySmall?.color,
+                          fontFamily: 'InstrumentSans',
+                        ),
                       ),
                     );
                   },
@@ -379,9 +458,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 barRods: [
                   BarChartRodData(
                     toY: e.value.viewCount.toDouble(),
-                    color: isTop ? Theme.of(context).colorScheme.secondary : Theme.of(context).colorScheme.primary,
+                    color: isTop
+                        ? Theme.of(context).colorScheme.secondary
+                        : Theme.of(context).colorScheme.primary,
                     width: 20,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(4),
+                    ),
                   ),
                 ],
               );
@@ -404,7 +487,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         decoration: BoxDecoration(
           color: Theme.of(context).cardTheme.color,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+          border: Border.all(
+            color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+          ),
         ),
         child: BarChart(
           BarChartData(
@@ -414,14 +499,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               show: true,
               drawVerticalLine: false,
               getDrawingHorizontalLine: (value) => FlLine(
-                color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+                color:
+                    Theme.of(context).dividerTheme.color ?? Colors.transparent,
                 strokeWidth: 1,
               ),
             ),
             titlesData: FlTitlesData(
               show: true,
-              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              rightTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
+              topTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
               bottomTitles: AxisTitles(
                 sideTitles: SideTitles(
                   showTitles: true,
@@ -433,7 +523,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         '${value.toInt()}:00',
-                        style: TextStyle(fontSize: 9, color: Theme.of(context).textTheme.bodySmall?.color, fontFamily: 'InstrumentSans'),
+                        style: TextStyle(
+                          fontSize: 9,
+                          color: Theme.of(context).textTheme.bodySmall?.color,
+                          fontFamily: 'InstrumentSans',
+                        ),
                       ),
                     );
                   },
@@ -448,7 +542,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       padding: const EdgeInsets.only(right: 8),
                       child: Text(
                         value.toInt().toString(),
-                        style: TextStyle(fontSize: 10, color: Theme.of(context).textTheme.bodySmall?.color, fontFamily: 'InstrumentSans'),
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Theme.of(context).textTheme.bodySmall?.color,
+                          fontFamily: 'InstrumentSans',
+                        ),
                       ),
                     );
                   },
@@ -464,7 +562,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     toY: e.value.toDouble(),
                     color: Theme.of(context).colorScheme.primary,
                     width: 10,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(2),
+                    ),
                   ),
                 ],
               );
@@ -494,7 +594,9 @@ class _StatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+        border: Border.all(
+          color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -502,19 +604,19 @@ class _StatCard extends StatelessWidget {
           Text(
             value,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontFamily: 'Fraunces',
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).textTheme.headlineSmall?.color,
-                  fontSize: 26,
-                ),
+              fontFamily: 'Fraunces',
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).textTheme.headlineSmall?.color,
+              fontSize: 26,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).textTheme.bodySmall?.color,
-                  fontFamily: 'InstrumentSans',
-                ),
+              color: Theme.of(context).textTheme.bodySmall?.color,
+              fontFamily: 'InstrumentSans',
+            ),
           ),
         ],
       ),

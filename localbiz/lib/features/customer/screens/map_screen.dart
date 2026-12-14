@@ -3,7 +3,9 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart' show rootBundle;
+
 import 'dart:async';
+
 import '../../../core/services/supabase_client.dart';
 import '../../../core/services/interaction_service.dart';
 import '../../../features/customer/widgets/category_chips.dart';
@@ -27,7 +29,8 @@ class MapScreen extends StatefulWidget {
   State<MapScreen> createState() => _MapScreenState();
 }
 
-class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixin {
+class _MapScreenState extends State<MapScreen>
+    with AutomaticKeepAliveClientMixin {
   final _searchController = TextEditingController();
   String _selectedCategory = 'All';
   String _searchQuery = '';
@@ -47,6 +50,7 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
   int _selectedNavIndex = 0;
   bool _mapReady = false;
   Timer? _mapLoadTimer;
+  Timer? _shopRefreshTimer;
 
   static const List<String> _categories = [
     'All',
@@ -71,6 +75,10 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
     _requestLocationPermission();
     _loadDarkMapStyle();
     _loadMarkerBitmaps();
+    _shopRefreshTimer = Timer.periodic(
+      const Duration(seconds: 45),
+      (_) => _loadShops(showLoading: false),
+    );
     _mapLoadTimer = Timer(const Duration(seconds: 10), () {
       if (mounted && !_mapReady) {
         setState(() {});
@@ -83,6 +91,7 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
     _searchController.dispose();
     _mapController?.dispose();
     _mapLoadTimer?.cancel();
+    _shopRefreshTimer?.cancel();
     super.dispose();
   }
 
@@ -142,8 +151,8 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
     }
   }
 
-  Future<void> _loadShops() async {
-    setState(() => _isLoading = true);
+  Future<void> _loadShops({bool showLoading = true}) async {
+    if (showLoading) setState(() => _isLoading = true);
     try {
       final response = await supabase
           .from('shops')
@@ -157,11 +166,15 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
       setState(() {
         _shops = shops;
         _isLoading = false;
+        if (_selectedShopId != null &&
+            !_shops.any((shop) => shop.id == _selectedShopId)) {
+          _selectedShopId = null;
+        }
       });
       _updateMarkers();
     } catch (e) {
       if (!mounted) return;
-      setState(() => _isLoading = false);
+      if (showLoading) setState(() => _isLoading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -183,7 +196,9 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
         if (isDark) {
           markerIcon = isSelected
               ? BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueCyan)
-              : BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure);
+              : BitmapDescriptor.defaultMarkerWithHue(
+                  BitmapDescriptor.hueAzure,
+                );
         } else if (_markerNormal != null && _markerSelected != null) {
           markerIcon = isSelected ? _markerSelected! : _markerNormal!;
         } else {
@@ -219,10 +234,8 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
     setState(() => _selectedShopId = null);
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => ShopDetailScreen(
-          shop: shop,
-          customerId: widget.profile.id,
-        ),
+        builder: (_) =>
+            ShopDetailScreen(shop: shop, customerId: widget.profile.id),
       ),
     );
   }
@@ -231,16 +244,19 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
     var shops = _shops;
     if (_selectedCategory != 'All') {
       shops = shops
-          .where((s) =>
-              s.category.toLowerCase() == _selectedCategory.toLowerCase())
+          .where(
+            (s) => s.category.toLowerCase() == _selectedCategory.toLowerCase(),
+          )
           .toList();
     }
     final q = _searchQuery.trim().toLowerCase();
     if (q.isNotEmpty) {
       shops = shops
-          .where((s) =>
-              s.shopName.toLowerCase().contains(q) ||
-              s.category.toLowerCase().contains(q))
+          .where(
+            (s) =>
+                s.shopName.toLowerCase().contains(q) ||
+                s.category.toLowerCase().contains(q),
+          )
           .toList();
     }
     return shops;
@@ -273,9 +289,7 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
     // Show Profile tab when selected
     if (_selectedNavIndex == 3) {
       return Scaffold(
-        body: SafeArea(
-          child: ProfileTab(profile: widget.profile),
-        ),
+        body: SafeArea(child: ProfileTab(profile: widget.profile)),
       );
     }
 
@@ -324,16 +338,31 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                       Text(
                         'LocalBiz',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontFamily: 'Fraunces',
-                              fontWeight: FontWeight.w700,
-                              color: colorScheme.onSurface,
-                            ),
+                          fontFamily: 'Fraunces',
+                          fontWeight: FontWeight.w700,
+                          color: colorScheme.onSurface,
+                        ),
                       ),
                       const Spacer(),
                       IconButton(
-                        icon: Icon(Icons.help_outline, size: 22, color: colorScheme.onSurface),
+                        icon: Icon(
+                          Icons.refresh,
+                          size: 22,
+                          color: colorScheme.onSurface,
+                        ),
+                        onPressed: _isLoading ? null : _loadShops,
+                        tooltip: 'Refresh shop locations',
+                      ),
+                      IconButton(
+                        icon: Icon(
+                          Icons.help_outline,
+                          size: 22,
+                          color: colorScheme.onSurface,
+                        ),
                         onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const SupportScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const SupportScreen(),
+                          ),
                         ),
                         tooltip: 'Help',
                       ),
@@ -382,7 +411,8 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                           Expanded(
                             child: Text(
                               'Showing the default area. Allow location to centre the map on you.',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                     fontFamily: 'InstrumentSans',
                                   ),
@@ -400,25 +430,26 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                       child: Text(
                         'The map is not loading. Check your internet connection and the Google Maps key.',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                              fontFamily: 'InstrumentSans',
-                            ),
+                          color: colorScheme.onSurfaceVariant,
+                          fontFamily: 'InstrumentSans',
+                        ),
                         textAlign: TextAlign.center,
                       ),
                     ),
                   ),
-                if (selectedShop != null)
-                  _buildShopCard(selectedShop),
-                if (_filteredShops.isEmpty && !_isLoading && selectedShop == null)
+                if (selectedShop != null) _buildShopCard(selectedShop),
+                if (_filteredShops.isEmpty &&
+                    !_isLoading &&
+                    selectedShop == null)
                   Padding(
                     padding: const EdgeInsets.all(20),
                     child: Center(
                       child: Text(
                         'No shops in this area. Move the map or zoom out.',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                              fontFamily: 'InstrumentSans',
-                            ),
+                          color: colorScheme.onSurfaceVariant,
+                          fontFamily: 'InstrumentSans',
+                        ),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -491,12 +522,13 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
     if (_userPosition != null &&
         shop.latitude != null &&
         shop.longitude != null) {
-      distanceKm = Geolocator.distanceBetween(
-        _userPosition!.latitude,
-        _userPosition!.longitude,
-        shop.latitude!,
-        shop.longitude!,
-      ) /
+      distanceKm =
+          Geolocator.distanceBetween(
+            _userPosition!.latitude,
+            _userPosition!.longitude,
+            shop.latitude!,
+            shop.longitude!,
+          ) /
           1000;
     }
 
@@ -525,10 +557,10 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                       child: Text(
                         shop.shopName,
                         style: textTheme.titleLarge?.copyWith(
-                              fontFamily: 'Fraunces',
-                              fontWeight: FontWeight.w600,
-                              color: colorScheme.onSurface,
-                            ),
+                          fontFamily: 'Fraunces',
+                          fontWeight: FontWeight.w600,
+                          color: colorScheme.onSurface,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -544,10 +576,10 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                       child: Text(
                         'Close',
                         style: textTheme.bodySmall?.copyWith(
-                              fontFamily: 'InstrumentSans',
-                              fontWeight: FontWeight.w500,
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                          fontFamily: 'InstrumentSans',
+                          fontWeight: FontWeight.w500,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ],
@@ -556,19 +588,21 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                 Text(
                   '${shop.category} · Hours not available · ${distanceKm != null ? '${distanceKm.toStringAsFixed(1)} km' : 'Distance unknown'}',
                   style: textTheme.bodySmall?.copyWith(
-                        fontFamily: 'InstrumentSans',
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    fontFamily: 'InstrumentSans',
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  shop.address.isNotEmpty ? shop.address : 'Address not provided',
+                  shop.address.isNotEmpty
+                      ? shop.address
+                      : 'Address not provided',
                   style: textTheme.bodySmall?.copyWith(
-                        fontFamily: 'InstrumentSans',
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    fontFamily: 'InstrumentSans',
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -579,7 +613,9 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                       child: OutlinedButton(
                         onPressed: shop.contactNumber.isNotEmpty
                             ? () async {
-                                final uri = Uri.parse('tel:${shop.contactNumber}');
+                                final uri = Uri.parse(
+                                  'tel:${shop.contactNumber}',
+                                );
                                 if (await canLaunchUrl(uri)) {
                                   await launchUrl(uri);
                                 }
@@ -724,19 +760,19 @@ class _EnquirySheetContentState extends State<_EnquirySheetContent> {
           Text(
             'Enquire at ${widget.shopName}',
             style: textTheme.titleLarge?.copyWith(
-                  fontFamily: 'Fraunces',
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
-                ),
+              fontFamily: 'Fraunces',
+              fontWeight: FontWeight.w600,
+              color: colorScheme.onSurface,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           Text(
             'General enquiry',
             style: textTheme.bodySmall?.copyWith(
-                  fontFamily: 'InstrumentSans',
-                  color: colorScheme.onSurfaceVariant,
-                ),
+              fontFamily: 'InstrumentSans',
+              color: colorScheme.onSurfaceVariant,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
@@ -793,17 +829,19 @@ class _EnquirySheetContentState extends State<_EnquirySheetContent> {
             child: Text(
               '${_messageController.text.length}/500',
               style: textTheme.bodySmall?.copyWith(
-                    fontFamily: 'InstrumentSans',
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-          ),
+                fontFamily: 'InstrumentSans',
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                  onPressed: _isLoading
+                      ? null
+                      : () => Navigator.of(context).pop(),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(double.infinity, 48),
                     shape: RoundedRectangleBorder(
@@ -829,7 +867,9 @@ class _EnquirySheetContentState extends State<_EnquirySheetContent> {
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.onPrimary),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Theme.of(context).colorScheme.onPrimary,
+                            ),
                           ),
                         )
                       : const Text('Send enquiry'),

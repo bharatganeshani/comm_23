@@ -27,7 +27,7 @@ class SupportService {
             body: {'message': message, 'conversationId': conversationId}
               ..removeWhere((_, v) => v == null),
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 125));
 
       if (response.status == 401) {
         throw Exception('Please sign in again.');

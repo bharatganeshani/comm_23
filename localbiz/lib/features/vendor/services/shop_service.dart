@@ -44,6 +44,7 @@ class ShopService {
     String address = '',
     String contactNumber = '',
     String? imageUrl,
+    List<String> imageUrls = const [],
     double? latitude,
     double? longitude,
   }) async {
@@ -68,6 +69,7 @@ class ShopService {
             'longitude': coordinates?.longitude,
             'contact_number': contactNumber,
             'image_url': imageUrl,
+            'image_urls': imageUrls,
             'is_active': true,
           })
           .select()
@@ -90,6 +92,7 @@ class ShopService {
     String address = '',
     String contactNumber = '',
     String? imageUrl,
+    List<String> imageUrls = const [],
     double? latitude,
     double? longitude,
     bool? isActive,
@@ -114,6 +117,7 @@ class ShopService {
             'longitude': coordinates?.longitude,
             'contact_number': contactNumber,
             'image_url': imageUrl,
+            'image_urls': imageUrls,
             if (isActive != null) 'is_active': isActive,
           })
           .eq('id', shopId)

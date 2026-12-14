@@ -4,8 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/interaction_service.dart';
-import '../../../widgets/shop_google_map.dart'
-    show ShopGoogleMap;
+import '../../../widgets/shop_google_map.dart' show ShopGoogleMap;
 import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../../features/offers/services/offer_service.dart';
@@ -13,8 +12,7 @@ import '../../../features/products/services/product_service.dart';
 import '../../../features/shops/screens/product_detail_screen.dart';
 import '../../../models/offer_model.dart';
 import '../../../models/product_model.dart';
-import '../../../models/shop_model.dart'
-    show ShopModel;
+import '../../../models/shop_model.dart' show ShopModel;
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
@@ -42,6 +40,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
   final InteractionService _interactionService = InteractionService();
 
   bool _isLoading = true;
+  int _galleryIndex = 0;
   List<ProductModel> _products = [];
   List<OfferModel> _offers = [];
 
@@ -54,13 +53,12 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
 
   Future<void> _loadData() async {
     try {
-      final productsFuture = _productService.getProductsForShop(widget.shop.id).first;
+      final productsFuture = _productService
+          .getProductsForShop(widget.shop.id)
+          .first;
       final offersFuture = _offerService.getActiveOffers();
 
-      final results = await Future.wait([
-        productsFuture,
-        offersFuture,
-      ]);
+      final results = await Future.wait([productsFuture, offersFuture]);
 
       if (!mounted) return;
       final products = (results[0] as List)
@@ -114,72 +112,14 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                 child: Text(
                   'Back',
                   style: tt.bodyMedium?.copyWith(
-                        color: cs.primary,
-                        fontFamily: 'InstrumentSans',
-                        fontWeight: FontWeight.w500,
-                      ),
+                    color: cs.primary,
+                    fontFamily: 'InstrumentSans',
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ),
-            flexibleSpace: FlexibleSpaceBar(
-              background: widget.shop.imageUrl != null
-                  ? ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: Image.network(
-                        widget.shop.imageUrl!,
-                        width: double.infinity,
-                        height: 240,
-                        fit: BoxFit.cover,
-                        cacheWidth: 400,
-                        cacheHeight: 240,
-                        errorBuilder: (_, _, _) => Container(
-                          height: 240,
-                          decoration: BoxDecoration(
-                            color: cs.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Center(
-                            child: Icon(
-                              Icons.storefront,
-                              size: 64,
-                              color: cs.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                        loadingBuilder: (context, child, progress) {
-                          if (progress == null) return child;
-                          return Container(
-                            height: 240,
-                            decoration: BoxDecoration(
-                              color: cs.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: const Center(
-                              child: SizedBox(
-                                width: 30,
-                                height: 30,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    )
-                  : Container(
-                      height: 240,
-                      decoration: BoxDecoration(
-                        color: cs.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Center(
-                        child: Icon(
-                          Icons.storefront,
-                          size: 64,
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-            ),
+            flexibleSpace: FlexibleSpaceBar(background: _buildShopGallery(cs)),
           ),
           SliverToBoxAdapter(
             child: Padding(
@@ -197,24 +137,27 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                             Text(
                               widget.shop.shopName,
                               style: tt.headlineMedium?.copyWith(
-                                    fontFamily: 'Fraunces',
-                                    fontWeight: FontWeight.w600,
-                                    color: cs.onSurface,
-                                  ),
+                                fontFamily: 'Fraunces',
+                                fontWeight: FontWeight.w600,
+                                color: cs.onSurface,
+                              ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               widget.shop.category,
                               style: tt.bodyMedium?.copyWith(
-                                    color: cs.onSurfaceVariant,
-                                    fontFamily: 'InstrumentSans',
-                                  ),
+                                color: cs.onSurfaceVariant,
+                                fontFamily: 'InstrumentSans',
+                              ),
                             ),
                           ],
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           border: Border.all(color: cs.outline, width: 1),
                           borderRadius: BorderRadius.circular(4),
@@ -224,7 +167,9 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontFamily: 'InstrumentSans',
-                            color: widget.shop.isActive ? cs.primary : cs.onSurfaceVariant,
+                            color: widget.shop.isActive
+                                ? cs.primary
+                                : cs.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -235,24 +180,28 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                     Text(
                       widget.shop.description,
                       style: tt.bodyMedium?.copyWith(
-                            color: cs.onSurface,
-                            fontFamily: 'InstrumentSans',
-                          ),
+                        color: cs.onSurface,
+                        fontFamily: 'InstrumentSans',
+                      ),
                     ),
                     const SizedBox(height: 16),
                   ],
                   if (widget.shop.address.isNotEmpty) ...[
                     Row(
                       children: [
-                        Icon(Icons.location_on_outlined, size: 18, color: cs.onSurfaceVariant),
+                        Icon(
+                          Icons.location_on_outlined,
+                          size: 18,
+                          color: cs.onSurfaceVariant,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             widget.shop.address,
                             style: tt.bodyMedium?.copyWith(
-                                  color: cs.onSurface,
-                                  fontFamily: 'InstrumentSans',
-                                ),
+                              color: cs.onSurface,
+                              fontFamily: 'InstrumentSans',
+                            ),
                           ),
                         ),
                       ],
@@ -262,14 +211,18 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                   if (widget.shop.contactNumber.isNotEmpty) ...[
                     Row(
                       children: [
-                        Icon(Icons.phone_outlined, size: 18, color: cs.onSurfaceVariant),
+                        Icon(
+                          Icons.phone_outlined,
+                          size: 18,
+                          color: cs.onSurfaceVariant,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           widget.shop.contactNumber,
                           style: tt.bodyMedium?.copyWith(
-                                color: cs.onSurface,
-                                fontFamily: 'InstrumentSans',
-                              ),
+                            color: cs.onSurface,
+                            fontFamily: 'InstrumentSans',
+                          ),
                         ),
                       ],
                     ),
@@ -388,6 +341,76 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildShopGallery(ColorScheme colors) {
+    final images = widget.shop.imageUrls.isNotEmpty
+        ? widget.shop.imageUrls
+        : (widget.shop.imageUrl == null ? <String>[] : [widget.shop.imageUrl!]);
+    if (images.isEmpty) {
+      return Container(
+        height: 240,
+        color: colors.surfaceContainerHighest,
+        child: Center(
+          child: Icon(
+            Icons.storefront,
+            size: 64,
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+      );
+    }
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        PageView.builder(
+          itemCount: images.length,
+          onPageChanged: (index) => setState(() => _galleryIndex = index),
+          itemBuilder: (context, index) => ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Image.network(
+              images[index],
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => Container(
+                color: colors.surfaceContainerHighest,
+                child: Center(
+                  child: Icon(
+                    Icons.broken_image_outlined,
+                    size: 48,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (images.length > 1)
+          Positioned(
+            bottom: 16,
+            left: 0,
+            right: 0,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(
+                images.length,
+                (index) => AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: index == _galleryIndex ? 18 : 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(
+                      alpha: index == _galleryIndex ? 0.95 : 0.55,
+                    ),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
