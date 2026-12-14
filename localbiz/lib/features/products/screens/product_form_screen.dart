@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/services/storage_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
@@ -41,8 +44,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   ];
 
   String? _imageUrl;
+  XFile? _pickedImage;
   bool _isAvailable = true;
-  bool _isLoading = false;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -68,18 +72,51 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   Future<void> _pickImage() async {
     final storageService = StorageService();
-    final url = await storageService.pickAndUpload('product-images');
-    if (url != null && mounted) {
-      setState(() => _imageUrl = url);
+    if (!mounted) return;
+
+    final picked = await storageService.pickImage();
+    if (!mounted) return;
+
+    if (picked != null) {
+      setState(() => _pickedImage = picked);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Image selected. Tap Save to upload.')),
+      );
     }
   }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    if (_isSaving) return;
 
-    setState(() => _isLoading = true);
+    setState(() => _isSaving = true);
 
     try {
+      final storageService = StorageService();
+      String? finalImageUrl = _imageUrl;
+
+      if (_pickedImage != null) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Uploading image...'), duration: Duration(seconds: 30)),
+        );
+        try {
+          finalImageUrl = await storageService.uploadProductImage(_pickedImage!);
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Image uploaded'), backgroundColor: AppColors.success),
+          );
+        } on Exception catch (e) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(e.toString()), backgroundColor: AppColors.error),
+          );
+          return;
+        }
+      }
+
       final productService = ProductService();
       final price = double.parse(_priceController.text.trim());
 
@@ -90,7 +127,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           description: _descriptionController.text.trim(),
           price: price,
           category: _categoryController.text,
-          imageUrl: _imageUrl,
+          imageUrl: finalImageUrl,
           isAvailable: _isAvailable,
         );
       } else {
@@ -101,7 +138,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           description: _descriptionController.text.trim(),
           price: price,
           category: _categoryController.text,
-          imageUrl: _imageUrl,
+          imageUrl: finalImageUrl,
           isAvailable: _isAvailable,
         );
       }
@@ -117,17 +154,23 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         );
         Navigator.of(context).pop(true);
       }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: $e'),
-            backgroundColor: AppColors.danger,
-          ),
-        );
+    } on Exception catch (e) {
+      if (!mounted) return;
+      String message;
+      final errorStr = e.toString().toLowerCase();
+      if (errorStr.contains('row-level security') || errorStr.contains('permission denied')) {
+        message = 'Save was blocked. Check the database policies for products.';
+      } else if (errorStr.contains('network') || errorStr.contains('socket') || errorStr.contains('connection')) {
+        message = 'Check your internet connection and try again.';
+      } else {
+        message = 'Save failed: $e';
       }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: AppColors.error),
+      );
+      debugPrint('Product save error: $e');
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) setState(() => _isSaving = false);
     }
   }
 
@@ -162,6 +205,11 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                       height: 200,
                       width: double.infinity,
                       fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        height: 200,
+                        color: AppColors.background,
+                        child: const Icon(Icons.broken_image, size: 48, color: AppColors.textSecondary),
+                      ),
                     ),
                   ),
                   Positioned(
@@ -170,8 +218,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                     child: CircleAvatar(
                       backgroundColor: AppColors.white,
                       child: IconButton(
-                        icon: Icon(Icons.edit, size: 18, color: AppColors.navy),
-                        onPressed: _pickImage,
+                        icon: const Icon(Icons.edit, size: 18),
+                        onPressed: _isSaving ? null : _pickImage,
                       ),
                     ),
                   ),
@@ -180,9 +228,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               const SizedBox(height: 12),
             ] else ...[
               OutlinedButton.icon(
-                onPressed: _pickImage,
-                icon: Icon(Icons.add_photo_alternate_outlined, color: AppColors.navy),
-                label: Text('Add Product Image', style: TextStyle(color: AppColors.navy)),
+                onPressed: _isSaving ? null : _pickImage,
+                icon: const Icon(Icons.add_photo_alternate_outlined),
+                label: const Text('Add Product Image'),
               ),
               const SizedBox(height: 20),
             ],
@@ -259,15 +307,15 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                 style: TextStyle(color: AppColors.slateText, fontFamily: 'InstrumentSans'),
               ),
               value: _isAvailable,
-              onChanged: (val) => setState(() => _isAvailable = val),
+              onChanged: _isSaving ? null : (val) => setState(() => _isAvailable = val),
               contentPadding: EdgeInsets.zero,
               activeColor: AppColors.navy,
             ),
             const SizedBox(height: 24),
             AppButton(
               label: isEditing ? 'Update Product' : 'Add Product',
-              isLoading: _isLoading,
-              onPressed: _submit,
+              isLoading: _isSaving,
+              onPressed: _isSaving ? null : _submit,
             ),
           ],
         ),

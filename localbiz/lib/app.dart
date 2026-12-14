@@ -15,8 +15,8 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
-        ChangeNotifierProvider<ThemeController>(create: (_) => ThemeController()),
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeController()),
       ],
       child: const _AppInitializer(),
     );
@@ -55,9 +55,9 @@ class _AppInitializerState extends State<_AppInitializer> {
         return MaterialApp(
           title: 'LocalBiz',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light as ThemeData?,
-          darkTheme: AppTheme.dark as ThemeData?,
-          themeMode: themeController.mode as ThemeMode?,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: themeController.themeMode,
           home: const _AuthGate(),
         );
       },

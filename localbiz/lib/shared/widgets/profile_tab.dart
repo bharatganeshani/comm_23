@@ -124,7 +124,7 @@ class ProfileTab extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 12),
         AppButton(
           label: 'Sign out',
           outlined: true,

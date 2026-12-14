@@ -211,6 +211,7 @@ class _EnquirySheetState extends State<EnquirySheet> {
           const SizedBox(height: 20),
         ],
       ),
+    ),
     );
   }
 }

@@ -192,6 +192,24 @@ class _SearchScreenState extends State<SearchScreen> {
                       width: 56,
                       height: 56,
                       fit: BoxFit.cover,
+                      cacheWidth: 56,
+                      cacheHeight: 56,
+                      errorBuilder: (_, _, _) =>
+                          const Icon(Icons.inventory_2),
+                      loadingBuilder: (context, child, progress) {
+                        if (progress == null) return child;
+                        return const SizedBox(
+                          width: 56,
+                          height: 56,
+                          child: Center(
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   )
                 : Container(

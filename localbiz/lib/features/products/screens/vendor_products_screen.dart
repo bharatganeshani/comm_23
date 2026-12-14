@@ -10,7 +10,6 @@ import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
-import '../../../shared/widgets/picture_slot.dart';
 
 class VendorProductsScreen extends StatefulWidget {
   const VendorProductsScreen({super.key, required this.profile});
@@ -111,7 +110,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             child: const Text('Delete'),
           ),
         ],
@@ -137,7 +136,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to delete product: $e'),
-              backgroundColor: AppColors.danger,
+              backgroundColor: AppColors.error,
             ),
           );
         }
@@ -169,92 +168,180 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
       body: _isLoadingShop
           ? const LoadingView(message: 'Loading shop...')
           : _shop == null
-              ? EmptyStateCard(
-                  title: 'No shop yet',
-                  subtitle: 'Create a shop first to start adding products.',
-                  actionLabel: 'Create shop',
-                  onAction: _navigateToCreateEditShop,
-                )
-              : RefreshIndicator(
-                  onRefresh: _loadShop,
-                  child: StreamBuilder<List<ProductModel>>(
-                    stream: _productService.productsForShop(_shop!.id),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const LoadingView();
-                      }
-                      if (snapshot.hasError) {
-                        return EmptyStateCard(
-                          title: 'Error loading products',
-                          subtitle: snapshot.error.toString(),
-                        );
-                      }
-                      final products = snapshot.data ?? [];
-                      if (products.isEmpty) {
-                        return EmptyStateCard(
-                          title: 'No products yet',
-                          subtitle: 'Add your first product to start selling.',
-                          actionLabel: 'Add product',
-                          onAction: _navigateToAddProduct,
-                        );
-                      }
-                      return ListView.separated(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: products.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder: (_, i) {
-                          final product = products[i];
-                          return Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.white,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppColors.skyBlue, width: 0.5),
-                            ),
-                            child: ListTile(
-                              leading: PictureSlot(
-                                imageUrl: product.imageUrl,
-                                height: 56,
-                                width: 56,
-                                radius: 8,
-                                placeholderLabel: 'Product',
-                              ),
-                              title: Text(
-                                product.productName,
-                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                      fontFamily: 'Fraunces',
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.navy,
-                                    ),
-                              ),
-                              subtitle: Text(
-                                '${AppFormatters.formatPrice(product.price)} • ${product.category}',
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: AppColors.slateText,
-                                      fontFamily: 'InstrumentSans',
-                                    ),
-                              ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    icon: Icon(Icons.edit_outlined, color: AppColors.navy),
-                                    onPressed: () => _navigateToEditProduct(product),
-                                    tooltip: 'Edit product',
-                                  ),
-                                  IconButton(
-                                    icon: Icon(Icons.delete_outline, color: AppColors.danger),
-                                    onPressed: () => _deleteProduct(product),
-                                    tooltip: 'Delete product',
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
+          ? EmptyStateCard(
+              title: 'No shop yet',
+              subtitle: 'Create a shop first to start adding products.',
+              actionLabel: 'Create shop',
+              onAction: () {
+                Navigator.of(context)
+                    .push(
+                      MaterialPageRoute(
+                        builder: (_) => const CreateEditShopScreen(),
+                      ),
+                    )
+                    .then((_) => _loadShop());
+              },
+            )
+          : _ProductsListView(
+              productService: _productService,
+              shopId: _shop!.id,
+              onNavigateToEdit: _navigateToEditProduct,
+              onDelete: _deleteProduct,
+            ),
     );
   }
+}
+
+class _ProductsListView extends StatelessWidget {
+  const _ProductsListView({
+    required this.productService,
+    required this.shopId,
+    required this.onNavigateToEdit,
+    required this.onDelete,
+  });
+
+  final ProductService productService;
+  final String shopId;
+  final void Function(ProductModel) onNavigateToEdit;
+  final void Function(ProductModel) onDelete;
+
+  Widget _buildLoadingWidget() {
+    return const SizedBox(
+      width: 56,
+      height: 56,
+      child: Center(
+        child: SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProductImage(ProductModel product) {
+    if (product.imageUrl == null) {
+      return Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Icon(Icons.inventory_2),
+      );
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Image.network(
+        product.imageUrl!,
+        width: 56,
+        height: 56,
+        fit: BoxFit.cover,
+        cacheWidth: 56,
+        cacheHeight: 56,
+        errorBuilder: (_, _, _) => const Icon(Icons.inventory_2),
+        loadingBuilder: (context, child, progress) {
+          if (progress == null) return child;
+          return _buildLoadingWidget();
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<ProductModel>>(
+      stream: productService.productsForShop(shopId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const LoadingView();
+        }
+        if (snapshot.hasError) {
+          return EmptyStateCard(
+            title: 'Error loading products',
+            subtitle: snapshot.error.toString(),
+          );
+        }
+        final products = snapshot.data ?? [];
+        if (products.isEmpty) {
+          return EmptyStateCard(
+            title: 'No products yet',
+            subtitle: 'Add your first product to start selling.',
+            actionLabel: 'Add product',
+            onAction: () {},
+          );
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.all(16),
+          itemCount: products.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
+          itemBuilder: (context, i) {
+            final product = products[i];
+            return Card(
+              child: ListTile(
+                leading: _buildProductImage(product),
+                title: Text(
+                  product.productName,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontFamily: 'Fraunces',
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.navy,
+                      ),
+                ),
+                subtitle: Text(
+                  '${AppFormatters.formatPrice(product.price)} • ${product.category}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.slateText,
+                        fontFamily: 'InstrumentSans',
+                      ),
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Switch(
+                      value: product.isAvailable,
+                      onChanged: (val) async {
+                        try {
+                          await productService.updateProduct(
+                            productId: product.id,
+                            shopId: shopId,
+                            productName: product.productName,
+                            price: product.price,
+                            category: product.category,
+                            description: product.description,
+                            imageUrl: product.imageUrl,
+                            isAvailable: val,
+                          );
+                        } catch (e) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Failed to update: $e'),
+                                backgroundColor: AppColors.error,
+                              ),
+                            );
+                          }
+                        }
+                      },
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.edit_outlined, color: AppColors.navy),
+                      onPressed: () => onNavigateToEdit(product),
+                      tooltip: 'Edit product',
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.delete_outline, color: AppColors.error),
+                      onPressed: () => onDelete(product),
+                      tooltip: 'Delete product',
+                    ),
+                  ],
+                ),
+              ),
+             );
+           },
+         ),
+       },
+       );
+   }
 }

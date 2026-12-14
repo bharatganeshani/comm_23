@@ -14,6 +14,8 @@ class AppTextField extends StatefulWidget {
     this.onSubmitted,
     this.maxLines = 1,
     this.maxLength,
+    this.minLines,
+    this.suffixIcon,
   });
 
   final TextEditingController controller;
@@ -27,6 +29,8 @@ class AppTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final int maxLines;
   final int? maxLength;
+  final int? minLines;
+  final Widget? suffixIcon;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -55,7 +59,8 @@ class _AppTextFieldState extends State<AppTextField> {
           validator: widget.validator,
           textInputAction: widget.textInputAction,
           onFieldSubmitted: widget.onSubmitted,
-          maxLines: widget.maxLines,
+          maxLines: widget.isPassword ? 1 : widget.maxLines,
+          minLines: widget.isPassword ? null : widget.minLines,
           maxLength: widget.maxLength,
           style: TextStyle(
             color: Theme.of(context).textTheme.bodyLarge?.color,
@@ -80,7 +85,7 @@ class _AppTextFieldState extends State<AppTextField> {
                       color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                   )
-                : null,
+                : widget.suffixIcon,
             counterText: '',
           ),
         ),

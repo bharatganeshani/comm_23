@@ -1,36 +1,73 @@
-import 'package:flutter/material.dart';
-import 'palette.dart';
+import 'package:material_ui/material_ui.dart';
+
+class AppColors {
+  // Light mode colors
+  static const Color primary = Color(0xFF1E5BFF);
+  static const Color primaryDark = Color(0xFF1344CC);
+  static const Color primarySoft = Color(0xFFEEF3FF);
+  static const Color background = Color(0xFFF8FAFC);
+  static const Color surface = Colors.white;
+  static const Color textPrimary = Color(0xFF0F172A);
+  static const Color textSecondary = Color(0xFF64748B);
+  static const Color border = Color(0xFFE2E8F0);
+  static const Color success = Color(0xFF16A34A);
+  static const Color warning = Color(0xFFD97706);
+  static const Color error = Color(0xFFDC2626);
+
+  // Dark mode colors
+  static const Color darkBackground = Color(0xFF0F172A);
+  static const Color darkSurface = Color(0xFF1E293B);
+  static const Color darkSurfaceVariant = Color(0xFF334155);
+  static const Color darkTextPrimary = Color(0xFFF8FAFC);
+  static const Color darkTextSecondary = Color(0xFF94A3B8);
+  static const Color darkBorder = Color(0xFF334155);
+  static const Color darkPrimarySoft = Color(0xFF1E3A5F);
+
+  // Backward compatibility aliases for old color names
+  static const Color beige = background;
+  static const Color navy = textPrimary;
+  static const Color slateText = textSecondary;
+  static const Color skyBlue = border;
+  static const Color danger = error;
+  static const Color white = surface;
+  static const Color slate = border;
+  static const Color textPrimaryLight = textPrimary;
+  static const Color textSecondaryLight = textSecondary;
+}
 
 class AppTheme {
-  static ThemeData get light {
+  static ThemeData get light => _buildLightTheme();
+  static ThemeData get dark => _buildDarkTheme();
+
+  static ThemeData _buildLightTheme() {
     return _buildTheme(
       brightness: Brightness.light,
-      background: LightPalette.background,
-      surface: LightPalette.surface,
-      primary: LightPalette.primary,
-      secondary: LightPalette.secondary,
-      border: LightPalette.border,
-      textPrimary: LightPalette.primary,
-      textSecondary: LightPalette.secondary,
+      background: AppColors.background,
+      surface: AppColors.surface,
+      primary: AppColors.primary,
+      secondary: AppColors.textSecondary,
+      border: AppColors.border,
+      textPrimary: AppColors.textPrimary,
+      textSecondary: AppColors.textSecondary,
       onPrimary: Colors.white,
-      onSurface: LightPalette.primary,
-      error: LightPalette.primary,
+      onSurface: AppColors.textPrimary,
+      error: AppColors.error,
     );
   }
 
-  static ThemeData get dark {
+  static ThemeData _buildDarkTheme() {
     return _buildTheme(
       brightness: Brightness.dark,
-      background: DarkPalette.background,
-      surface: DarkPalette.surface,
-      primary: DarkPalette.primary,
-      secondary: DarkPalette.secondary,
-      border: DarkPalette.border,
-      textPrimary: DarkPalette.text,
-      textSecondary: DarkPalette.secondary,
-      onPrimary: DarkPalette.text,
-      onSurface: DarkPalette.text,
-      error: DarkPalette.primary,
+      background: AppColors.darkBackground,
+      surface: AppColors.darkSurface,
+      primary: AppColors.primary,
+      secondary: AppColors.darkTextSecondary,
+      border: AppColors.darkBorder,
+      textPrimary: AppColors.darkTextPrimary,
+      textSecondary: AppColors.darkTextSecondary,
+      onPrimary: AppColors.darkTextPrimary,
+      onSurface: AppColors.darkTextPrimary,
+      error: AppColors.error,
     );
   }
 
@@ -67,18 +104,23 @@ class AppTheme {
       scaffoldBackgroundColor: background,
     );
 
+    final cardBorderRadius = brightness == Brightness.light ? 8.0 : 16.0;
+    final cardBorderWidth = brightness == Brightness.light ? 0.5 : 1.0;
+    final minButtonHeight = brightness == Brightness.light ? 48.0 : 50.0;
+
     return base.copyWith(
       scaffoldBackgroundColor: background,
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
-        foregroundColor: textPrimary,
+        backgroundColor: brightness == Brightness.light ? background : AppColors.darkSurface,
+        foregroundColor: brightness == Brightness.light ? textPrimary : AppColors.darkTextPrimary,
         elevation: 0,
-        scrolledUnderElevation: 0,
+        scrolledUnderElevation: brightness == Brightness.light ? 0 : 0.5,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          color: textPrimary,
+          color: brightness == Brightness.light ? textPrimary : AppColors.darkTextPrimary,
           fontSize: 18,
-          fontWeight: FontWeight.w600,
+          fontWeight: brightness == Brightness.light ? FontWeight.w600 : FontWeight.w700,
+          letterSpacing: brightness == Brightness.light ? 0 : -0.2,
           fontFamily: 'Fraunces',
         ),
       ),
@@ -87,8 +129,8 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: border, width: 0.5),
+          borderRadius: BorderRadius.circular(cardBorderRadius),
+          side: BorderSide(color: border, width: cardBorderWidth),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -119,11 +161,11 @@ class AppTheme {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: primary, width: 1.5),
+          borderSide: BorderSide(color: error),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: primary, width: 1.5),
+          borderSide: BorderSide(color: error, width: 1.5),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -131,7 +173,7 @@ class AppTheme {
           backgroundColor: primary,
           foregroundColor: onPrimary,
           elevation: 0,
-          minimumSize: const Size(double.infinity, 48),
+          minimumSize: Size(double.infinity, minButtonHeight),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -146,7 +188,7 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: brightness == Brightness.light ? primary : textPrimary,
           side: BorderSide(color: brightness == Brightness.light ? primary : textPrimary),
-          minimumSize: const Size(double.infinity, 48),
+          minimumSize: Size(double.infinity, minButtonHeight),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -158,17 +200,17 @@ class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: background,
-        indicatorColor: Colors.transparent,
+        backgroundColor: brightness == Brightness.light ? background : AppColors.darkSurface,
+        indicatorColor: brightness == Brightness.light ? Colors.transparent : AppColors.darkPrimarySoft,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 12,
-            fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
             color: selected
-                ? (brightness == Brightness.light ? primary : textPrimary)
+                ? (brightness == Brightness.light ? primary : AppColors.primary)
                 : secondary,
             fontFamily: 'InstrumentSans',
           );
@@ -178,7 +220,7 @@ class AppTheme {
           return IconThemeData(
             size: 22,
             color: selected
-                ? (brightness == Brightness.light ? primary : textPrimary)
+                ? (brightness == Brightness.light ? primary : AppColors.primary)
                 : secondary,
           );
         }),
@@ -186,8 +228,9 @@ class AppTheme {
       textTheme: base.textTheme.copyWith(
         headlineMedium: TextStyle(
           color: textPrimary,
-          fontSize: 26,
-          fontWeight: FontWeight.w600,
+          fontSize: brightness == Brightness.light ? 26 : 24,
+          fontWeight: brightness == Brightness.light ? FontWeight.w600 : FontWeight.w700,
+          letterSpacing: brightness == Brightness.light ? 0 : -0.4,
           fontFamily: 'Fraunces',
         ),
         headlineSmall: TextStyle(
@@ -199,7 +242,8 @@ class AppTheme {
         titleLarge: TextStyle(
           color: textPrimary,
           fontSize: 18,
-          fontWeight: FontWeight.w600,
+          fontWeight: brightness == Brightness.light ? FontWeight.w600 : FontWeight.w700,
+          letterSpacing: brightness == Brightness.light ? 0 : -0.2,
           fontFamily: 'Fraunces',
         ),
         titleMedium: TextStyle(

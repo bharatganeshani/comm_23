@@ -7,6 +7,7 @@ import '../../../features/vendor/services/shop_service.dart';
 import '../../../features/products/screens/vendor_products_screen.dart';
 import '../../../features/offers/screens/vendor_offers_screen.dart';
 import '../../../features/enquiries/screens/vendor_enquiries_screen.dart';
+import '../../../features/support/support_screen.dart';
 import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
 import '../../../shared/widgets/empty_state_card.dart';
@@ -35,10 +36,24 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
 
   final ShopService _shopService = ShopService();
 
+  late final List<Widget> _pages;
+
   @override
   void initState() {
     super.initState();
+    _pages = [
+      _buildDashboardTabPlaceholder(),
+      VendorProductsScreen(profile: widget.profile),
+      VendorOffersScreen(profile: widget.profile),
+      const VendorEnquiriesScreen(),
+      const AnalyticsScreen(),
+      ProfileTab(profile: widget.profile),
+    ];
     _loadVendorOverview();
+  }
+
+  Widget _buildDashboardTabPlaceholder() {
+    return const SizedBox.shrink();
   }
 
   Future<void> _loadVendorOverview() async {
@@ -94,6 +109,11 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
         _enquiries = (enquiryRows as List).length;
         _offerClicks = offerClicks;
         _isLoading = false;
+        _pages[0] = _buildDashboardTab(
+          widget.profile.fullName.trim().split(' ').first.isNotEmpty
+              ? widget.profile.fullName.trim().split(' ').first
+              : 'Vendor',
+        );
       });
     } catch (_) {
       if (!mounted) return;
@@ -117,14 +137,8 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
     final firstName = widget.profile.fullName.trim().split(' ').first;
     final displayName = firstName.isNotEmpty ? firstName : 'Vendor';
 
-    final pages = [
-      _buildDashboardTab(displayName),
-      VendorProductsScreen(profile: widget.profile),
-      VendorOffersScreen(profile: widget.profile),
-      const VendorEnquiriesScreen(),
-      const AnalyticsScreen(),
-      ProfileTab(profile: widget.profile),
-    ];
+    // Update the dashboard tab with current display name
+    _pages[0] = _buildDashboardTab(displayName);
 
     return Scaffold(
       appBar: AppBar(
@@ -136,9 +150,18 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                 color: Theme.of(context).colorScheme.onSurface,
               ),
         ),
-        actions: const [ThemeSwitch()],
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.help_outline_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SupportScreen()),
+            ),
+            tooltip: 'Help',
+          ),
+          const ThemeSwitch(),
+        ],
       ),
-      body: IndexedStack(index: _tabIndex, children: pages),
+      body: IndexedStack(index: _tabIndex, children: _pages),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           border: Border(

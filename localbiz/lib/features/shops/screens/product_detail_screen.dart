@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart' as flutter_material show SliverAppBar, FlexibleSpaceBar;
+import 'package:material_ui/material_ui.dart' hide SliverAppBar, FlexibleSpaceBar;
 import 'package:provider/provider.dart';
 import '../../../core/services/supabase_client.dart';
 import '../../../core/services/interaction_service.dart';
@@ -86,7 +87,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       backgroundColor: AppColors.beige,
       body: CustomScrollView(
         slivers: [
-          SliverAppBar(
+          flutter_material.SliverAppBar(
             backgroundColor: AppColors.beige,
             elevation: 0,
             leading: Padding(
@@ -109,17 +110,66 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
               ),
             ),
-            flexibleSpace: FlexibleSpaceBar(
-              background: PictureSlot(
-                imageUrl: widget.product.imageUrl,
-                height: 240,
-                radius: 12,
-                placeholderLabel: 'Product photo',
-              ),
-            ),
-            expandedHeight: 240,
-            pinned: true,
-          ),
+            flexibleSpace: flutter_material.FlexibleSpaceBar(
+              background: widget.product.imageUrl != null
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.network(
+                        widget.product.imageUrl!,
+                        width: double.infinity,
+                        height: 240,
+                        fit: BoxFit.cover,
+                        cacheWidth: 400,
+                        cacheHeight: 240,
+                        errorBuilder: (_, _, _) => Container(
+                          height: 240,
+                          decoration: BoxDecoration(
+                            color: AppColors.background,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Center(
+                            child: Icon(
+                              Icons.inventory_2,
+                              size: 64,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                        loadingBuilder: (context, child, progress) {
+                          if (progress == null) return child;
+                          return Container(
+                            height: 240,
+                            decoration: BoxDecoration(
+                              color: AppColors.background,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: const Center(
+                              child: SizedBox(
+                                width: 30,
+                                height: 30,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    )
+                  : Container(
+                      height: 240,
+                      decoration: BoxDecoration(
+                        color: AppColors.background,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Center(
+                        child: Icon(
+                          Icons.inventory_2,
+                          size: 64,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+        ),
+        ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(16),

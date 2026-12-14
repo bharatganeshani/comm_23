@@ -1,0 +1,119 @@
+import 'dart:async';
+
+import '../services/supabase_client.dart' show supabase;
+
+class SupportReply {
+  const SupportReply({required this.conversationId, required this.reply});
+
+  final String conversationId;
+  final String reply;
+}
+
+class SupportService {
+  SupportService._();
+  static final SupportService instance = SupportService._();
+
+  Future<SupportReply> sendMessage(String message, String? conversationId) async {
+    try {
+      final response = await supabase.functions
+          .invoke(
+            'support-agent',
+            body: {'message': message, 'conversationId': conversationId}..removeWhere((_, v) => v == null),
+          )
+          .timeout(const Duration(seconds: 20));
+
+      if (response.status == 401) {
+        throw Exception('Please sign in again.');
+      }
+      if (response.status == 429) {
+        throw Exception("You have reached today's limit. Try again tomorrow.");
+      }
+      if (response.status == 404) {
+        throw Exception('The help assistant is not set up yet.');
+      }
+
+      final data = response.data as Map<String, dynamic>?;
+      if (data == null || data['conversationId'] == null || data['reply'] == null) {
+        throw Exception('Invalid response from assistant');
+      }
+
+      return SupportReply(
+        conversationId: data['conversationId'] as String,
+        reply: data['reply'] as String,
+      );
+    } on TimeoutException {
+      throw Exception('The help assistant took too long. Try again.');
+    } on Exception catch (e) {
+      final errorStr = e.toString().toLowerCase();
+      if (errorStr.contains('not signed in') || errorStr.contains('unauthorized') || errorStr.contains('401')) {
+        throw Exception('Please sign in again.');
+      }
+      if (errorStr.contains('limit') || errorStr.contains('429')) {
+        throw Exception("You have reached today's limit. Try again tomorrow.");
+      }
+      if (errorStr.contains('not set up') || errorStr.contains('404')) {
+        throw Exception('The help assistant is not set up yet.');
+      }
+      if (errorStr.contains('socket') || errorStr.contains('network') || errorStr.contains('connection')) {
+        throw Exception('Check your internet connection and try again.');
+      }
+      if (errorStr.contains('timeout')) {
+        throw Exception('The help assistant took too long. Try again.');
+      }
+      throw Exception('The help assistant is unavailable right now.');
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> loadMessages(String conversationId) async {
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) return [];
+
+    final response = await supabase
+        .from('support_messages')
+        .select('id, role, content, created_at')
+        .eq('conversation_id', conversationId)
+        .eq('user_id', userId)
+        .order('created_at', ascending: true)
+        .limit(20);
+
+    return (response as List).cast<Map<String, dynamic>>();
+  }
+
+  Future<String?> latestConversationId() async {
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) return null;
+
+    final response = await supabase
+        .from('support_conversations')
+        .select('id')
+        .eq('user_id', userId)
+        .order('created_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+
+    return response?['id'] as String?;
+  }
+
+  Future<void> createTicket(String summary, String? conversationId) async {
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) throw Exception('Not signed in');
+
+    await supabase.from('support_tickets').insert({
+      'user_id': userId,
+      'conversation_id': conversationId,
+      'summary': summary,
+    });
+  }
+
+  String buildTicketSummary(List<Map<String, dynamic>> messages, {int maxMessages = 5}) {
+    final lastMessages = messages.take(maxMessages).toList();
+    final buffer = StringBuffer();
+    for (final msg in lastMessages) {
+      final role = msg['role'] == 'user' ? 'User' : 'Assistant';
+      final content = msg['content'] as String;
+      buffer.write('$role: $content\n');
+    }
+    final summary = buffer.toString().trim();
+    return summary.length > 1000 ? summary.substring(0, 1000) : summary;
+  }
+}

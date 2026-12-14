@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/supabase_client.dart';
-import '../models/analytics_model.dart';
+import '../models/analytics_model.dart'
+    show AnalyticsData, DailyView, TopProduct;
 import 'analytics_calculator.dart';
 
 class AnalyticsService {
@@ -12,11 +13,15 @@ class AnalyticsService {
       }
 
       final vendorId = user.id;
+      final thirtyDaysAgo =
+          DateTime.now().subtract(const Duration(days: 30)).toIso8601String();
 
       final interactionsResponse = await supabase
           .from('interactions')
           .select('event_type, product_id, created_at, shop_id')
-          .eq('vendor_id', vendorId);
+          .eq('vendor_id', vendorId)
+          .gte('created_at', thirtyDaysAgo)
+          .order('created_at', ascending: false);
 
       if (interactionsResponse.isEmpty) {
         return _emptyAnalyticsData();

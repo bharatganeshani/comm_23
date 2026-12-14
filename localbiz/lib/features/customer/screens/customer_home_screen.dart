@@ -6,10 +6,16 @@ import '../../../core/theme/theme_controller.dart';
 import '../../../features/customer/screens/map_screen.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../features/shops/screens/shop_list_screen.dart';
+import '../../../features/shops/screens/search_screen.dart';
+import '../../../features/shops/screens/product_detail_screen.dart';
+import '../../../features/shops/nearby_map_screen.dart';
+import '../../../features/support/support_screen.dart';
+import '../../../features/vendor/services/shop_service.dart';
+import '../../../models/offer_model.dart';
+import '../../../models/product_model.dart';
 import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
 import '../../enquiries/screens/customer_enquiries_screen.dart';
-import '../../auth/services/auth_provider.dart';
 import '../../../widgets/theme_switch.dart';
 
 class CustomerHomeScreen extends StatefulWidget {
@@ -26,18 +32,55 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [
-      MapScreen(profile: widget.profile),
-      ShopListScreen(shops: [], userPosition: null),
-      const CustomerEnquiriesScreen(),
-    ];
+    final firstName = widget.profile.fullName.trim().split(' ').first;
+    final displayName = firstName.isNotEmpty ? firstName : 'Customer';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('LocalBiz'),
-        actions: const [ThemeSwitch()],
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(
+                Icons.storefront_rounded,
+                size: 18,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text('LocalBiz'),
+          ],
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const NearbyMapScreen()),
+            ),
+            tooltip: 'Nearby Map',
+          ),
+          IconButton(
+            icon: const Icon(Icons.help_outline_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SupportScreen()),
+            ),
+            tooltip: 'Help Assistant',
+          ),
+          const ThemeSwitch(),
+        ],
       ),
-      body: IndexedStack(index: _tabIndex, children: pages),
+      body: IndexedStack(
+        index: _tabIndex,
+        children: [
+          _buildHomeTab(displayName),
+          ShopListScreen(shops: [], userPosition: null),
+          const CustomerEnquiriesScreen(),
+        ],
+      ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           border: Border(
@@ -67,6 +110,15 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildHomeTab(String displayName) {
+    return Center(
+      child: Text(
+        'Hello, $displayName',
+        style: Theme.of(context).textTheme.headlineMedium,
       ),
     );
   }

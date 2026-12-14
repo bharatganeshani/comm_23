@@ -4,9 +4,23 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+import java.io.File
+import java.util.Properties
+
+val localProperties = rootProject.file("local.properties")
+val localProps = Properties()
+if (localProperties.exists()) {
+    localProps.load(localProperties.inputStream())
+} else {
+    val fallbackProps = rootProject.file("../local.properties")
+    if (fallbackProps.exists()) {
+        localProps.load(fallbackProps.inputStream())
+    }
+}
+
 android {
     namespace = "com.example.localbiz"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -22,11 +36,14 @@ android {
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
+        // is added automatically by Flutter. (https://flutter.dev/to/review-gradle-config).
         // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // Google Maps API key from local.properties
+        manifestPlaceholders["MAPS_API_KEY"] = localProps.getProperty("MAPS_API_KEY", "")
     }
 
     buildTypes {

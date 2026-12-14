@@ -1,19 +1,26 @@
+import 'package:geocoding/geocoding.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+
 import '../../../core/services/interaction_service.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../widgets/shop_google_map.dart'
+    show ShopGoogleMap;
+import '../../../core/theme/app_theme.dart'
+    show AppColors;
 import '../../../features/enquiries/services/enquiry_service.dart';
+import '../../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../../features/offers/services/offer_service.dart';
 import '../../../features/products/services/product_service.dart';
 import '../../../features/shops/screens/product_detail_screen.dart';
 import '../../../models/offer_model.dart';
 import '../../../models/product_model.dart';
-import '../../../models/shop_model.dart';
+import '../../../models/shop_model.dart'
+    show ShopModel;
+import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/offer_card.dart';
-import '../../../shared/widgets/picture_slot.dart';
 import '../../../shared/widgets/product_card.dart';
 import '../../../shared/widgets/section_header.dart';
 
@@ -111,11 +118,12 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
   }
 
   Future<void> _openInMaps() async {
-    final lat = widget.shop.latitude;
-    final lng = widget.shop.longitude;
-    if (lat == null || lng == null) return;
+    final address = widget.shop.address;
+    if (address.isEmpty) return;
 
-    final uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng');
+    final uri = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(address)}',
+    );
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else {
@@ -127,220 +135,289 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final hasLocation = widget.shop.latitude != null && widget.shop.longitude != null;
-
-    return Scaffold(
-      backgroundColor: AppColors.beige,
-      body: _isLoading
-          ? const LoadingView()
-          : CustomScrollView(
-              slivers: [
-                SliverAppBar(
-                  backgroundColor: AppColors.beige,
-                  elevation: 0,
-                  leading: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.navy,
-                        padding: EdgeInsets.zero,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        'Back',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: AppColors.navy,
-                              fontFamily: 'InstrumentSans',
-                              fontWeight: FontWeight.w500,
-                            ),
-                      ),
-                    ),
-                  ),
-                  flexibleSpace: FlexibleSpaceBar(
-                    background: PictureSlot(
-                      imageUrl: widget.shop.imageUrl,
-                      height: 170,
-                      radius: 12,
-                      placeholderLabel: 'Shop photo',
-                    ),
-                  ),
-                  expandedHeight: 170,
-                  pinned: true,
-                ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: _buildContent(context, hasLocation),
-                  ),
-                ),
-              ],
-            ),
-    );
+  Future<LatLng?> _geocodeAddress(String address) async {
+    try {
+      final geocoding = Geocoding();
+      final locations = await geocoding.locationFromAddress(address);
+      if (locations.isNotEmpty) {
+        final place = locations.first;
+        return LatLng(place.latitude, place.longitude);
+      }
+    } catch (_) {}
+    return null;
   }
 
-  Widget _buildContent(BuildContext context, bool hasLocation) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          widget.shop.shopName,
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontFamily: 'Fraunces',
-                fontWeight: FontWeight.w600,
-                color: AppColors.navy,
-                fontSize: 26,
+  Widget _buildMapSection() {
+    final address = widget.shop.address;
+    if (address.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return FutureBuilder<LatLng?>(
+      future: _geocodeAddress(address),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Location',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          '${widget.shop.category} · Hours not available · Distance unknown',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.slateText,
-                fontFamily: 'InstrumentSans',
-              ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          widget.shop.address.isNotEmpty
-              ? widget.shop.address
-              : 'Address not provided',
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: AppColors.navy,
-                fontFamily: 'InstrumentSans',
-              ),
-        ),
-        if (hasLocation) ...[
-          const SizedBox(height: 16),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              height: 110,
-              width: double.infinity,
-              color: AppColors.skyBlue,
-              child: GoogleMap(
-                initialCameraPosition: CameraPosition(
-                  target: LatLng(widget.shop.latitude!, widget.shop.longitude!),
-                  zoom: 15,
-                ),
-                markers: {
-                  Marker(
-                    markerId: MarkerId(widget.shop.id),
-                    position: LatLng(widget.shop.latitude!, widget.shop.longitude!),
-                    infoWindow: InfoWindow(title: widget.shop.shopName),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 200,
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const CircularProgressIndicator(),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Loading map...',
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: AppColors.textSecondary),
+                      ),
+                    ],
                   ),
-                },
-                onMapCreated: (controller) {},
-                myLocationEnabled: false,
-                myLocationButtonEnabled: false,
-                zoomControlsEnabled: false,
-                mapToolbarEnabled: false,
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: _openInMaps,
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.navy,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ],
+          );
+        }
+
+        if (!snapshot.hasData || snapshot.data == null) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Location',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
-              child: Text(
-                'Open in map app',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.navy,
-                      fontFamily: 'InstrumentSans',
-                      fontWeight: FontWeight.w500,
-                    ),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 200,
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.location_off,
+                        size: 48,
+                        color: AppColors.warning,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Could not locate address on map',
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: AppColors.warning),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
-        ],
-        const SizedBox(height: 16),
-        Row(
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: _openInMaps,
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: const Text('Open in Maps'),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+                ),
+              ),
+            ],
+          );
+        }
+
+        final position = snapshot.data!;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: widget.shop.contactNumber.isNotEmpty ? _makeCall : null,
-                child: const Text('Call'),
-              ),
+            const Text(
+              'Location',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: () => _showEnquirySheet(context),
-                child: const Text('Enquire'),
+            const SizedBox(height: 12),
+            ShopGoogleMap(
+              latitude: position.latitude,
+              longitude: position.longitude,
+              shopName: widget.shop.shopName,
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: _openInMaps,
+                icon: const Icon(Icons.open_in_new, size: 18),
+                label: const Text('Open in Maps'),
+                style: TextButton.styleFrom(foregroundColor: AppColors.primary),
               ),
             ),
           ],
-        ),
-        const SizedBox(height: 24),
-        SectionHeader(title: 'Products'),
-        const SizedBox(height: 12),
-        if (_products.isEmpty)
-          const EmptyStateCard(
-            title: 'No products yet',
-            subtitle: 'This shop has not listed any products.',
-          )
-        else
-          SizedBox(
-            height: 174,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _products.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (_, i) =>
-                  ProductCard(product: _products[i], onTap: () => _onProductTap(_products[i])),
-            ),
-          ),
-        const SizedBox(height: 24),
-        SectionHeader(title: 'Offers'),
-        const SizedBox(height: 12),
-        if (_offers.isEmpty)
-          const EmptyStateCard(
-            title: 'No active offers',
-            subtitle: 'Check back later for deals.',
-          )
-        else
-          ..._offers.map(
-            (offer) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: OfferCard(
-                offer: offer,
-                shopId: widget.shop.id,
-                vendorId: widget.shop.ownerId,
-              ),
-            ),
-          ),
-      ],
+        );
+      },
     );
   }
 
-  void _showEnquirySheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-          left: 20,
-          right: 20,
-          top: 20,
-        ),
-        child: _EnquirySheetContent(
-          shopId: widget.shop.id,
-          vendorId: widget.shop.ownerId,
-          customerId: widget.customerId,
-          shopName: widget.shop.shopName,
-        ),
-      ),
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.shop.shopName)),
+      body: _isLoading
+          ? const LoadingView()
+          : RefreshIndicator(
+              onRefresh: _loadData,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (widget.shop.imageUrl != null)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.network(
+                        widget.shop.imageUrl!,
+                        height: 200,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          height: 200,
+                          color: AppColors.background,
+                          child: const Icon(Icons.broken_image, size: 48, color: AppColors.textSecondary),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primarySoft,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          widget.shop.category,
+                          style: const TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (widget.shop.description.isNotEmpty) ...[
+                    Text(
+                      widget.shop.description,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  const Divider(),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(Icons.location_on_outlined, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          widget.shop.address.isNotEmpty
+                              ? widget.shop.address
+                              : 'Address not provided',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(Icons.phone_outlined, size: 18),
+                      const SizedBox(width: 8),
+                      Text(
+                        widget.shop.contactNumber.isNotEmpty
+                            ? widget.shop.contactNumber
+                            : 'Contact not provided',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const Spacer(),
+                      if (widget.shop.contactNumber.isNotEmpty)
+                        AppButton(
+                          label: 'Call',
+                          icon: Icons.call,
+                          onPressed: _makeCall,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  _buildMapSection(),
+                  const SizedBox(height: 24),
+                  SectionHeader(
+                    title: 'Products',
+                    actionLabel: _products.isNotEmpty ? 'View all' : null,
+                    onActionTap: _products.isNotEmpty ? () {} : null,
+                  ),
+                  const SizedBox(height: 12),
+                  if (_products.isEmpty)
+                    const EmptyStateCard(
+                      title: 'No products yet',
+                      subtitle: 'This shop has not listed any products.',
+                    )
+                  else
+                    SizedBox(
+                      height: 174,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _products.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 12),
+                        itemBuilder: (_, i) => ProductCard(
+                          product: _products[i],
+                          onTap: () => _onProductTap(_products[i]),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 24),
+                  SectionHeader(title: 'Active Offers'),
+                  const SizedBox(height: 12),
+                  if (_offers.isEmpty)
+                    const EmptyStateCard(
+                      title: 'No active offers',
+                      subtitle: 'Check back later for deals.',
+                    )
+                  else
+                    ..._offers.map(
+                      (offer) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: OfferCard(
+                          offer: offer,
+                          shopId: widget.shop.id,
+                          vendorId: widget.shop.ownerId,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 24),
+                  if (widget.shop.contactNumber.isNotEmpty)
+                    AppButton(
+                      label: 'Enquire about this shop',
+                      icon: Icons.chat_bubble_outline_rounded,
+                      onPressed: () => showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        builder: (_) => EnquirySheet(
+                          shopId: widget.shop.id,
+                          vendorId: widget.shop.ownerId,
+                          customerId: widget.customerId,
+                          shopName: widget.shop.shopName,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
     );
   }
 }

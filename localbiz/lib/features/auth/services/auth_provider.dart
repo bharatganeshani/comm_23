@@ -37,14 +37,26 @@ class AuthProvider extends ChangeNotifier {
         _profile = null;
         _status = AuthStatus.unauthenticated;
         notifyListeners();
-      } else if (event == AuthChangeEvent.signedIn ||
-          event == AuthChangeEvent.tokenRefreshed) {
+      } else if (event == AuthChangeEvent.signedIn) {
         if (data.session != null && _profile == null) {
           final loaded = await _authService.getCurrentProfile();
           if (loaded != null) {
             _profile = loaded;
             _status = AuthStatus.authenticated;
             notifyListeners();
+          }
+        }
+      } else if (event == AuthChangeEvent.tokenRefreshed) {
+        // Only reload profile if user actually changed (different user ID)
+        if (data.session != null) {
+          final currentUserId = data.session!.user.id;
+          if (_profile?.id != currentUserId) {
+            final loaded = await _authService.getCurrentProfile();
+            if (loaded != null) {
+              _profile = loaded;
+              _status = AuthStatus.authenticated;
+              notifyListeners();
+            }
           }
         }
       }

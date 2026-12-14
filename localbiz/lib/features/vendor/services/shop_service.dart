@@ -1,4 +1,6 @@
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/supabase_client.dart';
 import '../../../models/shop_model.dart';
@@ -21,17 +23,33 @@ class ShopService {
     }
   }
 
+  Future<LatLng?> _geocodeAddress(String address) async {
+    try {
+      final geocoding = Geocoding();
+      final locations = await geocoding.locationFromAddress(address);
+      if (locations.isNotEmpty) {
+        final place = locations.first;
+        return LatLng(place.latitude, place.longitude);
+      }
+    } catch (_) {}
+    return null;
+  }
+
   Future<ShopModel> createShop({
     required String ownerId,
     required String shopName,
     required String category,
     String description = '',
     String address = '',
-    double? latitude,
-    double? longitude,
     String contactNumber = '',
     String? imageUrl,
   }) async {
+    // Geocode address to get coordinates
+    LatLng? coordinates;
+    if (address.isNotEmpty) {
+      coordinates = await _geocodeAddress(address);
+    }
+
     try {
       final response = await supabase
           .from('shops')
@@ -41,8 +59,8 @@ class ShopService {
             'category': category,
             'description': description,
             'address': address,
-            'latitude': latitude,
-            'longitude': longitude,
+            'latitude': coordinates?.latitude,
+            'longitude': coordinates?.longitude,
             'contact_number': contactNumber,
             'image_url': imageUrl,
             'is_active': true,
@@ -65,12 +83,16 @@ class ShopService {
     required String category,
     String description = '',
     String address = '',
-    double? latitude,
-    double? longitude,
     String contactNumber = '',
     String? imageUrl,
     bool? isActive,
   }) async {
+    // Geocode address to get coordinates
+    LatLng? coordinates;
+    if (address.isNotEmpty) {
+      coordinates = await _geocodeAddress(address);
+    }
+
     try {
       final response = await supabase
           .from('shops')
@@ -79,8 +101,8 @@ class ShopService {
             'category': category,
             'description': description,
             'address': address,
-            'latitude': latitude,
-            'longitude': longitude,
+            'latitude': coordinates?.latitude,
+            'longitude': coordinates?.longitude,
             'contact_number': contactNumber,
             'image_url': imageUrl,
             if (isActive != null) 'is_active': isActive,
@@ -115,13 +137,13 @@ class ShopService {
     }
   }
 
-  Future<List<ShopModel>> getAllShops({bool onlyActive = true}) async {
+  Future<List<ShopModel>> getAllShops({bool onlyActive = true, int limit = 20}) async {
     try {
       var query = supabase.from('shops').select();
       if (onlyActive) {
         query = query.eq('is_active', true);
       }
-      final response = await query.order('created_at', ascending: false);
+      final response = await query.order('created_at', ascending: false).limit(limit);
 
       return (response as List)
           .map((e) => ShopModel.fromMap(e as Map<String, dynamic>))
@@ -213,6 +235,33 @@ class ShopService {
       return nearby;
     } catch (e) {
       throw Exception('Failed to get nearby shops: $e');
+    }
+  }
+
+  Future<List<ShopModel>> getShopsInBounds({
+    required double south,
+    required double north,
+    required double west,
+    required double east,
+  }) async {
+    try {
+      final response = await supabase
+          .from('shops')
+          .select()
+          .eq('is_active', true)
+          .gte('latitude', south)
+          .lte('latitude', north)
+          .gte('longitude', west)
+          .lte('longitude', east)
+          .limit(100);
+
+      return (response as List)
+          .map((e) => ShopModel.fromMap(e as Map<String, dynamic>))
+          .toList();
+    } on PostgrestException catch (e) {
+      throw Exception('Failed to load shops in bounds: ${e.message}');
+    } catch (e) {
+      throw Exception('Failed to load shops in bounds: $e');
     }
   }
 }
