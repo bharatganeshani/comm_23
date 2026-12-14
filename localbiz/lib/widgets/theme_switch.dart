@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../core/theme/theme_controller.dart';
 
 class ThemeSwitch extends StatelessWidget {
@@ -8,55 +7,29 @@ class ThemeSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ThemeController>(
-      builder: (context, themeController, _) {
-        return PopupMenuButton<ThemeMode>(
-          tooltip: 'Theme',
-          icon: const Icon(Icons.brightness_6_outlined),
-          onSelected: (mode) => themeController.setThemeMode(mode),
-          itemBuilder: (context) => [
-            _buildMenuItem(
-              context,
-              themeController,
-              ThemeMode.light,
-              'Light',
-            ),
-            _buildMenuItem(
-              context,
-              themeController,
-              ThemeMode.dark,
-              'Dark',
-            ),
-            _buildMenuItem(
-              context,
-              themeController,
-              ThemeMode.system,
-              'System',
-            ),
-          ],
-        );
+    final controller = context.watch<ThemeController>();
+    return SegmentedButton<ThemeMode>(
+      segments: const [
+        ButtonSegment<ThemeMode>(
+          value: ThemeMode.light,
+          label: Text('Light'),
+        ),
+        ButtonSegment<ThemeMode>(
+          value: ThemeMode.dark,
+          label: Text('Dark'),
+        ),
+      ],
+      selected: {controller.mode},
+      onSelectionChanged: (set) {
+        controller.setMode(set.first);
       },
-    );
-  }
-
-  PopupMenuEntry<ThemeMode> _buildMenuItem(
-    BuildContext context,
-    ThemeController themeController,
-    ThemeMode mode,
-    String label,
-  ) {
-    final isSelected = themeController.themeMode == mode;
-    return PopupMenuItem<ThemeMode>(
-      value: mode,
-      child: Row(
-        children: [
-          if (isSelected) ...[
-            const Icon(Icons.check, size: 20),
-            const SizedBox(width: 8),
-          ] else
-            const SizedBox(width: 28),
-          Text(label),
-        ],
+      showSelectedIcon: false,
+      style: ButtonStyle(
+        visualDensity: VisualDensity.compact,
+        minimumSize: WidgetStateProperty.all(const Size(80, 32)),
+        textStyle: WidgetStateProperty.all(
+          const TextStyle(fontSize: 12, fontFamily: 'InstrumentSans'),
+        ),
       ),
     );
   }

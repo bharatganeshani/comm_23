@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'palette.dart';
 
 class AppColors {
   // Light mode colors
@@ -13,15 +14,6 @@ class AppColors {
   static const Color success = Color(0xFF16A34A);
   static const Color warning = Color(0xFFD97706);
   static const Color error = Color(0xFFDC2626);
-
-  // Dark mode colors
-  static const Color darkBackground = Color(0xFF0F172A);
-  static const Color darkSurface = Color(0xFF1E293B);
-  static const Color darkSurfaceVariant = Color(0xFF334155);
-  static const Color darkTextPrimary = Color(0xFFF8FAFC);
-  static const Color darkTextSecondary = Color(0xFF94A3B8);
-  static const Color darkBorder = Color(0xFF334155);
-  static const Color darkPrimarySoft = Color(0xFF1E3A5F);
 
   // Backward compatibility aliases for old color names
   static const Color beige = background;
@@ -58,16 +50,16 @@ class AppTheme {
   static ThemeData _buildDarkTheme() {
     return _buildTheme(
       brightness: Brightness.dark,
-      background: AppColors.darkBackground,
-      surface: AppColors.darkSurface,
-      primary: AppColors.primary,
-      secondary: AppColors.darkTextSecondary,
-      border: AppColors.darkBorder,
-      textPrimary: AppColors.darkTextPrimary,
-      textSecondary: AppColors.darkTextSecondary,
-      onPrimary: AppColors.darkTextPrimary,
-      onSurface: AppColors.darkTextPrimary,
-      error: AppColors.error,
+      background: DarkPalette.background,
+      surface: DarkPalette.surface,
+      primary: DarkPalette.primary,
+      secondary: DarkPalette.secondary,
+      border: DarkPalette.border,
+      textPrimary: DarkPalette.text,
+      textSecondary: DarkPalette.secondary,
+      onPrimary: DarkPalette.text,
+      onSurface: DarkPalette.text,
+      error: DarkPalette.primary,
     );
   }
 
@@ -104,24 +96,19 @@ class AppTheme {
       scaffoldBackgroundColor: background,
     );
 
-    final cardBorderRadius = brightness == Brightness.light ? 8.0 : 16.0;
-    final cardBorderWidth = brightness == Brightness.light ? 0.5 : 1.0;
-    final minButtonHeight = brightness == Brightness.light ? 48.0 : 50.0;
-
     return base.copyWith(
       scaffoldBackgroundColor: background,
       appBarTheme: AppBarTheme(
-        backgroundColor: brightness == Brightness.light ? background : AppColors.darkSurface,
-        foregroundColor: brightness == Brightness.light ? textPrimary : AppColors.darkTextPrimary,
+        backgroundColor: background,
+        foregroundColor: textPrimary,
         elevation: 0,
-        scrolledUnderElevation: brightness == Brightness.light ? 0 : 0.5,
+        scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          color: brightness == Brightness.light ? textPrimary : AppColors.darkTextPrimary,
+          color: textPrimary,
           fontSize: 18,
-          fontWeight: brightness == Brightness.light ? FontWeight.w600 : FontWeight.w700,
-          letterSpacing: brightness == Brightness.light ? 0 : -0.2,
-          fontFamily: 'Fraunces',
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.2,
         ),
       ),
       cardTheme: CardThemeData(
@@ -129,8 +116,8 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(cardBorderRadius),
-          side: BorderSide(color: border, width: cardBorderWidth),
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: border, width: 1),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -140,12 +127,10 @@ class AppTheme {
         hintStyle: TextStyle(
           color: textSecondary,
           fontSize: 14,
-          fontFamily: 'InstrumentSans',
         ),
         labelStyle: TextStyle(
           color: textSecondary,
           fontSize: 14,
-          fontFamily: 'InstrumentSans',
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -173,116 +158,70 @@ class AppTheme {
           backgroundColor: primary,
           foregroundColor: onPrimary,
           elevation: 0,
-          minimumSize: Size(double.infinity, minButtonHeight),
+          minimumSize: const Size(double.infinity, 50),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            fontFamily: 'InstrumentSans',
-          ),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: brightness == Brightness.light ? primary : textPrimary,
-          side: BorderSide(color: brightness == Brightness.light ? primary : textPrimary),
-          minimumSize: Size(double.infinity, minButtonHeight),
+          foregroundColor: textPrimary,
+          minimumSize: const Size(double.infinity, 50),
+          side: BorderSide(color: border),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            fontFamily: 'InstrumentSans',
-          ),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: brightness == Brightness.light ? background : AppColors.darkSurface,
-        indicatorColor: brightness == Brightness.light ? Colors.transparent : AppColors.darkPrimarySoft,
+        backgroundColor: surface,
+        indicatorColor: brightness == Brightness.light ? AppColors.primarySoft : DarkPalette.primary,
         elevation: 0,
-        surfaceTintColor: Colors.transparent,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 12,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected
-                ? (brightness == Brightness.light ? primary : AppColors.primary)
-                : secondary,
-            fontFamily: 'InstrumentSans',
+            color: selected ? primary : textSecondary,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
             size: 22,
-            color: selected
-                ? (brightness == Brightness.light ? primary : AppColors.primary)
-                : secondary,
+            color: selected ? primary : textSecondary,
           );
         }),
       ),
       textTheme: base.textTheme.copyWith(
         headlineMedium: TextStyle(
           color: textPrimary,
-          fontSize: brightness == Brightness.light ? 26 : 24,
-          fontWeight: brightness == Brightness.light ? FontWeight.w600 : FontWeight.w700,
-          letterSpacing: brightness == Brightness.light ? 0 : -0.4,
-          fontFamily: 'Fraunces',
-        ),
-        headlineSmall: TextStyle(
-          color: textPrimary,
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          fontFamily: 'Fraunces',
+          fontSize: 24,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.4,
         ),
         titleLarge: TextStyle(
           color: textPrimary,
           fontSize: 18,
-          fontWeight: brightness == Brightness.light ? FontWeight.w600 : FontWeight.w700,
-          letterSpacing: brightness == Brightness.light ? 0 : -0.2,
-          fontFamily: 'Fraunces',
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.2,
         ),
         titleMedium: TextStyle(
           color: textPrimary,
           fontSize: 15,
           fontWeight: FontWeight.w600,
-          fontFamily: 'Fraunces',
         ),
-        bodyLarge: TextStyle(
-          color: textPrimary,
-          fontSize: 15,
-          fontFamily: 'InstrumentSans',
-        ),
+        bodyLarge: TextStyle(color: textPrimary, fontSize: 15),
         bodyMedium: TextStyle(
           color: textSecondary,
           fontSize: 14,
-          fontFamily: 'InstrumentSans',
         ),
         bodySmall: TextStyle(
           color: textSecondary,
           fontSize: 12,
-          fontFamily: 'InstrumentSans',
-        ),
-      ),
-      dividerTheme: DividerThemeData(
-        color: border,
-        thickness: 1,
-        space: 1,
-      ),
-      dialogTheme: DialogThemeData(
-        backgroundColor: surface,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        ),
-      ),
-      bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
       ),
     );
