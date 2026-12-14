@@ -338,10 +338,10 @@ class _ProductsListView extends StatelessWidget {
                   ],
                 ),
               ),
-             );
-           },
-         ),
-       },
-       );
+              );
+          },
+        );
+      },
+    );
    }
 }

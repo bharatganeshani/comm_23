@@ -72,16 +72,4 @@ flutter:
     - assets/fonts/
     - assets/map_style_dark.json
 
-  fonts:
-    - family: Fraunces
-      fonts:
-        - asset: assets/fonts/Fraunces-SemiBold.ttf
-          weight: 600
-    - family: InstrumentSans
-      fonts:
-        - asset: assets/fonts/InstrumentSans-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/InstrumentSans-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/InstrumentSans-SemiBold.ttf
-          weight: 600
+
