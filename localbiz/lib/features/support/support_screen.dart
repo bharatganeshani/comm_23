@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/services/support_service.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../../widgets/chat_bubble.dart';
@@ -60,9 +59,10 @@ class _SupportScreenState extends State<SupportScreen> {
           setState(() => _isLoadingConversation = false);
         }
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(() => _isLoadingConversation = false);
+        _showSnackBar('Failed to load conversation: ${e.toString().replaceFirst('Exception: ', '')}');
       }
     }
   }
@@ -140,75 +140,92 @@ class _SupportScreenState extends State<SupportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Help Assistant')),
-      body: Column(
-        children: [
-          if (_isLoadingConversation)
-            const LinearProgressIndicator(minHeight: 2),
-          Expanded(
-            child: ListView.builder(
-              controller: _scrollController,
-              padding: const EdgeInsets.all(16),
-              itemCount: _messages.length,
-              itemBuilder: (context, index) {
-                final msg = _messages[index];
-                return ChatBubble(
-                  text: msg['content'] as String,
-                  isUser: msg['role'] == 'user',
-                );
-              },
-            ),
-          ),
-          if (_isSending)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
+      appBar: AppBar(
+        title: const Text('Help Assistant'),
+        backgroundColor: colorScheme.surface,
+        foregroundColor: colorScheme.onSurface,
+      ),
+      backgroundColor: colorScheme.surface,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
                 children: [
-                  SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                    itemCount: _messages.length,
+                    itemBuilder: (context, index) {
+                      final msg = _messages[index];
+                      return ChatBubble(
+                        text: msg['content'] as String,
+                        isUser: msg['role'] == 'user',
+                      );
+                    },
                   ),
-                  const SizedBox(width: 12),
-                  Text('Thinking...', style: TextStyle(color: AppColors.textSecondary)),
+                  if (_isLoadingConversation && _messages.length <= 1)
+                    Positioned(
+                      top: 16,
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(colorScheme.primary),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: AppTextField(
-                    controller: _messageController,
-                    label: '',
-                    hint: 'Ask about shops, products, offers...',
-                    prefixIcon: Icons.chat_bubble_outline_rounded,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _sendMessage(),
-                    keyboardType: TextInputType.text,
-                    maxLength: 500,
-                    maxLines: 3,
-                    minLines: 1,
-                    suffixIcon: _isSending ? null : IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () => _messageController.clear(),
+            Padding(
+              padding: EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 8,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: AppTextField(
+                      controller: _messageController,
+                      label: '',
+                      hint: 'Ask about shops, products, offers...',
+                      prefixIcon: Icons.chat_bubble_outline_rounded,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _sendMessage(),
+                      keyboardType: TextInputType.text,
+                      maxLength: 500,
+                      maxLines: 3,
+                      minLines: 1,
+                      suffixIcon: _isSending ? null : IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () => _messageController.clear(),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                AppButton(
-                  label: 'Send',
-                  icon: Icons.send_rounded,
-                  onPressed: _isSending ? null : _sendMessage,
-                  isLoading: _isSending,
-                ),
-              ],
+                  const SizedBox(width: 12),
+                  AppButton(
+                    label: 'Send',
+                    icon: Icons.send_rounded,
+                    onPressed: _isSending ? null : _sendMessage,
+                    isLoading: _isSending,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

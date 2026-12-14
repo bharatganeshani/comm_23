@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/theme/app_theme.dart';
-
 class ChatBubble extends StatelessWidget {
   const ChatBubble({
     super.key,
@@ -14,6 +12,16 @@ class ChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    final userBubbleColor = colorScheme.primary;
+    final userTextColor = colorScheme.onPrimary;
+    final assistantBubbleColor = colorScheme.surface;
+    final assistantTextColor = colorScheme.onSurface;
+    final assistantBorderColor = colorScheme.outline;
+    final avatarBgColor = colorScheme.primaryContainer;
+    final avatarIconColor = colorScheme.onPrimaryContainer;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
@@ -23,11 +31,11 @@ class ChatBubble extends StatelessWidget {
           if (!isUser) ...[
             CircleAvatar(
               radius: 16,
-              backgroundColor: AppColors.primarySoft,
-              child: const Icon(
+              backgroundColor: avatarBgColor,
+              child: Icon(
                 Icons.smart_toy,
                 size: 16,
-                color: AppColors.primary,
+                color: avatarIconColor,
               ),
             ),
             const SizedBox(width: 8),
@@ -36,9 +44,9 @@ class ChatBubble extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: isUser ? AppColors.primary : AppColors.surface,
+                color: isUser ? userBubbleColor : assistantBubbleColor,
                 border: Border.all(
-                  color: isUser ? AppColors.primary : AppColors.border,
+                  color: isUser ? userBubbleColor : assistantBorderColor,
                   width: 1,
                 ),
                 borderRadius: BorderRadius.circular(12),
@@ -46,7 +54,7 @@ class ChatBubble extends StatelessWidget {
               child: Text(
                 text,
                 style: TextStyle(
-                  color: isUser ? Colors.white : AppColors.textPrimary,
+                  color: isUser ? userTextColor : assistantTextColor,
                   fontSize: 14,
                 ),
               ),
@@ -56,11 +64,11 @@ class ChatBubble extends StatelessWidget {
             const SizedBox(width: 8),
             CircleAvatar(
               radius: 16,
-              backgroundColor: AppColors.primarySoft,
-              child: const Icon(
+              backgroundColor: avatarBgColor,
+              child: Icon(
                 Icons.person,
                 size: 16,
-                color: AppColors.primary,
+                color: avatarIconColor,
               ),
             ),
           ],
