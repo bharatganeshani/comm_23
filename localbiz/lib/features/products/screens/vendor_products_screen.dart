@@ -433,10 +433,19 @@ class _ProductsListView extends StatelessWidget {
                   ],
                 ),
               ),
+<<<<<<< HEAD
             );
+=======
+              );
+>>>>>>> origin/feature/dark-swap
           },
         );
       },
     );
+<<<<<<< HEAD
   }
 }
+=======
+   }
+}
+>>>>>>> origin/feature/dark-swap
