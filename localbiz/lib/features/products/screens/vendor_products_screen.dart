@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/utils/formatters.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../features/products/services/product_service.dart';
 import '../../../features/products/screens/product_form_screen.dart';
 import '../../../features/vendor/screens/create_edit_shop_screen.dart';
@@ -47,11 +49,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
 
   Future<void> _navigateToAddProduct() async {
     final result = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => ProductFormScreen(
-          shopId: _shop!.id,
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => ProductFormScreen(shopId: _shop!.id)),
     );
     if (result == true && mounted) {
       // Stream will auto-refresh
@@ -61,7 +59,8 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
   Future<void> _navigateToCreateEditShop() async {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => CreateEditShopScreen(profile: widget.profile, shop: _shop),
+        builder: (_) =>
+            CreateEditShopScreen(profile: widget.profile, shop: _shop),
       ),
     );
     if (result == true) {
@@ -72,10 +71,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
   Future<void> _navigateToEditProduct(ProductModel product) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => ProductFormScreen(
-          shopId: _shop!.id,
-          product: product,
-        ),
+        builder: (_) => ProductFormScreen(shopId: _shop!.id, product: product),
       ),
     );
   }
@@ -88,17 +84,17 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
         title: Text(
           'Delete product',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontFamily: 'Fraunces',
-                fontWeight: FontWeight.w600,
-                color: cs.onSurface,
-              ),
+            fontFamily: 'Fraunces',
+            fontWeight: FontWeight.w600,
+            color: cs.onSurface,
+          ),
         ),
         content: Text(
           'Are you sure you want to delete ${product.productName}?',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: cs.onSurfaceVariant,
-                fontFamily: 'InstrumentSans',
-              ),
+            color: cs.onSurfaceVariant,
+            fontFamily: 'InstrumentSans',
+          ),
         ),
         actions: [
           TextButton(
@@ -141,7 +137,10 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
     }
   }
 
-  Future<void> _toggleAvailability(ProductModel product, bool isAvailable) async {
+  Future<void> _toggleAvailability(
+    ProductModel product,
+    bool isAvailable,
+  ) async {
     try {
       await _productService.setAvailability(
         productId: product.id,
@@ -216,10 +215,10 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
         title: Text(
           'Products',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontFamily: 'Fraunces',
-                fontWeight: FontWeight.w600,
-                color: cs.onSurface,
-              ),
+            fontFamily: 'Fraunces',
+            fontWeight: FontWeight.w600,
+            color: cs.onSurface,
+          ),
         ),
         actions: [
           IconButton(
@@ -232,26 +231,29 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
       body: _isLoadingShop
           ? const LoadingView(message: 'Loading shop...')
           : _shop == null
-              ? EmptyStateCard(
-                  title: 'No shop yet',
-                  subtitle: 'Create a shop first to start adding products.',
-                  actionLabel: 'Create shop',
-                  onAction: () {
-                    Navigator.of(context)
-                        .push(
-                          MaterialPageRoute(
-                            builder: (_) => CreateEditShopScreen(profile: widget.profile),
-                          ),
-                        )
-                        .then((_) => _loadShop());
-                  },
-                )
-              : _ProductsListView(
-                  productService: _productService,
-                  shopId: _shop!.id,
-                  onNavigateToEdit: _navigateToEditProduct,
-                  onDelete: _deleteProduct,
-                ),
+          ? EmptyStateCard(
+              title: 'No shop yet',
+              subtitle: 'Create a shop first to start adding products.',
+              actionLabel: 'Create shop',
+              onAction: () {
+                Navigator.of(context)
+                    .push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            CreateEditShopScreen(profile: widget.profile),
+                      ),
+                    )
+                    .then((_) => _loadShop());
+              },
+            )
+          : _ProductsListView(
+              productService: _productService,
+              shopId: _shop!.id,
+              onNavigateToEdit: _navigateToEditProduct,
+              onDelete: _deleteProduct,
+              onToggleAvailability: _toggleAvailability,
+              onTogglePopular: _togglePopular,
+            ),
     );
   }
 }
@@ -351,12 +353,17 @@ class _ProductsListView extends StatelessWidget {
             return Card(
               child: ListTile(
                 leading: _buildProductImage(context, product),
-                title: Text(
-                  product.productName,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontFamily: 'Fraunces',
-                        fontWeight: FontWeight.w600,
-                        color: cs.onSurface,
+                title: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        product.productName,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              fontFamily: 'Fraunces',
+                              fontWeight: FontWeight.w600,
+                              color: cs.onSurface,
+                            ),
                       ),
                     ),
                     if (product.isPopular)
@@ -366,7 +373,7 @@ class _ProductsListView extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primary,
+                          color: cs.primary,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Text(
@@ -383,38 +390,29 @@ class _ProductsListView extends StatelessWidget {
                 subtitle: Text(
                   '${AppFormatters.formatPrice(product.price)} • ${product.category}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        fontFamily: 'InstrumentSans',
-                      ),
+                    color: cs.onSurfaceVariant,
+                    fontFamily: 'InstrumentSans',
+                  ),
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Switch(
                       value: product.isAvailable,
-                      onChanged: (val) async {
-                        try {
-                          await productService.updateProduct(
-                            productId: product.id,
-                            shopId: shopId,
-                            productName: product.productName,
-                            price: product.price,
-                            category: product.category,
-                            description: product.description,
-                            imageUrl: product.imageUrl,
-                            isAvailable: val,
-                          );
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Failed to update: $e'),
-                                backgroundColor: cs.error,
-                              ),
-                            );
-                          }
-                        }
-                      },
+                      onChanged: (val) => onToggleAvailability(product, val),
+                    ),
+                    IconButton(
+                      icon: Icon(
+                        product.isPopular ? Icons.star : Icons.star_border,
+                        color: product.isPopular
+                            ? cs.primary
+                            : cs.onSurfaceVariant,
+                      ),
+                      onPressed: () =>
+                          onTogglePopular(product, !product.isPopular),
+                      tooltip: product.isPopular
+                          ? 'Remove popular status'
+                          : 'Mark as popular',
                     ),
                     IconButton(
                       icon: Icon(Icons.edit_outlined, color: cs.onSurface),
