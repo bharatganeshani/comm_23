@@ -298,14 +298,6 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
             onTap: () => setState(() => _tabIndex = 2),
           ),
           const SizedBox(height: 10),
-          VendorActionTile(
-            icon: Icons.help_outline_rounded,
-            title: 'Help assistant',
-            subtitle: 'Ask about managing your shop',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SupportScreen()),
-            ),
-          ),
           const SizedBox(height: 22),
           SectionHeader(
             title: 'Analytics overview',

@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../features/auth/services/auth_provider.dart';
-import '../../features/support/support_screen.dart';
 import '../../models/user_profile.dart';
 import 'app_button.dart';
 
@@ -132,15 +131,6 @@ class ProfileTab extends StatelessWidget {
                 subtitle: Text(profile.role.label),
               ),
             ],
-          ),
-        ),
-        const SizedBox(height: 24),
-        AppButton(
-          label: 'Help',
-          outlined: true,
-          icon: Icons.help_outline_rounded,
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const SupportScreen()),
           ),
         ),
         const SizedBox(height: 12),

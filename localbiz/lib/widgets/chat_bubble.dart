@@ -36,11 +36,12 @@ class ChatBubble extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: isUser ? AppColors.primary : AppColors.background,
-                borderRadius: BorderRadius.circular(16).copyWith(
-                  bottomLeft: isUser ? const Radius.circular(16) : const Radius.circular(4),
-                  bottomRight: isUser ? const Radius.circular(4) : const Radius.circular(16),
+                color: isUser ? AppColors.primary : AppColors.surface,
+                border: Border.all(
+                  color: isUser ? AppColors.primary : AppColors.border,
+                  width: 1,
                 ),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 text,

@@ -13,6 +13,9 @@ class AppTextField extends StatefulWidget {
     this.textInputAction,
     this.onSubmitted,
     this.maxLength,
+    this.maxLines,
+    this.minLines,
+    this.suffixIcon,
   });
 
   final TextEditingController controller;
@@ -25,6 +28,9 @@ class AppTextField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
   final int? maxLength;
+  final int? maxLines;
+  final int? minLines;
+  final Widget? suffixIcon;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -54,6 +60,8 @@ class _AppTextFieldState extends State<AppTextField> {
           textInputAction: widget.textInputAction,
           onFieldSubmitted: widget.onSubmitted,
           maxLength: widget.maxLength,
+          maxLines: widget.maxLines,
+          minLines: widget.minLines,
           decoration: InputDecoration(
             hintText: widget.hint,
             prefixIcon: widget.prefixIcon != null
@@ -69,7 +77,7 @@ class _AppTextFieldState extends State<AppTextField> {
                       size: 20,
                     ),
                   )
-                : null,
+                : widget.suffixIcon,
           ),
         ),
       ],

@@ -23,7 +23,7 @@ class _SupportScreenState extends State<SupportScreen> {
   List<Map<String, dynamic>> _messages = [];
   String? _conversationId;
   bool _isSending = false;
-  bool _ticketCreated = false;
+  bool _isLoadingConversation = true;
 
   static const String _welcomeMessage =
       'Hi. Ask me how to use LocalBiz, or about shops and products near you. I answer from the app\'s data only.';
@@ -51,11 +51,20 @@ class _SupportScreenState extends State<SupportScreen> {
         final allMessages = await _supportService.loadMessages(_conversationId!);
         if (mounted) {
           setState(() {
-            _messages = allMessages.take(20).toList();
+            _messages.addAll(allMessages);
+            _isLoadingConversation = false;
           });
         }
+      } else {
+        if (mounted) {
+          setState(() => _isLoadingConversation = false);
+        }
       }
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isLoadingConversation = false);
+      }
+    }
   }
 
   Future<void> _sendMessage() async {
@@ -70,9 +79,7 @@ class _SupportScreenState extends State<SupportScreen> {
     _scrollToBottom();
 
     try {
-      final result = await _supportService
-          .sendMessage(text, _conversationId)
-          .timeout(const Duration(seconds: 20));
+      final result = await _supportService.sendMessage(text, _conversationId);
       _conversationId = result.conversationId;
       if (mounted) {
         setState(() {
@@ -81,7 +88,7 @@ class _SupportScreenState extends State<SupportScreen> {
         });
         _scrollToBottom();
       }
-    } on TimeoutException catch (_) {
+    } on TimeoutException {
       if (mounted) {
         setState(() {
           _messages.add({
@@ -92,20 +99,11 @@ class _SupportScreenState extends State<SupportScreen> {
           _isSending = false;
         });
         _scrollToBottom();
+        _showSnackBar('The help assistant took too long. Try again.');
       }
-    } catch (e) {
+    } on Exception catch (e) {
       if (mounted) {
-        String errorMessage;
-        final errorStr = e.toString().toLowerCase();
-        if (errorStr.contains('not signed in') || errorStr.contains('unauthorized')) {
-          errorMessage = 'You need to sign in to use the help assistant.';
-        } else if (errorStr.contains('limit')) {
-          errorMessage = "You've reached the rate limit. Try again later.";
-        } else if (errorStr.contains('network') || errorStr.contains('connection')) {
-          errorMessage = 'Network error. Check your connection and try again.';
-        } else {
-          errorMessage = 'The help assistant is unavailable right now.';
-        }
+        String errorMessage = e.toString().replaceFirst('Exception: ', '');
         setState(() {
           _messages.add({
             'role': 'assistant',
@@ -115,7 +113,16 @@ class _SupportScreenState extends State<SupportScreen> {
           _isSending = false;
         });
         _scrollToBottom();
+        _showSnackBar(errorMessage);
       }
+    }
+  }
+
+  void _showSnackBar(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
     }
   }
 
@@ -131,50 +138,14 @@ class _SupportScreenState extends State<SupportScreen> {
     });
   }
 
-  Future<void> _createTicket() async {
-    if (_ticketCreated) return;
-    if (_messages.length < 2) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Start a conversation first')),
-      );
-      return;
-    }
-
-    setState(() => _ticketCreated = true);
-
-    try {
-      final summary = _supportService.buildTicketSummary(_messages);
-      await _supportService.createTicket(summary, _conversationId);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Your message was sent to the team. We\'ll reply soon.')),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to create ticket: $e')),
-        );
-        setState(() => _ticketCreated = false);
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Help Assistant'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.contact_support_outlined),
-            onPressed: _ticketCreated ? null : _createTicket,
-            tooltip: 'Contact the team',
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Help Assistant')),
       body: Column(
         children: [
+          if (_isLoadingConversation)
+            const LinearProgressIndicator(minHeight: 2),
           Expanded(
             child: ListView.builder(
               controller: _scrollController,
@@ -190,8 +161,8 @@ class _SupportScreenState extends State<SupportScreen> {
             ),
           ),
           if (_isSending)
-            const Padding(
-              padding: EdgeInsets.all(16),
+            Padding(
+              padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
                   SizedBox(
@@ -199,7 +170,7 @@ class _SupportScreenState extends State<SupportScreen> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
-                  SizedBox(width: 12),
+                  const SizedBox(width: 12),
                   Text('Thinking...', style: TextStyle(color: AppColors.textSecondary)),
                 ],
               ),
@@ -219,6 +190,12 @@ class _SupportScreenState extends State<SupportScreen> {
                     onSubmitted: (_) => _sendMessage(),
                     keyboardType: TextInputType.text,
                     maxLength: 500,
+                    maxLines: 3,
+                    minLines: 1,
+                    suffixIcon: _isSending ? null : IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () => _messageController.clear(),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),

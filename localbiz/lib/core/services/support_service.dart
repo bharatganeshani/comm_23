@@ -1,21 +1,35 @@
+import 'dart:async';
+
 import '../services/supabase_client.dart' show supabase;
+
+class SupportReply {
+  const SupportReply({required this.conversationId, required this.reply});
+
+  final String conversationId;
+  final String reply;
+}
 
 class SupportService {
   SupportService._();
   static final SupportService instance = SupportService._();
 
-  Future<({String conversationId, String reply})> sendMessage(
-    String message,
-    String? conversationId,
-  ) async {
+  Future<SupportReply> sendMessage(String message, String? conversationId) async {
     try {
-      final response = await supabase.functions.invoke(
-        'support-agent',
-        body: {'message': message, 'conversationId': conversationId}..removeWhere((_, v) => v == null),
-      );
+      final response = await supabase.functions
+          .invoke(
+            'support-agent',
+            body: {'message': message, 'conversationId': conversationId}..removeWhere((_, v) => v == null),
+          )
+          .timeout(const Duration(seconds: 20));
 
+      if (response.status == 401) {
+        throw Exception('Please sign in again.');
+      }
       if (response.status == 429) {
-        throw Exception("You've reached today's limit.");
+        throw Exception("You have reached today's limit. Try again tomorrow.");
+      }
+      if (response.status == 404) {
+        throw Exception('The help assistant is not set up yet.');
       }
 
       final data = response.data as Map<String, dynamic>?;
@@ -23,16 +37,29 @@ class SupportService {
         throw Exception('Invalid response from assistant');
       }
 
-      return (conversationId: data['conversationId'] as String, reply: data['reply'] as String);
+      return SupportReply(
+        conversationId: data['conversationId'] as String,
+        reply: data['reply'] as String,
+      );
+    } on TimeoutException {
+      throw Exception('The help assistant took too long. Try again.');
     } on Exception catch (e) {
-      if (e.toString().contains('limit')) {
-        throw Exception("You've reached today's limit.");
+      final errorStr = e.toString().toLowerCase();
+      if (errorStr.contains('not signed in') || errorStr.contains('unauthorized') || errorStr.contains('401')) {
+        throw Exception('Please sign in again.');
       }
-      if (e.toString().contains('network') || e.toString().contains('connection')) {
+      if (errorStr.contains('limit') || errorStr.contains('429')) {
+        throw Exception("You have reached today's limit. Try again tomorrow.");
+      }
+      if (errorStr.contains('not set up') || errorStr.contains('404')) {
+        throw Exception('The help assistant is not set up yet.');
+      }
+      if (errorStr.contains('socket') || errorStr.contains('network') || errorStr.contains('connection')) {
         throw Exception('Check your internet connection and try again.');
       }
-      throw Exception('The help assistant is unavailable right now.');
-    } catch (_) {
+      if (errorStr.contains('timeout')) {
+        throw Exception('The help assistant took too long. Try again.');
+      }
       throw Exception('The help assistant is unavailable right now.');
     }
   }
@@ -46,7 +73,8 @@ class SupportService {
         .select('id, role, content, created_at')
         .eq('conversation_id', conversationId)
         .eq('user_id', userId)
-        .order('created_at', ascending: true);
+        .order('created_at', ascending: true)
+        .limit(20);
 
     return (response as List).cast<Map<String, dynamic>>();
   }
