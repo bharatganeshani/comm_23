@@ -13,6 +13,7 @@ import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../widgets/vendor_stat_card.dart';
 import '../../../widgets/theme_switch.dart';
+import '../../../shared/widgets/profile_tab.dart';
 
 class VendorDashboardScreen extends StatefulWidget {
   const VendorDashboardScreen({super.key, required this.profile});
@@ -25,6 +26,7 @@ class VendorDashboardScreen extends StatefulWidget {
 
 class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
   int _tabIndex = 0;
+  int _catalogueSubIndex = 0;
   bool _isLoading = true;
   ShopModel? _shop;
   int _shopViews = 0;
@@ -39,18 +41,54 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    _pages = [
+      _pages = [
       _buildDashboardTabPlaceholder(),
-      VendorProductsScreen(profile: widget.profile),
-      VendorOffersScreen(profile: widget.profile),
+      _buildCatalogueTab(),
       const VendorEnquiriesScreen(),
       const AnalyticsScreen(),
+      ProfileTab(profile: widget.profile),
     ];
     _loadVendorOverview();
   }
 
   Widget _buildDashboardTabPlaceholder() {
     return const SizedBox.shrink();
+  }
+
+  Widget _buildCatalogueTab() {
+    return DefaultTabController(
+      length: 2,
+      child: Column(
+        children: [
+          SegmentedButton<int>(
+            segments: const [
+              ButtonSegment<int>(
+                value: 0,
+                label: Text('Products'),
+                icon: Icon(Icons.inventory_2_outlined),
+              ),
+              ButtonSegment<int>(
+                value: 1,
+                label: Text('Offers'),
+                icon: Icon(Icons.local_offer_outlined),
+              ),
+            ],
+            selected: {_catalogueSubIndex},
+            onSelectionChanged: (set) => setState(() => _catalogueSubIndex = set.first),
+            multiSelectionEnabled: false,
+          ),
+          Expanded(
+            child: IndexedStack(
+              index: _catalogueSubIndex,
+              children: [
+                VendorProductsScreen(profile: widget.profile),
+                VendorOffersScreen(profile: widget.profile),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _loadVendorOverview() async {
@@ -70,12 +108,6 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
             .from('interactions')
             .select('event_type')
             .eq('shop_id', shop.id);
-
-        // _products and _offers are tracked but not used in UI
-        // ignore: unused_local_variable
-        final _products = (productRows as List).length;
-        // ignore: unused_local_variable
-        final _offers = (offerRows as List).length;
 
         for (final row in interactionRows as List) {
           final eventType = row['event_type'] as String;
@@ -121,7 +153,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
   Future<void> _navigateToCreateEditShop() async {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => CreateEditShopScreen(shop: _shop),
+        builder: (_) => CreateEditShopScreen(profile: widget.profile, shop: _shop),
       ),
     );
     if (result == true) {
@@ -134,7 +166,6 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
     final firstName = widget.profile.fullName.trim().split(' ').first;
     final displayName = firstName.isNotEmpty ? firstName : 'Vendor';
 
-    // Update the dashboard tab with current display name
     _pages[0] = _buildDashboardTab(displayName);
 
     return Scaffold(
@@ -181,14 +212,9 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
               label: 'Shop',
             ),
             NavigationDestination(
-              icon: Icon(Icons.inventory_2_outlined),
-              selectedIcon: Icon(Icons.inventory_2_rounded),
-              label: 'Products',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.local_offer_outlined),
-              selectedIcon: Icon(Icons.local_offer_rounded),
-              label: 'Offers',
+              icon: Icon(Icons.category_outlined),
+              selectedIcon: Icon(Icons.category_rounded),
+              label: 'Catalogue',
             ),
             NavigationDestination(
               icon: Icon(Icons.chat_bubble_outline_rounded),
@@ -199,6 +225,11 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
               icon: Icon(Icons.analytics_outlined),
               selectedIcon: Icon(Icons.analytics_rounded),
               label: 'Analytics',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline_rounded),
+              selectedIcon: Icon(Icons.person_rounded),
+              label: 'Profile',
             ),
           ],
         ),
@@ -288,11 +319,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                 const SizedBox(height: 14),
                 ElevatedButton.icon(
                   onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => VendorProductsScreen(profile: widget.profile),
-                      ),
-                    );
+                    setState(() => _tabIndex = 1);
                   },
                   icon: const Icon(Icons.add_rounded, size: 18),
                   label: const Text('Add product'),
@@ -337,40 +364,40 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: Theme.of(context).colorScheme.outline, width: 0.5),
             ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Enquiry rate',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontFamily: 'InstrumentSans',
+                      ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  conversionRate != null
+                      ? '${conversionRate.toStringAsFixed(1)}% of shop views'
+                      : 'No views yet',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontFamily: 'Fraunces',
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontSize: 22,
+                      ),
+                ),
+                if (conversionRate != null) ...[
+                  const SizedBox(height: 4),
                   Text(
-                    'Enquiry rate',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    '$_enquiries enquiries / $_shopViews shop views',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontFamily: 'InstrumentSans',
                         ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    conversionRate != null
-                        ? '${conversionRate.toStringAsFixed(1)}% of shop views'
-                        : 'No views yet',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontFamily: 'Fraunces',
-                          fontWeight: FontWeight.w600,
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontSize: 22,
-                        ),
-                  ),
-                  if (conversionRate != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      '$_enquiries enquiries / $_shopViews shop views',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            fontFamily: 'InstrumentSans',
-                          ),
-                    ),
-                  ],
                 ],
-              ),
+              ],
+            ),
           ),
           const SizedBox(height: 22),
           const SectionHeader(title: 'Recent activity'),
