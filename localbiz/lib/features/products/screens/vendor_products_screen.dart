@@ -141,6 +141,72 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
     }
   }
 
+  Future<void> _toggleAvailability(ProductModel product, bool isAvailable) async {
+    try {
+      await _productService.setAvailability(
+        productId: product.id,
+        shopId: _shop!.id,
+        isAvailable: isAvailable,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isAvailable
+                  ? '${product.productName} is now available'
+                  : '${product.productName} is now unavailable',
+            ),
+            backgroundColor: AppColors.success,
+          ),
+        );
+        setState(() {});
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to update availability: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+        setState(() {}); // Reset the switch
+      }
+    }
+  }
+
+  Future<void> _togglePopular(ProductModel product, bool isPopular) async {
+    try {
+      await _productService.setPopular(
+        productId: product.id,
+        shopId: _shop!.id,
+        isPopular: isPopular,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isPopular
+                  ? '${product.productName} marked as popular'
+                  : '${product.productName} removed from popular',
+            ),
+            backgroundColor: AppColors.success,
+          ),
+        );
+        setState(() {});
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to update popular status: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+        setState(() {}); // Reset the switch
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -196,12 +262,16 @@ class _ProductsListView extends StatelessWidget {
     required this.shopId,
     required this.onNavigateToEdit,
     required this.onDelete,
+    required this.onToggleAvailability,
+    required this.onTogglePopular,
   });
 
   final ProductService productService;
   final String shopId;
   final void Function(ProductModel) onNavigateToEdit;
   final void Function(ProductModel) onDelete;
+  final void Function(ProductModel, bool) onToggleAvailability;
+  final void Function(ProductModel, bool) onTogglePopular;
 
   Widget _buildLoadingWidget() {
     return const SizedBox(
@@ -252,7 +322,7 @@ class _ProductsListView extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return StreamBuilder<List<ProductModel>>(
-      stream: productService.productsForShop(shopId),
+      stream: productService.getProductsForShop(shopId),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const LoadingView();
@@ -288,6 +358,27 @@ class _ProductsListView extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                         color: cs.onSurface,
                       ),
+                    ),
+                    if (product.isPopular)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Text(
+                          'Popular',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 subtitle: Text(
                   '${AppFormatters.formatPrice(product.price)} • ${product.category}',

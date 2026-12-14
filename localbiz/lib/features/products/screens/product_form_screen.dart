@@ -45,6 +45,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   String? _imageUrl;
   XFile? _pickedImage;
   bool _isAvailable = true;
+  bool _isPopular = false;
   bool _isSaving = false;
 
   @override
@@ -57,6 +58,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       _categoryController.text = widget.product!.category;
       _imageUrl = widget.product!.imageUrl;
       _isAvailable = widget.product!.isAvailable;
+      _isPopular = widget.product!.isPopular;
     }
   }
 
@@ -117,7 +119,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       final price = double.parse(_priceController.text.trim());
 
       if (widget.product == null) {
-        await productService.addProduct(
+        await productService.createProduct(
           shopId: widget.shopId,
           productName: _nameController.text.trim(),
           description: _descriptionController.text.trim(),
@@ -125,6 +127,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           category: _categoryController.text,
           imageUrl: finalImageUrl,
           isAvailable: _isAvailable,
+          isPopular: _isPopular,
         );
       } else {
         await productService.updateProduct(
@@ -136,6 +139,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           category: _categoryController.text,
           imageUrl: finalImageUrl,
           isAvailable: _isAvailable,
+          isPopular: _isPopular,
         );
       }
 
@@ -298,7 +302,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   setState(() => _categoryController.text = val);
                 }
               },
-              validator: (v) => AppValidators.requiredField(v, 'Category'),
             ),
             const SizedBox(height: 16),
             SwitchListTile(
@@ -314,6 +317,15 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               onChanged: _isSaving ? null : (val) => setState(() => _isAvailable = val),
               contentPadding: EdgeInsets.zero,
               activeColor: cs.primary,
+            ),
+            const SizedBox(height: 16),
+            SwitchListTile(
+              title: const Text('Popular'),
+              subtitle: const Text('Mark as popular product'),
+              value: _isPopular,
+              onChanged: (val) => setState(() => _isPopular = val),
+              contentPadding: EdgeInsets.zero,
+              activeThumbColor: AppColors.primary,
             ),
             const SizedBox(height: 24),
             AppButton(

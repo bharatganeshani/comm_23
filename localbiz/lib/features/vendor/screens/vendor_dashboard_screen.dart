@@ -7,6 +7,7 @@ import '../../../features/products/screens/vendor_products_screen.dart';
 import '../../../features/offers/screens/vendor_offers_screen.dart';
 import '../../../features/enquiries/screens/vendor_enquiries_screen.dart';
 import '../../../features/support/support_screen.dart';
+import '../../../shared/widgets/app_button.dart';
 import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
 import '../../../shared/widgets/empty_state_card.dart';

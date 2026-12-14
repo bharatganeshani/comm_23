@@ -3,7 +3,7 @@ import '../../../core/services/supabase_client.dart';
 import '../../../models/product_model.dart';
 
 class ProductService {
-  Stream<List<ProductModel>> productsForShop(String shopId) {
+  Stream<List<ProductModel>> getProductsForShop(String shopId) {
     return supabase
         .from('products')
         .stream(primaryKey: ['id'])
@@ -14,14 +14,15 @@ class ProductService {
             .toList());
   }
 
-  Future<ProductModel> addProduct({
+  Future<ProductModel> createProduct({
     required String shopId,
     required String productName,
     required double price,
-    required String category,
+    String category = '',
     String description = '',
     String? imageUrl,
     bool isAvailable = true,
+    bool isPopular = false,
   }) async {
     try {
       final response = await supabase
@@ -34,15 +35,16 @@ class ProductService {
             'description': description,
             'image_url': imageUrl,
             'is_available': isAvailable,
+            'is_popular': isPopular,
           })
           .select()
           .single();
 
       return ProductModel.fromMap(response);
     } on PostgrestException catch (e) {
-      throw Exception('Failed to add product: ${e.message}');
+      throw Exception('Failed to create product: ${e.message}');
     } catch (e) {
-      throw Exception('Failed to add product: $e');
+      throw Exception('Failed to create product: $e');
     }
   }
 
@@ -51,10 +53,11 @@ class ProductService {
     required String shopId,
     required String productName,
     required double price,
-    required String category,
+    String category = '',
     String description = '',
     String? imageUrl,
     bool? isAvailable,
+    bool? isPopular,
   }) async {
     try {
       final response = await supabase
@@ -66,6 +69,7 @@ class ProductService {
             'description': description,
             'image_url': imageUrl,
             if (isAvailable != null) 'is_available': isAvailable,
+            if (isPopular != null) 'is_popular': isPopular,
           })
           .eq('id', productId)
           .eq('shop_id', shopId)
@@ -94,6 +98,42 @@ class ProductService {
       throw Exception('Failed to delete product: ${e.message}');
     } catch (e) {
       throw Exception('Failed to delete product: $e');
+    }
+  }
+
+  Future<void> setAvailability({
+    required String productId,
+    required String shopId,
+    required bool isAvailable,
+  }) async {
+    try {
+      await supabase
+          .from('products')
+          .update({'is_available': isAvailable})
+          .eq('id', productId)
+          .eq('shop_id', shopId);
+    } on PostgrestException catch (e) {
+      throw Exception('Failed to update availability: ${e.message}');
+    } catch (e) {
+      throw Exception('Failed to update availability: $e');
+    }
+  }
+
+  Future<void> setPopular({
+    required String productId,
+    required String shopId,
+    required bool isPopular,
+  }) async {
+    try {
+      await supabase
+          .from('products')
+          .update({'is_popular': isPopular})
+          .eq('id', productId)
+          .eq('shop_id', shopId);
+    } on PostgrestException catch (e) {
+      throw Exception('Failed to update popular status: ${e.message}');
+    } catch (e) {
+      throw Exception('Failed to update popular status: $e');
     }
   }
 
