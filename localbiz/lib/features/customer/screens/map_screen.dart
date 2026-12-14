@@ -443,7 +443,7 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
+                      color: colorScheme.shadow.withValues(alpha: 0.08),
                       blurRadius: 12,
                       offset: const Offset(0, -2),
                     ),
