@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../../../core/services/supabase_client.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../features/analytics/screens/analytics_screen.dart';
 import '../../../features/vendor/screens/create_edit_shop_screen.dart';
 import '../../../features/vendor/services/shop_service.dart';
@@ -11,7 +10,6 @@ import '../../../features/support/support_screen.dart';
 import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
 import '../../../shared/widgets/empty_state_card.dart';
-import '../../../shared/widgets/profile_tab.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../widgets/vendor_stat_card.dart';
 import '../../../widgets/theme_switch.dart';
@@ -47,7 +45,6 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
       VendorOffersScreen(profile: widget.profile),
       const VendorEnquiriesScreen(),
       const AnalyticsScreen(),
-      ProfileTab(profile: widget.profile),
     ];
     _loadVendorOverview();
   }
@@ -158,7 +155,11 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
             ),
             tooltip: 'Help',
           ),
-          const ThemeSwitch(),
+          const SizedBox(width: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 160),
+            child: const ThemeSwitch(),
+          ),
         ],
       ),
       body: IndexedStack(index: _tabIndex, children: _pages),
@@ -199,11 +200,6 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
               selectedIcon: Icon(Icons.analytics_rounded),
               label: 'Analytics',
             ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline_rounded),
-              selectedIcon: Icon(Icons.person_rounded),
-              label: 'Profile',
-            ),
           ],
         ),
       ),
@@ -216,21 +212,21 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
     return RefreshIndicator(
       onRefresh: _loadVendorOverview,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 80),
         children: [
           Text(
             'Welcome, $displayName',
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontFamily: 'Fraunces',
                   fontWeight: FontWeight.w600,
-                  color: AppColors.navy,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
           ),
           const SizedBox(height: 4),
           Text(
             'Manage your shop, products, offers, and customer enquiries.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.slateText,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontFamily: 'InstrumentSans',
                 ),
           ),
@@ -238,7 +234,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
           const SectionHeader(title: 'Shop summary'),
           const SizedBox(height: 10),
           if (_isLoading)
-            const Center(child: CircularProgressIndicator(color: AppColors.navy))
+            const Center(child: CircularProgressIndicator())
           else if (_shop == null)
             EmptyStateCard(
               title: 'No shop profile yet',
@@ -253,9 +249,9 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColors.white,
+                    color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.skyBlue, width: 0.5),
+                    border: Border.all(color: Theme.of(context).colorScheme.outline, width: 0.5),
                   ),
                   child: Row(
                     children: [
@@ -268,14 +264,14 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                     fontFamily: 'Fraunces',
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.navy,
+                                    color: Theme.of(context).colorScheme.onSurface,
                                   ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               _shop!.category,
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: AppColors.slateText,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                     fontFamily: 'InstrumentSans',
                                   ),
                             ),
@@ -337,44 +333,44 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.white,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.skyBlue, width: 0.5),
+              border: Border.all(color: Theme.of(context).colorScheme.outline, width: 0.5),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Enquiry rate',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.slateText,
-                        fontFamily: 'InstrumentSans',
-                      ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  conversionRate != null
-                      ? '${conversionRate.toStringAsFixed(1)}% of shop views'
-                      : 'No views yet',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontFamily: 'Fraunces',
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.navy,
-                        fontSize: 22,
-                      ),
-                ),
-                if (conversionRate != null) ...[
-                  const SizedBox(height: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    '$_enquiries enquiries / $_shopViews shop views',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.slateText,
+                    'Enquiry rate',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontFamily: 'InstrumentSans',
                         ),
                   ),
+                  const SizedBox(height: 4),
+                  Text(
+                    conversionRate != null
+                        ? '${conversionRate.toStringAsFixed(1)}% of shop views'
+                        : 'No views yet',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontFamily: 'Fraunces',
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.onSurface,
+                          fontSize: 22,
+                        ),
+                  ),
+                  if (conversionRate != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      '$_enquiries enquiries / $_shopViews shop views',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontFamily: 'InstrumentSans',
+                          ),
+                    ),
+                  ],
                 ],
-              ],
-            ),
+              ),
           ),
           const SizedBox(height: 22),
           const SectionHeader(title: 'Recent activity'),

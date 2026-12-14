@@ -3,6 +3,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'dart:async';
 import '../../../core/services/supabase_client.dart';
 import '../../../core/services/interaction_service.dart';
 import '../../../features/customer/widgets/category_chips.dart';
@@ -13,6 +14,9 @@ import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../../../widgets/theme_switch.dart';
+import '../../../features/support/support_screen.dart';
+import '../../../shared/widgets/profile_tab.dart';
+import '../../../features/auth/services/auth_provider.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key, required this.profile});
@@ -41,6 +45,8 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
   BitmapDescriptor? _markerSelected;
 
   int _selectedNavIndex = 0;
+  bool _mapReady = false;
+  Timer? _mapLoadTimer;
 
   static const List<String> _categories = [
     'All',
@@ -65,12 +71,18 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
     _requestLocationPermission();
     _loadDarkMapStyle();
     _loadMarkerBitmaps();
+    _mapLoadTimer = Timer(const Duration(seconds: 10), () {
+      if (mounted && !_mapReady) {
+        setState(() {});
+      }
+    });
   }
 
   @override
   void dispose() {
     _searchController.dispose();
     _mapController?.dispose();
+    _mapLoadTimer?.cancel();
     super.dispose();
   }
 
@@ -83,19 +95,9 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
   }
 
   Future<void> _loadMarkerBitmaps() async {
-    try {
-      _markerNormal = await BitmapDescriptor.asset(
-        const ImageConfiguration(size: Size(48, 48)),
-        'assets/marker_normal.png',
-      );
-      _markerSelected = await BitmapDescriptor.asset(
-        const ImageConfiguration(size: Size(48, 48)),
-        'assets/marker_selected.png',
-      );
-    } catch (_) {
-      _markerNormal = null;
-      _markerSelected = null;
-    }
+    // Marker assets not bundled; use default markers
+    _markerNormal = null;
+    _markerSelected = null;
   }
 
   Future<void> _requestLocationPermission() async {
@@ -268,29 +270,49 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
         ? _shops.firstWhere((s) => s.id == _selectedShopId)
         : null;
 
+    // Show Profile tab when selected
+    if (_selectedNavIndex == 3) {
+      return Scaffold(
+        body: SafeArea(
+          child: ProfileTab(profile: widget.profile),
+        ),
+      );
+    }
+
     return Scaffold(
       body: Stack(
         children: [
-          GoogleMap(
-            initialCameraPosition: _defaultCameraPosition,
-            onMapCreated: (controller) {
-              _mapController = controller;
-              if (_userPosition != null) {
-                _animateToUserLocation();
-              }
-              if (isDark && _darkMapStyle != null) {
-                controller.setMapStyle(_darkMapStyle!);
-              }
-            },
-            markers: _markers,
-            myLocationEnabled: true,
-            myLocationButtonEnabled: false,
-            zoomControlsEnabled: false,
-            mapToolbarEnabled: false,
-            onTap: (_) => setState(() {
-              _selectedShopId = null;
-              _updateMarkers();
-            }),
+          Positioned.fill(
+            child: GoogleMap(
+              initialCameraPosition: _defaultCameraPosition,
+              onMapCreated: (controller) {
+                _mapController = controller;
+                _mapReady = true;
+                _mapLoadTimer?.cancel();
+                if (_userPosition != null) {
+                  _animateToUserLocation();
+                }
+                if (isDark) {
+                  try {
+                    if (_darkMapStyle != null) {
+                      controller.setMapStyle(_darkMapStyle!);
+                    }
+                  } catch (_) {
+                    // Ignore style errors
+                  }
+                }
+              },
+              markers: _markers,
+              myLocationEnabled: true,
+              myLocationButtonEnabled: false,
+              zoomControlsEnabled: false,
+              mapToolbarEnabled: false,
+              mapType: MapType.normal,
+              onTap: (_) => setState(() {
+                _selectedShopId = null;
+                _updateMarkers();
+              }),
+            ),
           ),
           SafeArea(
             child: Column(
@@ -308,6 +330,14 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                             ),
                       ),
                       const Spacer(),
+                      IconButton(
+                        icon: Icon(Icons.help_outline, size: 22, color: colorScheme.onSurface),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const SupportScreen()),
+                        ),
+                        tooltip: 'Help',
+                      ),
+                      const SizedBox(width: 4),
                       const ThemeSwitch(),
                     ],
                   ),
@@ -360,6 +390,20 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                     ),
                   ),
                 const Spacer(),
+                if (!_mapReady)
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Center(
+                      child: Text(
+                        'The map is not loading. Check your internet connection and the Google Maps key.',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontFamily: 'InstrumentSans',
+                            ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
                 if (selectedShop != null)
                   _buildShopCard(selectedShop),
                 if (_filteredShops.isEmpty && !_isLoading && selectedShop == null)
@@ -422,6 +466,11 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                         icon: Icon(Icons.chat_bubble_outline, size: 22),
                         activeIcon: Icon(Icons.chat_bubble, size: 22),
                         label: 'Enquiries',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Icon(Icons.person_outline_rounded, size: 22),
+                        activeIcon: Icon(Icons.person_rounded, size: 22),
+                        label: 'Profile',
                       ),
                     ],
                   ),
