@@ -25,7 +25,6 @@ import '../../../shared/widgets/profile_tab.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/shop_card.dart';
 import '../../enquiries/screens/customer_enquiries_screen.dart';
-import '../../../widgets/language_switch.dart';
 import '../../../widgets/theme_switch.dart';
 
 class CustomerHomeScreen extends StatefulWidget {
@@ -231,7 +230,6 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             ),
             tooltip: 'Help Assistant',
           ),
-          const LanguageSwitch(),
           const ThemeSwitch(),
         ],
       ),

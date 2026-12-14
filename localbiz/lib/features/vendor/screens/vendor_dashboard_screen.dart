@@ -16,7 +16,6 @@ import '../../../shared/widgets/profile_tab.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../widgets/vendor_action_tile.dart';
 import '../widgets/vendor_stat_card.dart';
-import '../../../widgets/language_switch.dart';
 import '../../../widgets/theme_switch.dart';
 
 class VendorDashboardScreen extends StatefulWidget {
@@ -149,7 +148,6 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
             ),
             tooltip: 'Help',
           ),
-          const LanguageSwitch(),
           const ThemeSwitch(),
         ],
       ),

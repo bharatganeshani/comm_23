@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme/theme_controller.dart';
-import '../l10n/app_localizations.dart';
 
 class ThemeSwitch extends StatelessWidget {
   const ThemeSwitch({super.key});
@@ -11,10 +10,8 @@ class ThemeSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<ThemeController>(
       builder: (context, themeController, _) {
-        final l10n = AppLocalizations.of(context);
-
         return PopupMenuButton<ThemeMode>(
-          tooltip: l10n.settingsTheme,
+          tooltip: 'Theme',
           icon: const Icon(Icons.brightness_6_outlined),
           onSelected: (mode) => themeController.setThemeMode(mode),
           itemBuilder: (context) => [
@@ -22,19 +19,19 @@ class ThemeSwitch extends StatelessWidget {
               context,
               themeController,
               ThemeMode.light,
-              l10n.settingsLightTheme,
+              'Light',
             ),
             _buildMenuItem(
               context,
               themeController,
               ThemeMode.dark,
-              l10n.settingsDarkTheme,
+              'Dark',
             ),
             _buildMenuItem(
               context,
               themeController,
               ThemeMode.system,
-              l10n.settingsSystemTheme,
+              'System',
             ),
           ],
         );

@@ -12,7 +12,6 @@ import '../../../features/vendor/services/shop_service.dart';
 import '../../../models/shop_model.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../widgets/language_switch.dart';
 import '../../../widgets/theme_switch.dart';
 
 class NearbyMapScreen extends StatefulWidget {
@@ -341,7 +340,6 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
             ),
             tooltip: 'Help Assistant',
           ),
-          const LanguageSwitch(),
           const ThemeSwitch(),
         ],
       ),
