@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../features/products/services/product_service.dart';
@@ -324,7 +324,7 @@ class _ProductsListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<ProductModel>>(
-      stream: productService.productsForShop(shopId),
+      stream: productService.getProductsForShop(shopId),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const LoadingView();

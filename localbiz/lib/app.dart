@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
@@ -56,9 +56,9 @@ class _AppInitializerState extends State<_AppInitializer> {
         return MaterialApp(
           title: 'LocalBiz',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light as ThemeData?,
-          darkTheme: AppTheme.dark as ThemeData?,
-          themeMode: themeController.mode as ThemeMode?,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: themeController.mode,
           home: const _AuthGate(),
         );
       },

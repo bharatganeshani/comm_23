@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart' as flutter_material show SliverAppBar, FlexibleSpaceBar;
-import 'package:material_ui/material_ui.dart' hide SliverAppBar, FlexibleSpaceBar;
+import 'package:flutter/material.dart' hide SliverAppBar, FlexibleSpaceBar;
 import 'package:provider/provider.dart';
 import '../../../core/services/supabase_client.dart';
 import '../../../core/services/interaction_service.dart';

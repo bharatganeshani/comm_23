@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localbiz/shared/widgets/offer_card.dart';
 import 'package:localbiz/models/offer_model.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 void main() {
   testWidgets('OfferCard shows Expired when valid_until is in the past', (WidgetTester tester) async {
