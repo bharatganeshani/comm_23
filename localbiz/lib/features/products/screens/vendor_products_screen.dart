@@ -144,6 +144,72 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
     }
   }
 
+  Future<void> _toggleAvailability(ProductModel product, bool isAvailable) async {
+    try {
+      await _productService.setAvailability(
+        productId: product.id,
+        shopId: _shop!.id,
+        isAvailable: isAvailable,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isAvailable
+                  ? '${product.productName} is now available'
+                  : '${product.productName} is now unavailable',
+            ),
+            backgroundColor: AppColors.success,
+          ),
+        );
+        setState(() {});
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to update availability: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+        setState(() {}); // Reset the switch
+      }
+    }
+  }
+
+  Future<void> _togglePopular(ProductModel product, bool isPopular) async {
+    try {
+      await _productService.setPopular(
+        productId: product.id,
+        shopId: _shop!.id,
+        isPopular: isPopular,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isPopular
+                  ? '${product.productName} marked as popular'
+                  : '${product.productName} removed from popular',
+            ),
+            backgroundColor: AppColors.success,
+          ),
+        );
+        setState(() {});
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to update popular status: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+        setState(() {}); // Reset the switch
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -168,26 +234,28 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
       body: _isLoadingShop
           ? const LoadingView(message: 'Loading shop...')
           : _shop == null
-          ? EmptyStateCard(
-              title: 'No shop yet',
-              subtitle: 'Create a shop first to start adding products.',
-              actionLabel: 'Create shop',
-              onAction: () {
-                Navigator.of(context)
-                    .push(
-                      MaterialPageRoute(
-                        builder: (_) => const CreateEditShopScreen(),
-                      ),
-                    )
-                    .then((_) => _loadShop());
-              },
-            )
-          : _ProductsListView(
-              productService: _productService,
-              shopId: _shop!.id,
-              onNavigateToEdit: _navigateToEditProduct,
-              onDelete: _deleteProduct,
-            ),
+              ? EmptyStateCard(
+                  title: 'No shop yet',
+                  subtitle: 'Create a shop first to start adding products.',
+                  actionLabel: 'Create shop',
+                  onAction: () {
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (_) => const CreateEditShopScreen(),
+                          ),
+                        )
+                        .then((_) => _loadShop());
+                  },
+                )
+              : _ProductsListView(
+                  productService: _productService,
+                  shopId: _shop!.id,
+                  onNavigateToEdit: _navigateToEditProduct,
+                  onDelete: _deleteProduct,
+                  onToggleAvailability: _toggleAvailability,
+                  onTogglePopular: _togglePopular,
+                ),
     );
   }
 }
@@ -198,12 +266,16 @@ class _ProductsListView extends StatelessWidget {
     required this.shopId,
     required this.onNavigateToEdit,
     required this.onDelete,
+    required this.onToggleAvailability,
+    required this.onTogglePopular,
   });
 
   final ProductService productService;
   final String shopId;
   final void Function(ProductModel) onNavigateToEdit;
   final void Function(ProductModel) onDelete;
+  final void Function(ProductModel, bool) onToggleAvailability;
+  final void Function(ProductModel, bool) onTogglePopular;
 
   Widget _buildLoadingWidget() {
     return const SizedBox(
@@ -281,13 +353,38 @@ class _ProductsListView extends StatelessWidget {
             return Card(
               child: ListTile(
                 leading: _buildProductImage(product),
-                title: Text(
-                  product.productName,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontFamily: 'Fraunces',
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.navy,
+                title: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        product.productName,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontFamily: 'Fraunces',
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.navy,
+                            ),
                       ),
+                    ),
+                    if (product.isPopular)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Text(
+                          'Popular',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 subtitle: Text(
                   '${AppFormatters.formatPrice(product.price)} • ${product.category}',
@@ -299,49 +396,47 @@ class _ProductsListView extends StatelessWidget {
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Switch(
-                      value: product.isAvailable,
-                      onChanged: (val) async {
-                        try {
-                          await productService.updateProduct(
-                            productId: product.id,
-                            shopId: shopId,
-                            productName: product.productName,
-                            price: product.price,
-                            category: product.category,
-                            description: product.description,
-                            imageUrl: product.imageUrl,
-                            isAvailable: val,
-                          );
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Failed to update: $e'),
-                                backgroundColor: AppColors.error,
-                              ),
-                            );
-                          }
+                    Tooltip(
+                      message: 'Toggle availability',
+                      child: Switch(
+                        value: product.isAvailable,
+                        onChanged: (val) => onToggleAvailability(product, val),
+                      ),
+                    ),
+                    Tooltip(
+                      message: 'Toggle popular',
+                      child: Switch(
+                        value: product.isPopular,
+                        onChanged: (val) => onTogglePopular(product, val),
+                        activeThumbColor: AppColors.primary,
+                      ),
+                    ),
+                    PopupMenuButton<String>(
+                      onSelected: (value) {
+                        if (value == 'edit') {
+                          onNavigateToEdit(product);
+                        } else if (value == 'delete') {
+                          onDelete(product);
                         }
                       },
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.edit_outlined, color: AppColors.navy),
-                      onPressed: () => onNavigateToEdit(product),
-                      tooltip: 'Edit product',
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.delete_outline, color: AppColors.error),
-                      onPressed: () => onDelete(product),
-                      tooltip: 'Delete product',
+                      itemBuilder: (_) => [
+                        const PopupMenuItem(
+                          value: 'edit',
+                          child: Text('Edit'),
+                        ),
+                        const PopupMenuItem(
+                          value: 'delete',
+                          child: Text('Delete', style: TextStyle(color: AppColors.error)),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-             );
-           },
-         ),
-       },
-       );
-   }
+            );
+          },
+        );
+      },
+    );
+  }
 }
