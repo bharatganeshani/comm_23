@@ -1,6 +1,4 @@
-import 'package:material_ui/material_ui.dart';
-
-import '../../core/theme/app_theme.dart';
+import 'package:flutter/material.dart';
 
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
@@ -19,19 +17,31 @@ class SectionHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
-        if (actionLabel != null)
+        Text(
+          title,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontFamily: 'Fraunces',
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).textTheme.headlineSmall?.color,
+                fontSize: 18,
+              ),
+        ),
+        if (actionLabel != null && onActionTap != null)
           TextButton(
             onPressed: onActionTap,
             style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
+              foregroundColor: Theme.of(context).textTheme.bodySmall?.color,
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             child: Text(
               actionLabel!,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                fontFamily: 'InstrumentSans',
+              ),
             ),
           ),
       ],

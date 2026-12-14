@@ -1,7 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
@@ -13,8 +11,7 @@ class CustomerEnquiriesScreen extends StatefulWidget {
   const CustomerEnquiriesScreen({super.key});
 
   @override
-  State<CustomerEnquiriesScreen> createState() =>
-      _CustomerEnquiriesScreenState();
+  State<CustomerEnquiriesScreen> createState() => _CustomerEnquiriesScreenState();
 }
 
 class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
@@ -26,7 +23,10 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
     final profile = authProvider.profile;
 
     if (profile == null) {
-      return const Center(child: Text('Please sign in'));
+      return Scaffold(
+        appBar: AppBar(title: Text('My Enquiries')),
+        body: const Center(child: Text('Please sign in')),
+      );
     }
 
     return Scaffold(
@@ -41,7 +41,6 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
             }
             if (snapshot.hasError) {
               return EmptyStateCard(
-                icon: Icons.error_outline,
                 title: 'Error loading enquiries',
                 subtitle: snapshot.error.toString(),
               );
@@ -49,7 +48,6 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
             final enquiries = snapshot.data ?? [];
             if (enquiries.isEmpty) {
               return const EmptyStateCard(
-                icon: Icons.chat_bubble_outline_rounded,
                 title: 'No enquiries yet',
                 subtitle: 'Your sent enquiries will appear here.',
               );
@@ -57,11 +55,16 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
             return ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: enquiries.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (_, i) {
                 final enquiry = enquiries[i];
                 final isReplied = enquiry.status == 'replied';
-                return Card(
+                return Container(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardTheme.color,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
@@ -73,9 +76,11 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
                               Expanded(
                                 child: Text(
                                   enquiry.shopName!,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium,
+                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                        fontFamily: 'Fraunces',
+                                        fontWeight: FontWeight.w600,
+                                        color: Theme.of(context).textTheme.titleMedium?.color,
+                                      ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -89,9 +94,12 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: isReplied
-                                    ? AppColors.success.withValues(alpha: 0.1)
-                                    : AppColors.warning.withValues(alpha: 0.1),
+                                border: Border.all(
+                                  color: isReplied
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Theme.of(context).dividerTheme.color ?? Colors.transparent,
+                                  width: 1,
+                                ),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
@@ -99,9 +107,10 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
+                                  fontFamily: 'InstrumentSans',
                                   color: isReplied
-                                      ? AppColors.success
-                                      : AppColors.warning,
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Theme.of(context).textTheme.bodySmall?.color,
                                 ),
                               ),
                             ),
@@ -111,18 +120,27 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
                         if (enquiry.productName != null) ...[
                           Text(
                             'Product: ${enquiry.productName}',
-                            style: Theme.of(context).textTheme.bodySmall,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).textTheme.bodySmall?.color,
+                                  fontFamily: 'InstrumentSans',
+                                ),
                           ),
                           const SizedBox(height: 4),
                         ],
                         Text(
                           enquiry.message,
-                          style: Theme.of(context).textTheme.bodyMedium,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: Theme.of(context).textTheme.bodyMedium?.color,
+                                fontFamily: 'InstrumentSans',
+                              ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           AppFormatters.formatDate(enquiry.createdAt),
-                          style: Theme.of(context).textTheme.bodySmall,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Theme.of(context).textTheme.bodySmall?.color,
+                                fontFamily: 'InstrumentSans',
+                              ),
                         ),
                       ],
                     ),

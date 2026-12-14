@@ -1,6 +1,4 @@
-import 'package:material_ui/material_ui.dart';
-
-import '../../../core/theme/app_theme.dart';
+import 'package:flutter/material.dart';
 import '../../../models/user_profile.dart';
 
 class RoleSelector extends StatelessWidget {
@@ -21,18 +19,18 @@ class RoleSelector extends StatelessWidget {
         Text(
           'Account type',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF334155),
-          ),
+                fontWeight: FontWeight.w500,
+                color: Theme.of(context).textTheme.bodySmall?.color,
+                fontFamily: 'InstrumentSans',
+              ),
         ),
         const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
               child: _RoleOptionCard(
-                icon: Icons.shopping_bag_outlined,
                 title: 'Customer',
-                subtitle: 'Discover local shops',
+                subtitle: 'Discover local shops, products and offers',
                 selected: selectedRole == UserRole.customer,
                 onTap: () => onChanged(UserRole.customer),
               ),
@@ -40,9 +38,8 @@ class RoleSelector extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _RoleOptionCard(
-                icon: Icons.storefront_outlined,
                 title: 'Vendor',
-                subtitle: 'Manage your shop',
+                subtitle: 'Manage your shop, products and analytics',
                 selected: selectedRole == UserRole.vendor,
                 onTap: () => onChanged(UserRole.vendor),
               ),
@@ -56,14 +53,12 @@ class RoleSelector extends StatelessWidget {
 
 class _RoleOptionCard extends StatelessWidget {
   const _RoleOptionCard({
-    required this.icon,
     required this.title,
     required this.subtitle,
     required this.selected,
     required this.onTap,
   });
 
-  final IconData icon;
   final String title;
   final String subtitle;
   final bool selected;
@@ -73,41 +68,36 @@ class _RoleOptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.all(14),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primarySoft : AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          color: Theme.of(context).cardTheme.color,
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.border,
+            color: selected ? Theme.of(context).colorScheme.primary : Theme.of(context).dividerTheme.color ?? Colors.transparent,
             width: selected ? 1.5 : 1,
           ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              icon,
-              size: 22,
-              color: selected ? AppColors.primary : AppColors.textSecondary,
-            ),
-            const SizedBox(height: 10),
             Text(
               title,
               style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: selected ? AppColors.primary : AppColors.textPrimary,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                fontFamily: 'Fraunces',
+                color: Theme.of(context).textTheme.titleMedium?.color,
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 6),
             Text(
               subtitle,
-              style: const TextStyle(
-                fontSize: 11,
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                fontSize: 12,
+                fontFamily: 'InstrumentSans',
+                color: Theme.of(context).textTheme.bodySmall?.color,
               ),
             ),
           ],

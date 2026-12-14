@@ -1,5 +1,4 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../../../core/services/supabase_client.dart';
 import '../models/analytics_model.dart'
     show AnalyticsData, DailyView, TopProduct;
@@ -28,7 +27,7 @@ class AnalyticsService {
         return _emptyAnalyticsData();
       }
 
-      final interactions = interactionsResponse.cast<Map<String, dynamic>>();
+      final interactions = interactionsResponse as List<Map<String, dynamic>>;
 
       final productViewCounts = <String, int>{};
       final productNames = <String, String>{};
@@ -37,8 +36,7 @@ class AnalyticsService {
         if (interaction['event_type'] == 'product_view') {
           final productId = interaction['product_id'] as String?;
           if (productId != null) {
-            productViewCounts[productId] =
-                (productViewCounts[productId] ?? 0) + 1;
+            productViewCounts[productId] = (productViewCounts[productId] ?? 0) + 1;
           }
         }
       }
@@ -100,9 +98,8 @@ class AnalyticsService {
       final Map<String, String> productNames = {};
       final Set<String> vendorShopIds = {};
 
-      for (final product in response) {
-        productNames[product['id'] as String] =
-            product['product_name'] as String? ?? 'Unknown';
+      for (final product in response as List) {
+        productNames[product['id'] as String] = product['product_name'] as String? ?? 'Unknown';
         vendorShopIds.add(product['shop_id'] as String);
       }
 
@@ -110,13 +107,11 @@ class AnalyticsService {
       for (final entry in productViewCounts.entries) {
         final name = productNames[entry.key];
         if (name != null) {
-          topProducts.add(
-            TopProduct(
-              productId: entry.key,
-              productName: name,
-              viewCount: entry.value,
-            ),
-          );
+          topProducts.add(TopProduct(
+            productId: entry.key,
+            productName: name,
+            viewCount: entry.value,
+          ));
         }
       }
 

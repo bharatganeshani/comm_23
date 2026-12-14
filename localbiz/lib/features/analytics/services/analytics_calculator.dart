@@ -5,7 +5,6 @@ class AnalyticsCalculator {
     required List<Map<String, dynamic>> interactions,
     required Map<String, int> productViewCounts,
     required Map<String, String> productNames,
-    DateTime? referenceDate,
   }) {
     final eventBreakdown = <String, int>{};
     int totalShopViews = 0;
@@ -25,8 +24,7 @@ class AnalyticsCalculator {
           totalProductViews++;
           final productId = interaction['product_id'] as String?;
           if (productId != null) {
-            productViewCounts[productId] =
-                (productViewCounts[productId] ?? 0) + 1;
+            productViewCounts[productId] = (productViewCounts[productId] ?? 0) + 1;
           }
           break;
         case 'enquiry':
@@ -43,10 +41,7 @@ class AnalyticsCalculator {
         ? (totalEnquiries / totalShopViews * 100)
         : null;
 
-    final dailyShopViews = _calculateDailyShopViews(
-      interactions,
-      referenceDate,
-    );
+    final dailyShopViews = _calculateDailyShopViews(interactions);
     final hourlyActivity = _calculateHourlyActivity(interactions);
 
     final topProducts = _calculateTopProducts(productViewCounts, productNames);
@@ -64,11 +59,8 @@ class AnalyticsCalculator {
     );
   }
 
-  static List<DailyView> _calculateDailyShopViews(
-    List<Map<String, dynamic>> interactions,
-    DateTime? referenceDate,
-  ) {
-    final now = referenceDate ?? DateTime.now();
+  static List<DailyView> _calculateDailyShopViews(List<Map<String, dynamic>> interactions) {
+    final now = DateTime.now();
     final dailyViews = <DailyView>[];
 
     for (int i = 6; i >= 0; i--) {
@@ -79,13 +71,9 @@ class AnalyticsCalculator {
       int count = 0;
       for (final interaction in interactions) {
         if (interaction['event_type'] == 'shop_view') {
-          final createdAt = DateTime.tryParse(
-            interaction['created_at'] as String,
-          );
+          final createdAt = DateTime.tryParse(interaction['created_at'] as String);
           if (createdAt != null &&
-              createdAt.isAfter(
-                startOfDay.subtract(const Duration(seconds: 1)),
-              ) &&
+              createdAt.isAfter(startOfDay.subtract(const Duration(seconds: 1))) &&
               createdAt.isBefore(endOfDay)) {
             count++;
           }
@@ -97,9 +85,7 @@ class AnalyticsCalculator {
     return dailyViews;
   }
 
-  static List<int> _calculateHourlyActivity(
-    List<Map<String, dynamic>> interactions,
-  ) {
+  static List<int> _calculateHourlyActivity(List<Map<String, dynamic>> interactions) {
     final hourly = List.filled(24, 0);
 
     for (final interaction in interactions) {
@@ -121,13 +107,11 @@ class AnalyticsCalculator {
     for (final entry in productViewCounts.entries) {
       final name = productNames[entry.key];
       if (name != null) {
-        topProducts.add(
-          TopProduct(
-            productId: entry.key,
-            productName: name,
-            viewCount: entry.value,
-          ),
-        );
+        topProducts.add(TopProduct(
+          productId: entry.key,
+          productName: name,
+          viewCount: entry.value,
+        ));
       }
     }
 

@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
 import '../../../features/products/services/product_service.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
@@ -14,6 +12,7 @@ import '../../../models/shop_model.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/shop_card.dart';
+import '../../auth/services/auth_provider.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -123,14 +122,13 @@ class _SearchScreenState extends State<SearchScreen> {
             child: _isLoading
                 ? const LoadingView()
                 : _query.isEmpty
-                ? const EmptyStateCard(
-                    icon: Icons.search_outlined,
-                    title: 'Search for shops or products',
-                    subtitle: 'Type a name, category, or keyword to begin.',
-                  )
-                : _tabIndex == 0
-                ? _buildShopsTab()
-                : _buildProductsTab(),
+                    ? const EmptyStateCard(
+                        title: 'Search for shops or products',
+                        subtitle: 'Type a name, category, or keyword to begin.',
+                      )
+                    : _tabIndex == 0
+                        ? _buildShopsTab()
+                        : _buildProductsTab(),
           ),
         ],
       ),
@@ -140,7 +138,6 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildShopsTab() {
     if (_shops.isEmpty) {
       return const EmptyStateCard(
-        icon: Icons.store_outlined,
         title: 'No shops found',
         subtitle: 'Try a different search term.',
       );
@@ -148,7 +145,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: _shops.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (_, i) {
         final shop = _shops[i];
         return ShopCard(
@@ -159,8 +156,10 @@ class _SearchScreenState extends State<SearchScreen> {
             if (profile != null) {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) =>
-                      ShopDetailScreen(shop: shop, customerId: profile.id),
+                  builder: (_) => ShopDetailScreen(
+                    shop: shop,
+                    customerId: profile.id,
+                  ),
                 ),
               );
             }
@@ -173,7 +172,6 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildProductsTab() {
     if (_products.isEmpty) {
       return const EmptyStateCard(
-        icon: Icons.inventory_2_outlined,
         title: 'No products found',
         subtitle: 'Try a different search term.',
       );
@@ -181,7 +179,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: _products.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (_, i) {
         final product = _products[i];
         return Card(

@@ -41,11 +41,12 @@ dependencies:
   image_picker: ^1.2.4
   geolocator: ^14.2.0
   geocoding: ^5.1.0
+  google_maps_flutter: ^2.20.1
   fl_chart: ^1.3.2
   provider: ^6.1.5+1
   intl: ^0.20.3
   url_launcher: ^6.3.3
-  google_maps_flutter: ^2.12.1
+  shared_preferences: ^2.3.2
 
 dev_dependencies:
   flutter_test:
@@ -64,25 +65,23 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
   uses-material-design: true
 
   assets:
     - .env
+    - assets/fonts/
+    - assets/map_style_dark.json
 
-  # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
-
-  # An image asset can refer to one or more resolution-specific "variants", see
-  # https://flutter.dev/to/resolution-aware-images
-
-  # For details regarding adding assets from package dependencies, see
-  # https://flutter.dev/to/asset-from-package
-
-  # For details regarding fonts from package dependencies, see
-  # https://flutter.dev/to/font-from-package
+  fonts:
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces-SemiBold.ttf
+          weight: 600
+    - family: InstrumentSans
+      fonts:
+        - asset: assets/fonts/InstrumentSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/InstrumentSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/InstrumentSans-SemiBold.ttf
+          weight: 600

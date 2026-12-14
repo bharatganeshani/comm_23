@@ -1,119 +1,84 @@
-import 'package:material_ui/material_ui.dart';
-
+import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/shop_model.dart';
 
 class ShopCard extends StatelessWidget {
-  const ShopCard({super.key, required this.shop, this.distanceKm, this.onTap});
+  const ShopCard({
+    super.key,
+    required this.shop,
+    this.distanceKm,
+    this.onTap,
+    this.category,
+    this.hours,
+  });
 
   final ShopModel shop;
   final double? distanceKm;
   final VoidCallback? onTap;
+  final String? category;
+  final String? hours;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 220,
-      child: Card(
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
+    final displayCategory = category ?? shop.category;
+    final displayHours = hours ?? 'Hours not available';
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(
+          children: [
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      height: 40,
-                      width: 40,
-                      decoration: BoxDecoration(
-                        color: AppColors.primarySoft,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(
-                        Icons.storefront_rounded,
-                        color: AppColors.primary,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.background,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          shop.category,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                Text(
-                  shop.shopName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.location_on_outlined,
-                      size: 14,
-                      color: AppColors.textSecondary,
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        shop.address.isNotEmpty
-                            ? shop.address
-                            : 'Nearby location',
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        shop.shopName,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontFamily: 'Fraunces',
+                              fontWeight: FontWeight.w600,
+                              color: Theme.of(context).textTheme.titleMedium?.color,
+                            ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall,
                       ),
-                    ),
-                  ],
-                ),
-                if (distanceKm != null) ...[
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.directions_walk_outlined,
-                        size: 14,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(width: 4),
+                      const SizedBox(height: 4),
                       Text(
-                        '${distanceKm!.toStringAsFixed(1)} km',
+                        '$displayCategory · $displayHours',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                              color: Theme.of(context).textTheme.bodySmall?.color,
+                              fontFamily: 'InstrumentSans',
+                            ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
-                ],
+                ),
+                if (distanceKm != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 12),
+                    child: Text(
+                      '${distanceKm!.toStringAsFixed(1)} km',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).textTheme.bodySmall?.color,
+                            fontFamily: 'InstrumentSans',
+                          ),
+                    ),
+                  ),
               ],
             ),
-          ),
+            const SizedBox(height: 12),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+            ),
+          ],
         ),
       ),
     );

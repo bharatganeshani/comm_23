@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
@@ -9,7 +8,11 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
 
 class OfferFormScreen extends StatefulWidget {
-  const OfferFormScreen({super.key, required this.shopId, this.offer});
+  const OfferFormScreen({
+    super.key,
+    required this.shopId,
+    this.offer,
+  });
 
   final String shopId;
   final OfferModel? offer;
@@ -88,12 +91,10 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              widget.offer == null
-                  ? 'Offer created successfully'
-                  : 'Offer updated successfully',
-            ),
-            backgroundColor: AppColors.success,
+            content: Text(widget.offer == null
+                ? 'Offer created successfully'
+                : 'Offer updated successfully'),
+            backgroundColor: AppColors.navy,
           ),
         );
         Navigator.of(context).pop(true);
@@ -103,7 +104,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: $e'),
-            backgroundColor: AppColors.error,
+            backgroundColor: AppColors.danger,
           ),
         );
       }
@@ -117,7 +118,17 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
     final isEditing = widget.offer != null;
 
     return Scaffold(
-      appBar: AppBar(title: Text(isEditing ? 'Edit Offer' : 'Add Offer')),
+      backgroundColor: AppColors.beige,
+      appBar: AppBar(
+        title: Text(
+          isEditing ? 'Edit Offer' : 'Add Offer',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontFamily: 'Fraunces',
+                fontWeight: FontWeight.w600,
+                color: AppColors.navy,
+              ),
+        ),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -146,16 +157,31 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
               prefixIcon: Icons.description_outlined,
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
+              maxLines: 3,
             ),
             const SizedBox(height: 16),
-            Card(
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppColors.skyBlue, width: 0.5),
+              ),
               child: ListTile(
-                leading: const Icon(Icons.calendar_today_outlined),
-                title: const Text('Valid Until'),
-                subtitle: Text(AppFormatters.formatDate(_validUntil)),
+                leading: Icon(Icons.calendar_today_outlined, color: AppColors.navy),
+                title: Text(
+                  'Valid Until',
+                  style: TextStyle(color: AppColors.navy, fontFamily: 'InstrumentSans'),
+                ),
+                subtitle: Text(
+                  AppFormatters.formatDate(_validUntil),
+                  style: TextStyle(color: AppColors.slateText, fontFamily: 'InstrumentSans'),
+                ),
                 trailing: TextButton(
                   onPressed: _pickDate,
-                  child: const Text('Change'),
+                  child: Text(
+                    'Change',
+                    style: TextStyle(color: AppColors.navy, fontFamily: 'InstrumentSans'),
+                  ),
                 ),
               ),
             ),

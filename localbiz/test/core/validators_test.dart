@@ -5,24 +5,15 @@ void main() {
   group('AppValidators', () {
     group('requiredField', () {
       test('returns error for null', () {
-        expect(
-          AppValidators.requiredField(null, 'Name'),
-          equals('Name is required'),
-        );
+        expect(AppValidators.requiredField(null, 'Name'), equals('Name is required'));
       });
 
       test('returns error for empty string', () {
-        expect(
-          AppValidators.requiredField('', 'Name'),
-          equals('Name is required'),
-        );
+        expect(AppValidators.requiredField('', 'Name'), equals('Name is required'));
       });
 
       test('returns error for whitespace only', () {
-        expect(
-          AppValidators.requiredField('   ', 'Name'),
-          equals('Name is required'),
-        );
+        expect(AppValidators.requiredField('   ', 'Name'), equals('Name is required'));
       });
 
       test('returns null for valid input', () {
@@ -40,24 +31,15 @@ void main() {
       });
 
       test('returns error for invalid format (no @)', () {
-        expect(
-          AppValidators.email('invalid'),
-          equals('Enter a valid email address'),
-        );
+        expect(AppValidators.email('invalid'), equals('Enter a valid email address'));
       });
 
       test('returns error for invalid format (no domain)', () {
-        expect(
-          AppValidators.email('user@'),
-          equals('Enter a valid email address'),
-        );
+        expect(AppValidators.email('user@'), equals('Enter a valid email address'));
       });
 
       test('returns error for invalid format (no TLD)', () {
-        expect(
-          AppValidators.email('user@domain'),
-          equals('Enter a valid email address'),
-        );
+        expect(AppValidators.email('user@domain'), equals('Enter a valid email address'));
       });
 
       test('returns null for valid email', () {
@@ -77,10 +59,7 @@ void main() {
       });
 
       test('returns error for less than 6 characters', () {
-        expect(
-          AppValidators.password('12345'),
-          equals('Password must be at least 6 characters'),
-        );
+        expect(AppValidators.password('12345'), equals('Password must be at least 6 characters'));
       });
 
       test('returns null for exactly 6 characters', () {
@@ -103,10 +82,7 @@ void main() {
       });
 
       test('returns error for less than 8 digits', () {
-        expect(
-          AppValidators.phone('1234567'),
-          equals('Enter a valid phone number'),
-        );
+        expect(AppValidators.phone('1234567'), equals('Enter a valid phone number'));
       });
 
       test('returns null for exactly 10 digits', () {
@@ -120,10 +96,7 @@ void main() {
       });
 
       test('returns error for more than 15 digits', () {
-        expect(
-          AppValidators.phone('1234567890123456'),
-          equals('Enter a valid phone number'),
-        );
+        expect(AppValidators.phone('1234567890123456'), equals('Enter a valid phone number'));
       });
     });
 
@@ -137,24 +110,15 @@ void main() {
       });
 
       test('returns error for zero', () {
-        expect(
-          AppValidators.price('0'),
-          equals('Enter a valid positive price'),
-        );
+        expect(AppValidators.price('0'), equals('Enter a valid positive price'));
       });
 
       test('returns error for negative', () {
-        expect(
-          AppValidators.price('-10'),
-          equals('Enter a valid positive price'),
-        );
+        expect(AppValidators.price('-10'), equals('Enter a valid positive price'));
       });
 
       test('returns error for non-numeric', () {
-        expect(
-          AppValidators.price('abc'),
-          equals('Enter a valid positive price'),
-        );
+        expect(AppValidators.price('abc'), equals('Enter a valid positive price'));
       });
 
       test('returns null for positive integer', () {
@@ -170,24 +134,15 @@ void main() {
 
     group('confirmPassword', () {
       test('returns error for null', () {
-        expect(
-          AppValidators.confirmPassword(null, 'password'),
-          equals('Please confirm your password'),
-        );
+        expect(AppValidators.confirmPassword(null, 'password'), equals('Please confirm your password'));
       });
 
       test('returns error for empty', () {
-        expect(
-          AppValidators.confirmPassword('', 'password'),
-          equals('Please confirm your password'),
-        );
+        expect(AppValidators.confirmPassword('', 'password'), equals('Please confirm your password'));
       });
 
       test('returns error for mismatch', () {
-        expect(
-          AppValidators.confirmPassword('different', 'password'),
-          equals('Passwords do not match'),
-        );
+        expect(AppValidators.confirmPassword('different', 'password'), equals('Passwords do not match'));
       });
 
       test('returns null for match', () {

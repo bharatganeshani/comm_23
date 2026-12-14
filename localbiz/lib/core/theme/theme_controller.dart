@@ -1,24 +1,44 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:material_ui/material_ui.dart' show ThemeMode;
-import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ThemeController extends ChangeNotifier {
-  ThemeMode _themeMode = ThemeMode.light;
-
+  static const _themeKey = 'theme_mode';
   static const List<ThemeMode> supportedModes = [
     ThemeMode.light,
     ThemeMode.dark,
     ThemeMode.system,
   ];
 
-  ThemeMode get themeMode => _themeMode;
+  ThemeMode _mode = ThemeMode.system;
+  bool _initialized = false;
 
-  void setThemeMode(ThemeMode mode) {
-    if (supportedModes.contains(mode) && _themeMode != mode) {
-      _themeMode = mode;
+  ThemeMode get themeMode => _mode;
+  ThemeMode get mode => _mode; // Alias for backward compatibility
+  bool get initialized => _initialized;
+
+  Future<void> initialize() async {
+    if (_initialized) return;
+    final prefs = await SharedPreferences.getInstance();
+    final themeIndex = prefs.getInt(_themeKey);
+    if (themeIndex != null) {
+      _mode = ThemeMode.values[themeIndex];
+    }
+    _initialized = true;
+    notifyListeners();
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    if (supportedModes.contains(mode) && _mode != mode) {
+      _mode = mode;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_themeKey, mode.index);
       notifyListeners();
     }
   }
+
+  // Alias for backward compatibility
+  Future<void> setMode(ThemeMode mode) => setThemeMode(mode);
 
   String getThemeName(ThemeMode mode) {
     switch (mode) {

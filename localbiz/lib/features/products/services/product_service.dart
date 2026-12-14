@@ -1,5 +1,4 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../../../core/services/supabase_client.dart';
 import '../../../models/product_model.dart';
 
@@ -10,7 +9,9 @@ class ProductService {
         .stream(primaryKey: ['id'])
         .eq('shop_id', shopId)
         .order('created_at', ascending: false)
-        .map((data) => data.map((e) => ProductModel.fromMap(e)).toList());
+        .map((data) => data
+            .map((e) => ProductModel.fromMap(e))
+            .toList());
   }
 
   Future<ProductModel> addProduct({
@@ -122,7 +123,9 @@ class ProductService {
           .order('created_at', ascending: false)
           .limit(limit);
 
-      return (response as List).map((e) => ProductModel.fromMap(e)).toList();
+      return (response as List)
+          .map((e) => ProductModel.fromMap(e))
+          .toList();
     } on PostgrestException catch (e) {
       throw Exception('Failed to load products: ${e.message}');
     } catch (e) {
@@ -139,7 +142,9 @@ class ProductService {
           .ilike('product_name', '%$query%')
           .order('created_at', ascending: false);
 
-      return (response as List).map((e) => ProductModel.fromMap(e)).toList();
+      return (response as List)
+          .map((e) => ProductModel.fromMap(e))
+          .toList();
     } on PostgrestException catch (e) {
       throw Exception('Failed to search products: ${e.message}');
     } catch (e) {

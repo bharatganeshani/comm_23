@@ -23,14 +23,10 @@ class OfferModel {
     return OfferModel(
       id: map['id'] as String,
       shopId: map['shop_id'] as String,
-      vendorId:
-          map['vendor_id'] as String? ??
-          map['shops']?['owner_id'] as String? ??
-          '',
+      vendorId: map['vendor_id'] as String? ?? map['shops']?['owner_id'] as String? ?? '',
       title: (map['title'] as String?) ?? '',
       discount: (map['discount'] as String?) ?? '',
-      validUntil:
-          DateTime.tryParse(map['valid_until'].toString()) ?? DateTime.now(),
+      validUntil: DateTime.tryParse(map['valid_until'].toString()) ?? DateTime.now(),
       description: (map['description'] as String?) ?? '',
       createdAt: map['created_at'] != null
           ? DateTime.tryParse(map['created_at'].toString())
@@ -48,9 +44,5 @@ class OfferModel {
     };
   }
 
-  bool get isActive => isActiveAt(DateTime.now());
-
-  bool isActiveAt(DateTime referenceDate) {
-    return validUntil.isAfter(referenceDate.subtract(const Duration(days: 1)));
-  }
+  bool get isActive => validUntil.isAfter(DateTime.now().subtract(const Duration(days: 1)));
 }

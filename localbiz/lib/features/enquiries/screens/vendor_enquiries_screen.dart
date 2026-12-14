@@ -1,12 +1,9 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../models/enquiry_model.dart';
-import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
 
@@ -26,11 +23,32 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
     final profile = authProvider.profile;
 
     if (profile == null) {
-      return const Center(child: Text('Please sign in'));
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(
+            'Enquiries',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontFamily: 'Fraunces',
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).textTheme.titleLarge?.color,
+                ),
+          ),
+        ),
+        body: const Center(child: Text('Please sign in')),
+      );
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Customer Enquiries')),
+      appBar: AppBar(
+        title: Text(
+          'Your enquiries',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontFamily: 'Fraunces',
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).textTheme.titleLarge?.color,
+              ),
+        ),
+      ),
       body: RefreshIndicator(
         onRefresh: () async => setState(() {}),
         child: StreamBuilder<List<EnquiryModel>>(
@@ -41,7 +59,6 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
             }
             if (snapshot.hasError) {
               return EmptyStateCard(
-                icon: Icons.error_outline,
                 title: 'Error loading enquiries',
                 subtitle: snapshot.error.toString(),
               );
@@ -49,7 +66,6 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
             final enquiries = snapshot.data ?? [];
             if (enquiries.isEmpty) {
               return const EmptyStateCard(
-                icon: Icons.chat_bubble_outline_rounded,
                 title: 'No customer enquiries yet',
                 subtitle: 'Customer messages will appear here.',
               );
@@ -57,11 +73,16 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
             return ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: enquiries.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (_, i) {
                 final enquiry = enquiries[i];
                 final isReplied = enquiry.status == 'replied';
-                return Card(
+                return Container(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardTheme.color,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
@@ -73,9 +94,11 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
                               Expanded(
                                 child: Text(
                                   enquiry.shopName!,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium,
+                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                        fontFamily: 'Fraunces',
+                                        fontWeight: FontWeight.w600,
+                                        color: Theme.of(context).textTheme.titleMedium?.color,
+                                      ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -89,19 +112,23 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: isReplied
-                                    ? AppColors.success.withValues(alpha: 0.1)
-                                    : AppColors.warning.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: isReplied
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Theme.of(context).dividerTheme.color ?? Colors.transparent,
+                                  width: 1,
+                                ),
+                                borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 isReplied ? 'Replied' : 'Open',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
+                                  fontFamily: 'InstrumentSans',
                                   color: isReplied
-                                      ? AppColors.success
-                                      : AppColors.warning,
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Theme.of(context).textTheme.bodySmall?.color,
                                 ),
                               ),
                             ),
@@ -111,34 +138,41 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
                         if (enquiry.productName != null) ...[
                           Text(
                             'Product: ${enquiry.productName}',
-                            style: Theme.of(context).textTheme.bodySmall,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).textTheme.bodySmall?.color,
+                                  fontFamily: 'InstrumentSans',
+                                ),
                           ),
                           const SizedBox(height: 4),
                         ],
                         Text(
                           enquiry.message,
-                          style: Theme.of(context).textTheme.bodyMedium,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: Theme.of(context).textTheme.bodyMedium?.color,
+                                fontFamily: 'InstrumentSans',
+                              ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           AppFormatters.formatDate(enquiry.createdAt),
-                          style: Theme.of(context).textTheme.bodySmall,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Theme.of(context).textTheme.bodySmall?.color,
+                                fontFamily: 'InstrumentSans',
+                              ),
                         ),
-                        const SizedBox(height: 12),
-                        if (!isReplied)
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: AppButton(
-                              label: 'Mark as replied',
-                              icon: Icons.reply_outlined,
+                        if (!isReplied) ...[
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton(
                               onPressed: () async {
                                 try {
                                   await _enquiryService.markReplied(enquiry.id);
                                   if (mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
+                                      SnackBar(
                                         content: Text('Marked as replied'),
-                                        backgroundColor: AppColors.success,
+                                        backgroundColor: Theme.of(context).colorScheme.primary,
                                       ),
                                     );
                                   }
@@ -146,15 +180,17 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
                                   if (mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: Text('Failed: $e'),
-                                        backgroundColor: AppColors.error,
+                                        content: Text('Failed to mark as replied: $e'),
+                                        backgroundColor: Theme.of(context).colorScheme.error,
                                       ),
                                     );
                                   }
                                 }
                               },
+                              child: const Text('Mark as replied'),
                             ),
                           ),
+                        ],
                       ],
                     ),
                   ),

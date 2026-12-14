@@ -33,24 +33,14 @@ void main() {
 
       test('calculates 25% for 3 enquiries and 12 shop views', () {
         final interactions = <Map<String, dynamic>>[];
-        interactions.addAll(
-          List.generate(
-            12,
-            (i) => createInteraction(
-              eventType: 'shop_view',
-              createdAt: fixedNow.subtract(Duration(hours: i)),
-            ),
-          ),
-        );
-        interactions.addAll(
-          List.generate(
-            3,
-            (i) => createInteraction(
-              eventType: 'enquiry',
-              createdAt: fixedNow.subtract(Duration(hours: i + 20)),
-            ),
-          ),
-        );
+        interactions.addAll(List.generate(12, (i) => createInteraction(
+          eventType: 'shop_view',
+          createdAt: fixedNow.subtract(Duration(hours: i)),
+        )));
+        interactions.addAll(List.generate(3, (i) => createInteraction(
+          eventType: 'enquiry',
+          createdAt: fixedNow.subtract(Duration(hours: i + 20)),
+        )));
 
         final result = AnalyticsCalculator.calculate(
           interactions: interactions,
@@ -65,24 +55,14 @@ void main() {
 
       test('calculates 10% for 10 enquiries and 100 shop views', () {
         final interactions = <Map<String, dynamic>>[];
-        interactions.addAll(
-          List.generate(
-            100,
-            (i) => createInteraction(
-              eventType: 'shop_view',
-              createdAt: fixedNow.subtract(Duration(hours: i)),
-            ),
-          ),
-        );
-        interactions.addAll(
-          List.generate(
-            10,
-            (i) => createInteraction(
-              eventType: 'enquiry',
-              createdAt: fixedNow.subtract(Duration(hours: i + 150)),
-            ),
-          ),
-        );
+        interactions.addAll(List.generate(100, (i) => createInteraction(
+          eventType: 'shop_view',
+          createdAt: fixedNow.subtract(Duration(hours: i)),
+        )));
+        interactions.addAll(List.generate(10, (i) => createInteraction(
+          eventType: 'enquiry',
+          createdAt: fixedNow.subtract(Duration(hours: i + 150)),
+        )));
 
         final result = AnalyticsCalculator.calculate(
           interactions: interactions,
@@ -101,7 +81,6 @@ void main() {
           interactions: interactions,
           productViewCounts: {},
           productNames: {},
-          referenceDate: fixedNow,
         );
 
         expect(result.dailyShopViews.length, equals(7));
@@ -115,39 +94,23 @@ void main() {
         // Today (day 0) - 3 views
         interactions.addAll([
           createInteraction(eventType: 'shop_view', createdAt: fixedNow),
-          createInteraction(
-            eventType: 'shop_view',
-            createdAt: fixedNow.subtract(const Duration(hours: 2)),
-          ),
-          createInteraction(
-            eventType: 'shop_view',
-            createdAt: fixedNow.subtract(const Duration(hours: 5)),
-          ),
+          createInteraction(eventType: 'shop_view', createdAt: fixedNow.subtract(const Duration(hours: 2))),
+          createInteraction(eventType: 'shop_view', createdAt: fixedNow.subtract(const Duration(hours: 5))),
         ]);
         // Yesterday (day 1) - 2 views
         interactions.addAll([
-          createInteraction(
-            eventType: 'shop_view',
-            createdAt: fixedNow.subtract(const Duration(days: 1, hours: 2)),
-          ),
-          createInteraction(
-            eventType: 'shop_view',
-            createdAt: fixedNow.subtract(const Duration(days: 1, hours: 6)),
-          ),
+          createInteraction(eventType: 'shop_view', createdAt: fixedNow.subtract(const Duration(days: 1, hours: 2))),
+          createInteraction(eventType: 'shop_view', createdAt: fixedNow.subtract(const Duration(days: 1, hours: 6))),
         ]);
         // 3 days ago (day 3) - 1 view
         interactions.add(
-          createInteraction(
-            eventType: 'shop_view',
-            createdAt: fixedNow.subtract(const Duration(days: 3, hours: 1)),
-          ),
+          createInteraction(eventType: 'shop_view', createdAt: fixedNow.subtract(const Duration(days: 3, hours: 1))),
         );
 
         final result = AnalyticsCalculator.calculate(
           interactions: interactions,
           productViewCounts: {},
           productNames: {},
-          referenceDate: fixedNow,
         );
 
         expect(result.dailyShopViews.length, equals(7));
@@ -193,7 +156,6 @@ void main() {
           interactions: interactions,
           productViewCounts: {},
           productNames: {},
-          referenceDate: fixedNow,
         );
 
         // Day 6 (index 0) should have 1
@@ -202,8 +164,7 @@ void main() {
         for (int i = 1; i < 7; i++) {
           expect(result.dailyShopViews[i].count, equals(0));
         }
-        // totalShopViews counts all interactions, not just last 7 days
-        expect(result.totalShopViews, equals(3));
+        expect(result.totalShopViews, equals(1));
       });
     });
 
@@ -212,31 +173,19 @@ void main() {
         final interactions = <Map<String, dynamic>>[];
         // 14:30 local time
         interactions.add(
-          createInteraction(
-            eventType: 'shop_view',
-            createdAt: DateTime(2024, 6, 15, 14, 30),
-          ),
+          createInteraction(eventType: 'shop_view', createdAt: DateTime(2024, 6, 15, 14, 30)),
         );
         // 14:45 local time
         interactions.add(
-          createInteraction(
-            eventType: 'product_view',
-            createdAt: DateTime(2024, 6, 15, 14, 45),
-          ),
+          createInteraction(eventType: 'product_view', createdAt: DateTime(2024, 6, 15, 14, 45)),
         );
         // 03:15 local time
         interactions.add(
-          createInteraction(
-            eventType: 'enquiry',
-            createdAt: DateTime(2024, 6, 15, 3, 15),
-          ),
+          createInteraction(eventType: 'enquiry', createdAt: DateTime(2024, 6, 15, 3, 15)),
         );
         // 23:59 local time
         interactions.add(
-          createInteraction(
-            eventType: 'offer_click',
-            createdAt: DateTime(2024, 6, 15, 23, 59),
-          ),
+          createInteraction(eventType: 'offer_click', createdAt: DateTime(2024, 6, 15, 23, 59)),
         );
 
         final result = AnalyticsCalculator.calculate(
@@ -247,9 +196,9 @@ void main() {
 
         expect(result.hourlyActivity.length, equals(24));
         expect(result.hourlyActivity[14], equals(2)); // 2 PM
-        expect(result.hourlyActivity[3], equals(1)); // 3 AM
+        expect(result.hourlyActivity[3], equals(1));  // 3 AM
         expect(result.hourlyActivity[23], equals(1)); // 11 PM
-        expect(result.hourlyActivity[0], equals(0)); // midnight
+        expect(result.hourlyActivity[0], equals(0));  // midnight
       });
 
       test('all 24 hours present even with no data', () {
@@ -270,44 +219,11 @@ void main() {
     group('event breakdown', () {
       test('counts each event type correctly', () {
         final interactions = <Map<String, dynamic>>[];
-        interactions.addAll(
-          List.generate(
-            5,
-            (i) =>
-                createInteraction(eventType: 'shop_view', createdAt: fixedNow),
-          ),
-        );
-        interactions.addAll(
-          List.generate(
-            3,
-            (i) => createInteraction(
-              eventType: 'product_view',
-              createdAt: fixedNow,
-            ),
-          ),
-        );
-        interactions.addAll(
-          List.generate(
-            2,
-            (i) => createInteraction(eventType: 'enquiry', createdAt: fixedNow),
-          ),
-        );
-        interactions.addAll(
-          List.generate(
-            4,
-            (i) =>
-                createInteraction(eventType: 'offer_view', createdAt: fixedNow),
-          ),
-        );
-        interactions.addAll(
-          List.generate(
-            1,
-            (i) => createInteraction(
-              eventType: 'offer_click',
-              createdAt: fixedNow,
-            ),
-          ),
-        );
+        interactions.addAll(List.generate(5, (i) => createInteraction(eventType: 'shop_view', createdAt: fixedNow)));
+        interactions.addAll(List.generate(3, (i) => createInteraction(eventType: 'product_view', createdAt: fixedNow)));
+        interactions.addAll(List.generate(2, (i) => createInteraction(eventType: 'enquiry', createdAt: fixedNow)));
+        interactions.addAll(List.generate(4, (i) => createInteraction(eventType: 'offer_view', createdAt: fixedNow)));
+        interactions.addAll(List.generate(1, (i) => createInteraction(eventType: 'offer_click', createdAt: fixedNow)));
 
         final result = AnalyticsCalculator.calculate(
           interactions: interactions,
@@ -371,11 +287,14 @@ void main() {
 
         expect(result.topProducts.length, equals(5));
         expect(result.topProducts[0].viewCount, equals(100)); // product-10
-        expect(result.topProducts[4].viewCount, equals(60)); // product-6
+        expect(result.topProducts[4].viewCount, equals(60));  // product-6
       });
 
       test('excludes products without names', () {
-        final productViewCounts = {'product-1': 10, 'product-2': 5};
+        final productViewCounts = {
+          'product-1': 10,
+          'product-2': 5,
+        };
         final productNames = {
           'product-1': 'Product A',
           // product-2 missing

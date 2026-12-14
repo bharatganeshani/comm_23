@@ -8,6 +8,7 @@ import '../../../widgets/shop_google_map.dart'
     show ShopGoogleMap;
 import '../../../core/theme/app_theme.dart'
     show AppColors;
+import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../../features/offers/services/offer_service.dart';
 import '../../../features/products/services/product_service.dart';
@@ -55,12 +56,13 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
 
   Future<void> _loadData() async {
     try {
-      final productsFuture = _productService
-          .productsForShop(widget.shop.id)
-          .first;
+      final productsFuture = _productService.productsForShop(widget.shop.id).first;
       final offersFuture = _offerService.getActiveOffers();
 
-      final results = await Future.wait([productsFuture, offersFuture]);
+      final results = await Future.wait([
+        productsFuture,
+        offersFuture,
+      ]);
 
       if (!mounted) return;
       final products = (results[0] as List)
@@ -362,7 +364,6 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                   const SizedBox(height: 12),
                   if (_products.isEmpty)
                     const EmptyStateCard(
-                      icon: Icons.inventory_2_outlined,
                       title: 'No products yet',
                       subtitle: 'This shop has not listed any products.',
                     )
@@ -384,7 +385,6 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                   const SizedBox(height: 12),
                   if (_offers.isEmpty)
                     const EmptyStateCard(
-                      icon: Icons.local_offer_outlined,
                       title: 'No active offers',
                       subtitle: 'Check back later for deals.',
                     )
@@ -418,6 +418,200 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                 ],
               ),
             ),
+    );
+  }
+}
+
+class _EnquirySheetContent extends StatefulWidget {
+  const _EnquirySheetContent({
+    required this.shopId,
+    required this.vendorId,
+    required this.customerId,
+    required this.shopName,
+  });
+
+  final String shopId;
+  final String vendorId;
+  final String customerId;
+  final String shopName;
+
+  @override
+  State<_EnquirySheetContent> createState() => _EnquirySheetContentState();
+}
+
+class _EnquirySheetContentState extends State<_EnquirySheetContent> {
+  final _formKey = GlobalKey<FormState>();
+  final _messageController = TextEditingController();
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isLoading = true);
+
+    try {
+      final enquiryService = EnquiryService();
+      final interactionService = InteractionService();
+
+      await enquiryService.sendEnquiry(
+        shopId: widget.shopId,
+        vendorId: widget.vendorId,
+        customerId: widget.customerId,
+        message: _messageController.text.trim(),
+        productId: null,
+      );
+
+      await interactionService.logInteraction(
+        eventType: 'enquiry',
+        shopId: widget.shopId,
+        vendorId: widget.vendorId,
+        productId: null,
+      );
+
+      if (mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Enquiry sent to ${widget.shopName}'),
+            backgroundColor: AppColors.navy,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to send enquiry: $e'),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Enquire at ${widget.shopName}',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontFamily: 'Fraunces',
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.navy,
+                ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'General enquiry',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.slateText,
+                  fontFamily: 'InstrumentSans',
+                ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _messageController,
+            maxLines: 4,
+            maxLength: 500,
+            style: const TextStyle(
+              color: AppColors.navy,
+              fontFamily: 'InstrumentSans',
+            ),
+            decoration: InputDecoration(
+              hintText: 'Ask about stock, price or timing',
+              hintStyle: const TextStyle(
+                color: AppColors.slateText,
+                fontFamily: 'InstrumentSans',
+              ),
+              counterText: '',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: AppColors.skyBlue),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: AppColors.skyBlue),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: AppColors.navy, width: 1.5),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: AppColors.danger),
+              ),
+              filled: true,
+              fillColor: AppColors.white,
+            ),
+            validator: (v) {
+              if (v == null || v.trim().isEmpty) {
+                return 'Message is required';
+              }
+              if (v.trim().length < 10) {
+                return 'Enter at least 10 characters so the shop knows what you need.';
+              }
+              if (v.trim().length > 500) {
+                return 'Keep it under 500 characters.';
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              '${_messageController.text.length}/500',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.slateText,
+                    fontFamily: 'InstrumentSans',
+                  ),
+          ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                  child: const Text('Cancel'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _submit,
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
+                          ),
+                        )
+                      : const Text('Send enquiry'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+        ],
+      ),
     );
   }
 }
