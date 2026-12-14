@@ -272,7 +272,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     radius: 4,
                     color: Theme.of(context).colorScheme.primary,
                     strokeWidth: 2,
-                    strokeColor: Theme.of(context).cardTheme.color ?? Colors.white,
+                    strokeColor: Theme.of(context).colorScheme.surface,
                   ),
                 ),
                 belowBarData: BarAreaData(
