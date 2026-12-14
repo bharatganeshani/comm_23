@@ -1,5 +1,5 @@
+import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_controller.dart';
@@ -34,6 +34,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
   Widget build(BuildContext context) {
     final firstName = widget.profile.fullName.trim().split(' ').first;
     final displayName = firstName.isNotEmpty ? firstName : 'Customer';
+    final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -42,13 +43,13 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: AppColors.primarySoft,
+                color: cs.primaryContainer,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.storefront_rounded,
                 size: 18,
-                color: AppColors.primary,
+                color: cs.primary,
               ),
             ),
             const SizedBox(width: 10),
@@ -63,14 +64,17 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             ),
             tooltip: 'Nearby Map',
           ),
-          IconButton(
-            icon: const Icon(Icons.help_outline_rounded),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SupportScreen()),
+            IconButton(
+              icon: const Icon(Icons.help_outline_rounded),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const SupportScreen()),
+              ),
+              tooltip: 'Help Assistant',
             ),
-            tooltip: 'Help Assistant',
-          ),
-          const ThemeSwitch(),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 160),
+              child: const ThemeSwitch(),
+            ),
         ],
       ),
       body: IndexedStack(
@@ -115,10 +119,13 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
   }
 
   Widget _buildHomeTab(String displayName) {
+    final cs = Theme.of(context).colorScheme;
     return Center(
       child: Text(
         'Hello, $displayName',
-        style: Theme.of(context).textTheme.headlineMedium,
+        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              color: cs.onSurface,
+            ),
       ),
     );
   }

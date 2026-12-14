@@ -338,7 +338,10 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                         tooltip: 'Help',
                       ),
                       const SizedBox(width: 4),
-                      const ThemeSwitch(),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 160),
+                        child: const ThemeSwitch(),
+                      ),
                     ],
                   ),
                 ),

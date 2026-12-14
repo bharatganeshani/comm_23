@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/services/location_service.dart';
@@ -11,7 +11,6 @@ import '../../../features/support/support_screen.dart';
 import '../../../features/vendor/services/shop_service.dart';
 import '../../../models/shop_model.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../widgets/theme_switch.dart';
 
 class NearbyMapScreen extends StatefulWidget {
@@ -232,7 +231,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
       if (position.isNotEmpty && mounted) {
         final place = position.first;
         final target = LatLng(place.latitude, place.longitude);
-        
+
         if (_mapController != null) {
           _mapController!.animateCamera(
             CameraUpdate.newCameraPosition(
@@ -263,14 +262,14 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
               onTap: () => _showShopBottomSheet(shop),
             );
           }
-
-          setState(() {
-            _markers
-              ..removeWhere((id, _) => !newMarkers.containsKey(id))
-              ..addEntries(newMarkers.entries);
-            _isLoading = false;
-          });
         }
+
+        setState(() {
+          _markers
+            ..removeWhere((id, _) => !newMarkers.containsKey(id))
+            ..addEntries(newMarkers.entries);
+          _isLoading = false;
+        });
       }
     } catch (e) {
       if (!mounted) return;
@@ -318,6 +317,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final LatLng initialPosition = _currentPosition != null
         ? LatLng(_currentPosition!.latitude, _currentPosition!.longitude)
         : _defaultCenter;
@@ -340,7 +340,10 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
             ),
             tooltip: 'Help Assistant',
           ),
-          const ThemeSwitch(),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 160),
+            child: const ThemeSwitch(),
+          ),
         ],
       ),
       body: Column(
@@ -365,7 +368,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 filled: true,
-                fillColor: AppColors.surface,
+                fillColor: Theme.of(context).colorScheme.surface,
               ),
               onChanged: _debouncedSearch,
               onSubmitted: _searchByAddress,
@@ -382,6 +385,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
   }
 
   List<Widget> _buildStackChildren(BuildContext context, CameraPosition initialCamera) {
+    final cs = Theme.of(context).colorScheme;
     final children = <Widget>[
       GoogleMap(
         initialCameraPosition: initialCamera,
@@ -407,19 +411,19 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.warning.withValues(alpha: 0.1),
+                color: cs.errorContainer,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.warning),
+                border: Border.all(color: cs.error),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.location_off, color: AppColors.warning),
+                  const Icon(Icons.location_off),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Showing the default area. Allow location to centre the map on you.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.warning,
+                            color: cs.onErrorContainer,
                           ),
                     ),
                   ),
@@ -443,9 +447,9 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: cs.surface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: cs.outline),
               ),
               child: Text(
                 _statusMessage!,
@@ -469,9 +473,9 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: cs.surface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: cs.outline),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -506,9 +510,9 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: cs.surface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: cs.outline),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -516,7 +520,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
                   Icon(
                     Icons.store_mall_directory_outlined,
                     size: 48,
-                    color: AppColors.textSecondary,
+                    color: cs.onSurfaceVariant,
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -527,7 +531,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
                   Text(
                     'Pan or zoom to find shops nearby.',
                     style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: AppColors.textSecondary),
+                        ?.copyWith(color: cs.onSurfaceVariant),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -555,6 +559,8 @@ class _ShopBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -567,12 +573,12 @@ class _ShopBottomSheet extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.primarySoft,
+                    color: cs.primaryContainer,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.storefront_rounded,
-                    color: AppColors.primary,
+                    color: cs.primary,
                     size: 24,
                   ),
                 ),
@@ -583,13 +589,16 @@ class _ShopBottomSheet extends StatelessWidget {
                     children: [
                       Text(
                         shop.shopName,
-                        style: Theme.of(context).textTheme.titleLarge,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              color: cs.onSurface,
+                            ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         shop.category,
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: AppColors.textSecondary),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
                       ),
                     ],
                   ),
@@ -600,12 +609,14 @@ class _ShopBottomSheet extends StatelessWidget {
             if (shop.address.isNotEmpty) ...[
               Row(
                 children: [
-                  const Icon(Icons.location_on_outlined, size: 18),
+                  Icon(Icons.location_on_outlined, size: 18, color: cs.onSurfaceVariant),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       shop.address,
-                      style: Theme.of(context).textTheme.bodyMedium,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: cs.onSurface,
+                          ),
                     ),
                   ),
                 ],
@@ -615,11 +626,13 @@ class _ShopBottomSheet extends StatelessWidget {
             if (shop.contactNumber.isNotEmpty) ...[
               Row(
                 children: [
-                  const Icon(Icons.phone_outlined, size: 18),
+                  Icon(Icons.phone_outlined, size: 18, color: cs.onSurfaceVariant),
                   const SizedBox(width: 8),
                   Text(
                     shop.contactNumber,
-                    style: Theme.of(context).textTheme.bodyMedium,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: cs.onSurface,
+                        ),
                   ),
                 ],
               ),
