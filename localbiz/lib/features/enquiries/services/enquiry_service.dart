@@ -25,7 +25,7 @@ class EnquiryService {
             'customer_id': customerId,
             'product_id': productId,
             'message': trimmed,
-            'status': 'open',
+            'status': 'pending',
           })
           .select()
           .single();

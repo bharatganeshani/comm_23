@@ -27,3 +27,37 @@ create policy "Vendors can upload their own shop images"
     bucket_id = 'shop-images'
     and (storage.foldername(name))[1] = (select auth.uid())::text
   );
+
+drop policy if exists "Public can view shop images"
+  on storage.objects;
+create policy "Public can view shop images"
+  on storage.objects
+  for select
+  to anon, authenticated
+  using (bucket_id = 'shop-images');
+
+drop policy if exists "Vendors can update their own shop images"
+  on storage.objects;
+create policy "Vendors can update their own shop images"
+  on storage.objects
+  for update
+  to authenticated
+  using (
+    bucket_id = 'shop-images'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  )
+  with check (
+    bucket_id = 'shop-images'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+drop policy if exists "Vendors can delete their own shop images"
+  on storage.objects;
+create policy "Vendors can delete their own shop images"
+  on storage.objects
+  for delete
+  to authenticated
+  using (
+    bucket_id = 'shop-images'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );

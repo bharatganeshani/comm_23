@@ -366,14 +366,6 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                     label: const Text('Edit shop'),
                   ),
                 ),
-                const SizedBox(height: 14),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    setState(() => _tabIndex = 1);
-                  },
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Add product'),
-                ),
               ],
             ),
           const SizedBox(height: 20),

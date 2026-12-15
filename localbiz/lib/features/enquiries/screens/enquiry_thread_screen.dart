@@ -106,7 +106,7 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              widget.enquiry.status == 'replied' ? 'Replied' : 'Open',
+              widget.enquiry.status == 'replied' ? 'Replied' : 'Pending',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
