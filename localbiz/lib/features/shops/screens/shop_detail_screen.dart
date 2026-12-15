@@ -51,17 +51,13 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
 
   Future<void> _loadData() async {
     try {
-      final productsFuture = _productService
-          .getProductsForShop(widget.shop.id)
-          .first;
+      final productsFuture = _productService.getProductsForShop(widget.shop.id);
       final offersFuture = _offerService.getActiveOffers();
 
       final results = await Future.wait([productsFuture, offersFuture]);
 
       if (!mounted) return;
-      final products = (results[0] as List)
-          .map((e) => ProductModel.fromMap(e))
-          .toList();
+      final products = results[0] as List<ProductModel>;
       final offers = (results[1] as List)
           .map((e) => OfferModel.fromMap(e))
           .where((o) => o.shopId == widget.shop.id)

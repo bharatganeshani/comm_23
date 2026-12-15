@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import '../../../core/utils/formatters.dart';
+
 import '../../../features/offers/services/offer_service.dart';
 import '../../../features/offers/screens/offer_form_screen.dart';
 import '../../../features/vendor/screens/create_edit_shop_screen.dart';
@@ -25,6 +24,7 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
   final OfferService _offerService = OfferService();
   final ShopService _shopService = ShopService();
   ShopModel? _shop;
+  Future<List<OfferModel>>? _offersFuture;
   bool _isLoadingShop = true;
 
   @override
@@ -39,6 +39,9 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
       if (mounted) {
         setState(() {
           _shop = shop;
+          _offersFuture = shop == null
+              ? Future.value(<OfferModel>[])
+              : _offerService.offersForShop(shop.id);
           _isLoadingShop = false;
         });
       }
@@ -47,23 +50,30 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
     }
   }
 
+  Future<void> _refreshOffers() async {
+    final shop = _shop;
+    if (shop == null) return;
+    final future = _offerService.offersForShop(shop.id);
+    setState(() => _offersFuture = future);
+    try {
+      await future;
+    } catch (_) {
+      // The FutureBuilder displays query failures and the retry action remains.
+    }
+  }
+
   Future<void> _navigateToAddOffer() async {
     final result = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => OfferFormScreen(
-          shopId: _shop!.id,
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => OfferFormScreen(shopId: _shop!.id)),
     );
-    if (result == true && mounted) {
-      // Stream will auto-refresh
-    }
+    if (result == true && mounted) await _refreshOffers();
   }
 
   Future<void> _navigateToCreateEditShop() async {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => CreateEditShopScreen(profile: widget.profile, shop: _shop),
+        builder: (_) =>
+            CreateEditShopScreen(profile: widget.profile, shop: _shop),
       ),
     );
     if (result == true) {
@@ -72,17 +82,15 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
   }
 
   Future<void> _navigateToEditOffer(OfferModel offer) async {
-    await Navigator.of(context).push(
+    final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => OfferFormScreen(
-          shopId: _shop!.id,
-          offer: offer,
-        ),
+        builder: (_) => OfferFormScreen(shopId: _shop!.id, offer: offer),
       ),
     );
+    if (result == true && mounted) await _refreshOffers();
   }
 
-  Future<void> _deleteOffer(OfferModel offer) async {
+  Future<bool> _deleteOffer(OfferModel offer) async {
     final cs = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -90,17 +98,17 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
         title: Text(
           'Delete offer',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontFamily: 'Fraunces',
-                fontWeight: FontWeight.w600,
-                color: cs.onSurface,
-              ),
+            fontFamily: 'Fraunces',
+            fontWeight: FontWeight.w600,
+            color: cs.onSurface,
+          ),
         ),
         content: Text(
           'Are you sure you want to delete ${offer.title}?',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: cs.onSurfaceVariant,
-                fontFamily: 'InstrumentSans',
-              ),
+            color: cs.onSurfaceVariant,
+            fontFamily: 'InstrumentSans',
+          ),
         ),
         actions: [
           TextButton(
@@ -116,30 +124,29 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
       ),
     );
 
-    if (confirmed == true && _shop != null) {
-      try {
-        await _offerService.deleteOffer(
-          offerId: offer.id,
-          shopId: _shop!.id,
+    if (confirmed != true || _shop == null) return false;
+    try {
+      await _offerService.deleteOffer(offerId: offer.id, shopId: _shop!.id);
+      if (mounted) {
+        await _refreshOffers();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Offer deleted'),
+            backgroundColor: cs.primary,
+          ),
         );
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('Offer deleted'),
-              backgroundColor: cs.primary,
-            ),
-          );
-        }
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Failed to delete offer: $e'),
-              backgroundColor: cs.error,
-            ),
-          );
-        }
       }
+      return true;
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to delete offer: $e'),
+            backgroundColor: cs.error,
+          ),
+        );
+      }
+      return false;
     }
   }
 
@@ -152,10 +159,10 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
         title: Text(
           'Offers',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontFamily: 'Fraunces',
-                fontWeight: FontWeight.w600,
-                color: cs.onSurface,
-              ),
+            fontFamily: 'Fraunces',
+            fontWeight: FontWeight.w600,
+            color: cs.onSurface,
+          ),
         ),
         actions: [
           IconButton(
@@ -168,67 +175,79 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
       body: _isLoadingShop
           ? const LoadingView(message: 'Loading shop...')
           : _shop == null
-              ? EmptyStateCard(
-                  title: 'No shop yet',
-                  subtitle: 'Create a shop first to start adding offers.',
-                  actionLabel: 'Create shop',
-                  onAction: _navigateToCreateEditShop,
-                )
-              : RefreshIndicator(
-                  onRefresh: _loadShop,
-                  child: StreamBuilder<List<OfferModel>>(
-                    stream: _offerService.offersForShop(_shop!.id),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const LoadingView();
-                      }
-                      if (snapshot.hasError) {
-                        return EmptyStateCard(
+          ? EmptyStateCard(
+              title: 'No shop yet',
+              subtitle: 'Create a shop first to start adding offers.',
+              actionLabel: 'Create shop',
+              onAction: _navigateToCreateEditShop,
+            )
+          : RefreshIndicator(
+              onRefresh: _refreshOffers,
+              child: FutureBuilder<List<OfferModel>>(
+                future: _offersFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const LoadingView();
+                  }
+                  if (snapshot.hasError) {
+                    return ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        EmptyStateCard(
                           title: 'Error loading offers',
                           subtitle: snapshot.error.toString(),
-                        );
-                      }
-                      final offers = snapshot.data ?? [];
-                      if (offers.isEmpty) {
-                        return EmptyStateCard(
+                          actionLabel: 'Retry',
+                          onAction: _refreshOffers,
+                        ),
+                      ],
+                    );
+                  }
+                  final offers = snapshot.data ?? [];
+                  if (offers.isEmpty) {
+                    return ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        EmptyStateCard(
                           title: 'No offers yet',
-                          subtitle: 'Add your first offer to attract customers.',
+                          subtitle:
+                              'Add your first offer to attract customers.',
                           actionLabel: 'Add offer',
                           onAction: _navigateToAddOffer,
-                        );
-                      }
-                      return ListView.separated(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: offers.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder: (_, i) {
-                          final offer = offers[i];
-                          final isActive = offer.isActive;
-                          return Dismissible(
-                            key: ValueKey(offer.id),
-                            direction: DismissDirection.endToStart,
-                            background: Container(
-                              alignment: Alignment.centerRight,
-                              padding: const EdgeInsets.symmetric(horizontal: 20),
-                              decoration: BoxDecoration(
-                                color: cs.error,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Icon(Icons.delete_outline, color: cs.onError),
-                            ),
-                            confirmDismiss: (_) => _deleteOffer(offer).then((_) => true),
-                            child: OfferCard(
-                              offer: offer,
-                              onTap: () => _navigateToEditOffer(offer),
-                              shopId: _shop!.id,
-                              vendorId: widget.profile.id,
-                            ),
-                          );
-                        },
+                        ),
+                      ],
+                    );
+                  }
+                  return ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: offers.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (_, i) {
+                      final offer = offers[i];
+                      return Dismissible(
+                        key: ValueKey(offer.id),
+                        direction: DismissDirection.endToStart,
+                        background: Container(
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          decoration: BoxDecoration(
+                            color: cs.error,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(Icons.delete_outline, color: cs.onError),
+                        ),
+                        confirmDismiss: (_) => _deleteOffer(offer),
+                        child: OfferCard(
+                          offer: offer,
+                          onTap: () => _navigateToEditOffer(offer),
+                          shopId: _shop!.id,
+                          vendorId: widget.profile.id,
+                        ),
                       );
                     },
-                  ),
-                ),
+                  );
+                },
+              ),
+            ),
     );
   }
 }

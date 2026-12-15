@@ -4,13 +4,21 @@ import '../../../core/services/supabase_client.dart';
 import '../../../models/product_model.dart';
 
 class ProductService {
-  Stream<List<ProductModel>> getProductsForShop(String shopId) {
-    return supabase
-        .from('products')
-        .stream(primaryKey: ['id'])
-        .eq('shop_id', shopId)
-        .order('created_at', ascending: false)
-        .map((data) => data.map((e) => ProductModel.fromMap(e)).toList());
+  Future<List<ProductModel>> getProductsForShop(String shopId) async {
+    try {
+      final response = await supabase
+          .from('products')
+          .select()
+          .eq('shop_id', shopId)
+          .order('created_at', ascending: false);
+      return (response as List)
+          .map((row) => ProductModel.fromMap(row))
+          .toList();
+    } on PostgrestException catch (e) {
+      throw Exception('Failed to load products: ${e.message}');
+    } catch (e) {
+      throw Exception('Failed to load products: $e');
+    }
   }
 
   Future<ProductModel> createProduct({
@@ -21,7 +29,6 @@ class ProductService {
     String description = '',
     String? imageUrl,
     bool isAvailable = true,
-    bool isPopular = false,
   }) async {
     try {
       final response = await supabase
@@ -55,7 +62,6 @@ class ProductService {
     String description = '',
     String? imageUrl,
     bool? isAvailable,
-    bool? isPopular,
   }) async {
     try {
       final response = await supabase
@@ -114,16 +120,6 @@ class ProductService {
     } catch (e) {
       throw Exception('Failed to update availability: $e');
     }
-  }
-
-  Future<void> setPopular({
-    required String productId,
-    required String shopId,
-    required bool isPopular,
-  }) async {
-    throw UnsupportedError(
-      'Product popularity is not available in the supplied products schema.',
-    );
   }
 
   Future<ProductModel?> getProductById(String productId) async {
