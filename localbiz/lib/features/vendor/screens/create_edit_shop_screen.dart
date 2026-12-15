@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:geocoding/geocoding.dart';
@@ -9,6 +9,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/storage_service.dart';
+import '../../../core/services/open_street_map_geocoding.dart';
 import '../../../core/utils/validators.dart';
 import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/vendor/services/shop_service.dart';
@@ -55,6 +56,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
   bool _settingAddressFromLocation = false;
   bool _isSaving = false;
   bool _isGettingLocation = false;
+  final OpenStreetMapGeocoding _geocoding = OpenStreetMapGeocoding();
 
   @override
   void initState() {
@@ -125,20 +127,26 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       if (!mounted) return;
       String address = '';
       try {
-        final placemarks = await Geocoding().placemarkFromCoordinates(
-          position.latitude,
-          position.longitude,
-        );
-        if (placemarks?.isNotEmpty ?? false) {
-          final place = placemarks!.first;
-          address = [
-            place.street,
-            place.subLocality,
-            place.locality,
-            place.administrativeArea,
-            place.postalCode,
-            place.country,
-          ].where((e) => e?.isNotEmpty ?? false).join(', ');
+        if (kIsWeb) {
+          address =
+              await _geocoding.reverse(position.latitude, position.longitude) ??
+              '';
+        } else {
+          final placemarks = await Geocoding().placemarkFromCoordinates(
+            position.latitude,
+            position.longitude,
+          );
+          if (placemarks?.isNotEmpty ?? false) {
+            final place = placemarks!.first;
+            address = [
+              place.street,
+              place.subLocality,
+              place.locality,
+              place.administrativeArea,
+              place.postalCode,
+              place.country,
+            ].where((e) => e?.isNotEmpty ?? false).join(', ');
+          }
         }
       } catch (_) {
         // Browser location can work even when native reverse geocoding is unavailable.

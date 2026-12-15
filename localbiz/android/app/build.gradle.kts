@@ -4,20 +4,6 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-import java.io.File
-import java.util.Properties
-
-val localProperties = rootProject.file("local.properties")
-val localProps = Properties()
-if (localProperties.exists()) {
-    localProps.load(localProperties.inputStream())
-} else {
-    val fallbackProps = rootProject.file("../local.properties")
-    if (fallbackProps.exists()) {
-        localProps.load(fallbackProps.inputStream())
-    }
-}
-
 android {
     namespace = "com.example.localbiz"
     compileSdk = 36
@@ -42,8 +28,6 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
-        // Google Maps API key from local.properties
-        manifestPlaceholders["MAPS_API_KEY"] = localProps.getProperty("MAPS_API_KEY", "")
     }
 
     buildTypes {

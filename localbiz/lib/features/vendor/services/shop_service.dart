@@ -1,14 +1,16 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/supabase_client.dart';
-import '../../../core/services/address_geocoder.dart';
+import '../../../core/services/open_street_map_geocoding.dart';
 import '../../../models/shop_model.dart';
 
 class ShopService {
+  final OpenStreetMapGeocoding _geocoding = OpenStreetMapGeocoding();
+
   Future<ShopModel?> getMyShop(String userId) async {
     try {
       final response = await supabase
@@ -27,12 +29,9 @@ class ShopService {
   }
 
   Future<LatLng?> _geocodeAddress(String address) async {
-    if (kIsWeb) {
-      final coordinates = await geocodeAddressInBrowser(address);
-      if (coordinates != null) {
-        return LatLng(coordinates.latitude, coordinates.longitude);
-      }
-    }
+    final coordinates = await _geocoding.search(address);
+    if (coordinates != null) return coordinates;
+    if (kIsWeb) return null;
 
     try {
       final geocoding = Geocoding();

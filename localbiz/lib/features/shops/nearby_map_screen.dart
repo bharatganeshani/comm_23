@@ -1,19 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:geocoding/geocoding.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/services/open_street_map_geocoding.dart';
 import '../../../core/services/location_service.dart';
-import '../../../core/services/maps_api_status.dart';
 import '../../../features/support/support_screen.dart';
 import '../../../features/vendor/services/shop_service.dart';
 import '../../../models/shop_model.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../widgets/theme_switch.dart';
+import '../../../widgets/open_street_map_support.dart';
 
 class NearbyMapScreen extends StatefulWidget {
   const NearbyMapScreen({super.key});
@@ -25,14 +25,16 @@ class NearbyMapScreen extends StatefulWidget {
 class _NearbyMapScreenState extends State<NearbyMapScreen> {
   final ShopService _shopService = ShopService();
 
-  GoogleMapController? _mapController;
+  final MapController _mapController = MapController();
+  final OpenStreetMapGeocoding _geocoding = OpenStreetMapGeocoding();
   Position? _currentPosition;
   bool _permissionGranted = false;
   bool _isLoading = false;
   Timer? _debounceTimer;
   int _requestId = 0;
 
-  final Map<String, Marker> _markers = {};
+  final Map<String, ShopModel> _visibleShops = {};
+  bool _mapReady = false;
   String? _statusMessage;
   bool _showDefaultBanner = false;
   String _searchQuery = '';
@@ -51,7 +53,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
   void dispose() {
     _debounceTimer?.cancel();
     _searchDebounceTimer?.cancel();
-    _mapController?.dispose();
+    _mapController.dispose();
     super.dispose();
   }
 
@@ -64,6 +66,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
         _currentPosition = position;
         _permissionGranted = true;
       });
+      _animateToCurrentLocation();
       _loadNearbyShops();
     } else {
       setState(() {
@@ -87,25 +90,16 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
 
       if (!mounted) return;
 
-      final newMarkers = <String, Marker>{};
-      for (final shop in shops) {
-        if (shop.latitude != null && shop.longitude != null) {
-          newMarkers[shop.id] = Marker(
-            markerId: MarkerId(shop.id),
-            position: LatLng(shop.latitude!, shop.longitude!),
-            infoWindow: InfoWindow(
-              title: shop.shopName,
-              snippet: shop.category,
-            ),
-            onTap: () => _showShopBottomSheet(shop),
-          );
-        }
-      }
-
       setState(() {
-        _markers
-          ..removeWhere((id, _) => !newMarkers.containsKey(id))
-          ..addEntries(newMarkers.entries);
+        _visibleShops
+          ..clear()
+          ..addEntries(
+            shops
+                .where(
+                  (shop) => shop.latitude != null && shop.longitude != null,
+                )
+                .map((shop) => MapEntry(shop.id, shop)),
+          );
         _isLoading = false;
       });
     } catch (e) {
@@ -114,37 +108,31 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
     }
   }
 
-  void _onMapCreated(GoogleMapController controller) {
-    _mapController = controller;
+  void _onMapReady() {
+    _mapReady = true;
     if (_currentPosition != null) {
       _animateToCurrentLocation();
     }
+    _onCameraIdle();
   }
 
   void _animateToCurrentLocation() {
-    if (_currentPosition == null || _mapController == null) return;
-    _mapController!.animateCamera(
-      CameraUpdate.newCameraPosition(
-        CameraPosition(
-          target: LatLng(
-            _currentPosition!.latitude,
-            _currentPosition!.longitude,
-          ),
-          zoom: 14.0,
-        ),
-      ),
+    if (_currentPosition == null || !_mapReady) return;
+    _mapController.move(
+      LatLng(_currentPosition!.latitude, _currentPosition!.longitude),
+      14,
     );
   }
 
-  void _onCameraIdle() async {
-    if (_mapController == null) return;
+  void _onCameraIdle() {
+    if (!_mapReady) return;
 
-    final currentZoom = await _mapController!.getZoomLevel();
-    if (currentZoom < _minZoomToLoad) {
+    final camera = _mapController.camera;
+    if (camera.zoom < _minZoomToLoad) {
       if (!mounted) return;
       setState(() {
         _statusMessage = 'Zoom in to see shops nearby.';
-        _markers.clear();
+        _visibleShops.clear();
       });
       return;
     }
@@ -152,12 +140,12 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
     if (!mounted) return;
     setState(() => _statusMessage = null);
 
-    final LatLngBounds visibleRegion = await _mapController!.getVisibleRegion();
+    final visibleRegion = camera.visibleBounds;
     _debouncedQueryShops(
-      visibleRegion.southwest.latitude,
-      visibleRegion.northeast.latitude,
-      visibleRegion.southwest.longitude,
-      visibleRegion.northeast.longitude,
+      visibleRegion.south,
+      visibleRegion.north,
+      visibleRegion.west,
+      visibleRegion.east,
     );
   }
 
@@ -197,25 +185,16 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
 
       if (!mounted || requestId != _requestId) return;
 
-      final newMarkers = <String, Marker>{};
-      for (final shop in shops) {
-        if (shop.latitude != null && shop.longitude != null) {
-          newMarkers[shop.id] = Marker(
-            markerId: MarkerId(shop.id),
-            position: LatLng(shop.latitude!, shop.longitude!),
-            infoWindow: InfoWindow(
-              title: shop.shopName,
-              snippet: shop.category,
-            ),
-            onTap: () => _showShopBottomSheet(shop),
-          );
-        }
-      }
-
       setState(() {
-        _markers
-          ..removeWhere((id, _) => !newMarkers.containsKey(id))
-          ..addEntries(newMarkers.entries);
+        _visibleShops
+          ..clear()
+          ..addEntries(
+            shops
+                .where(
+                  (shop) => shop.latitude != null && shop.longitude != null,
+                )
+                .map((shop) => MapEntry(shop.id, shop)),
+          );
         _isLoading = false;
       });
     } catch (e) {
@@ -231,50 +210,41 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
     _searchQuery = address;
 
     try {
-      final geocoding = Geocoding();
-      final position = await geocoding.locationFromAddress(address);
-      if (position.isNotEmpty && mounted) {
-        final place = position.first;
-        final target = LatLng(place.latitude, place.longitude);
-
-        if (_mapController != null) {
-          _mapController!.animateCamera(
-            CameraUpdate.newCameraPosition(
-              CameraPosition(target: target, zoom: 14.0),
-            ),
-          );
-        }
+      final target = await _geocoding.search(
+        address,
+        near: _currentPosition == null
+            ? null
+            : LatLng(_currentPosition!.latitude, _currentPosition!.longitude),
+      );
+      if (target != null && mounted) {
+        _mapController.move(target, 14);
 
         // Load shops near the searched location
         final shops = await _shopService.getNearbyShops(
-          userLat: place.latitude,
-          userLng: place.longitude,
+          userLat: target.latitude,
+          userLng: target.longitude,
           maxDistanceKm: 10,
         );
 
         if (!mounted) return;
 
-        final newMarkers = <String, Marker>{};
-        for (final shop in shops) {
-          if (shop.latitude != null && shop.longitude != null) {
-            newMarkers[shop.id] = Marker(
-              markerId: MarkerId(shop.id),
-              position: LatLng(shop.latitude!, shop.longitude!),
-              infoWindow: InfoWindow(
-                title: shop.shopName,
-                snippet: shop.category,
-              ),
-              onTap: () => _showShopBottomSheet(shop),
-            );
-          }
-        }
-
         setState(() {
-          _markers
-            ..removeWhere((id, _) => !newMarkers.containsKey(id))
-            ..addEntries(newMarkers.entries);
+          _visibleShops
+            ..clear()
+            ..addEntries(
+              shops
+                  .where(
+                    (shop) => shop.latitude != null && shop.longitude != null,
+                  )
+                  .map((shop) => MapEntry(shop.id, shop)),
+            );
           _isLoading = false;
         });
+      } else if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No matching location was found.')),
+        );
       }
     } catch (e) {
       if (!mounted) return;
@@ -286,7 +256,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
 
   void _debouncedSearch(String query) {
     _searchDebounceTimer?.cancel();
-    _searchDebounceTimer = Timer(const Duration(milliseconds: 500), () {
+    _searchDebounceTimer = Timer(const Duration(milliseconds: 1200), () {
       _searchByAddress(query);
     });
   }
@@ -313,9 +283,13 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
   void _openInMaps(ShopModel shop) {
     final address = shop.address;
     if (address.isEmpty) return;
-    final uri = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(address)}',
-    );
+    final uri = shop.latitude != null && shop.longitude != null
+        ? Uri.parse(
+            'https://www.openstreetmap.org/?mlat=${shop.latitude}&mlon=${shop.longitude}#map=17/${shop.latitude}/${shop.longitude}',
+          )
+        : Uri.parse(
+            'https://www.openstreetmap.org/search?query=${Uri.encodeComponent(address)}',
+          );
     launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
@@ -325,7 +299,6 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
     final LatLng initialPosition = _currentPosition != null
         ? LatLng(_currentPosition!.latitude, _currentPosition!.longitude)
         : _defaultCenter;
-    final initialCamera = CameraPosition(target: initialPosition, zoom: 14.0);
 
     return Scaffold(
       appBar: AppBar(
@@ -374,11 +347,16 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
                 fillColor: Theme.of(context).colorScheme.surface,
               ),
               onChanged: _debouncedSearch,
-              onSubmitted: _searchByAddress,
+              onSubmitted: (value) {
+                _searchDebounceTimer?.cancel();
+                _searchByAddress(value);
+              },
             ),
           ),
           Expanded(
-            child: Stack(children: _buildStackChildren(context, initialCamera)),
+            child: Stack(
+              children: _buildStackChildren(context, initialPosition),
+            ),
           ),
         ],
       ),
@@ -387,35 +365,85 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
 
   List<Widget> _buildStackChildren(
     BuildContext context,
-    CameraPosition initialCamera,
+    LatLng initialPosition,
   ) {
     final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final children = <Widget>[
-      if (kIsWeb && !MapsApiStatus.isReady)
-        ColoredBox(
-          color: cs.surface,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                MapsApiStatus.errorMessage ??
-                    'Google Maps is not configured for this web app.',
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-        )
-      else
-        GoogleMap(
-          initialCameraPosition: initialCamera,
-          onMapCreated: _onMapCreated,
-          onCameraIdle: _onCameraIdle,
-          markers: _markers.values.toSet(),
-          myLocationEnabled: _permissionGranted,
-          myLocationButtonEnabled: true,
-          zoomControlsEnabled: false,
-          mapToolbarEnabled: false,
+      FlutterMap(
+        mapController: _mapController,
+        options: MapOptions(
+          initialCenter: initialPosition,
+          initialZoom: 14,
+          minZoom: 3,
+          maxZoom: 19,
+          backgroundColor: cs.surface,
+          onMapReady: _onMapReady,
+          onMapEvent: (event) {
+            if (event is MapEventMoveEnd) _onCameraIdle();
+          },
         ),
+        children: [
+          openStreetMapTileLayer(isDark: isDark),
+          MarkerLayer(
+            markers: [
+              for (final shop in _visibleShops.values)
+                if (shop.latitude != null && shop.longitude != null)
+                  Marker(
+                    point: LatLng(shop.latitude!, shop.longitude!),
+                    width: 46,
+                    height: 50,
+                    alignment: Alignment.bottomCenter,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _showShopBottomSheet(shop),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Icon(
+                            Icons.location_pin,
+                            color: Colors.redAccent,
+                            size: 44,
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: 10),
+                            child: Icon(
+                              Icons.storefront_rounded,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              if (_currentPosition != null && _permissionGranted)
+                Marker(
+                  point: LatLng(
+                    _currentPosition!.latitude,
+                    _currentPosition!.longitude,
+                  ),
+                  width: 24,
+                  height: 24,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: cs.primary, width: 3),
+                    ),
+                    child: Center(
+                      child: Icon(
+                        Icons.my_location,
+                        size: 12,
+                        color: cs.primary,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     ];
 
     if (_showDefaultBanner) {
@@ -516,7 +544,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
       );
     }
 
-    if (_markers.isEmpty && !_isLoading && _statusMessage == null) {
+    if (_visibleShops.isEmpty && !_isLoading && _statusMessage == null) {
       children.add(
         Positioned(
           bottom: 100,

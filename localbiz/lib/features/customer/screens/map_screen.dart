@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter/services.dart' show rootBundle;
 
 import 'dart:async';
 
 import '../../../core/services/supabase_client.dart';
-import '../../../core/services/maps_api_status.dart';
 import '../../../core/services/interaction_service.dart';
 import '../../../features/customer/widgets/category_chips.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
@@ -21,6 +19,7 @@ import '../../../widgets/theme_switch.dart';
 import '../../../features/support/support_screen.dart';
 import '../../../shared/widgets/profile_tab.dart';
 import '../../../features/auth/services/auth_provider.dart';
+import '../../../widgets/open_street_map_support.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key, required this.profile});
@@ -42,12 +41,8 @@ class _MapScreenState extends State<MapScreen>
   Position? _userPosition;
   bool _locationPermissionDenied = false;
 
-  GoogleMapController? _mapController;
-  final Set<Marker> _markers = {};
+  final MapController _mapController = MapController();
   String? _selectedShopId;
-  String? _darkMapStyle;
-  BitmapDescriptor? _markerNormal;
-  BitmapDescriptor? _markerSelected;
 
   int _selectedNavIndex = 0;
   bool _mapReady = false;
@@ -62,10 +57,7 @@ class _MapScreenState extends State<MapScreen>
     'Grocery',
   ];
 
-  static const CameraPosition _defaultCameraPosition = CameraPosition(
-    target: LatLng(12.9716, 77.5946),
-    zoom: 11,
-  );
+  static const LatLng _defaultCenter = LatLng(12.9716, 77.5946);
 
   @override
   bool get wantKeepAlive => true;
@@ -75,8 +67,6 @@ class _MapScreenState extends State<MapScreen>
     super.initState();
     _loadShops();
     _requestLocationPermission();
-    _loadDarkMapStyle();
-    _loadMarkerBitmaps();
     _shopRefreshTimer = Timer.periodic(
       const Duration(seconds: 45),
       (_) => _loadShops(showLoading: false),
@@ -91,24 +81,10 @@ class _MapScreenState extends State<MapScreen>
   @override
   void dispose() {
     _searchController.dispose();
-    _mapController?.dispose();
+    _mapController.dispose();
     _mapLoadTimer?.cancel();
     _shopRefreshTimer?.cancel();
     super.dispose();
-  }
-
-  Future<void> _loadDarkMapStyle() async {
-    try {
-      _darkMapStyle = await rootBundle.loadString('assets/map_style_dark.json');
-    } catch (_) {
-      _darkMapStyle = null;
-    }
-  }
-
-  Future<void> _loadMarkerBitmaps() async {
-    // Marker assets not bundled; use default markers
-    _markerNormal = null;
-    _markerSelected = null;
   }
 
   Future<void> _requestLocationPermission() async {
@@ -141,14 +117,10 @@ class _MapScreenState extends State<MapScreen>
   }
 
   void _animateToUserLocation() {
-    if (_userPosition != null && _mapController != null) {
-      _mapController!.animateCamera(
-        CameraUpdate.newCameraPosition(
-          CameraPosition(
-            target: LatLng(_userPosition!.latitude, _userPosition!.longitude),
-            zoom: 14,
-          ),
-        ),
+    if (_userPosition != null && _mapReady) {
+      _mapController.move(
+        LatLng(_userPosition!.latitude, _userPosition!.longitude),
+        14,
       );
     }
   }
@@ -173,7 +145,6 @@ class _MapScreenState extends State<MapScreen>
           _selectedShopId = null;
         }
       });
-      _updateMarkers();
     } catch (e) {
       if (!mounted) return;
       if (showLoading) setState(() => _isLoading = false);
@@ -188,48 +159,8 @@ class _MapScreenState extends State<MapScreen>
     }
   }
 
-  void _updateMarkers() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final markers = <Marker>{};
-    for (final shop in _filteredShops) {
-      if (shop.latitude != null && shop.longitude != null) {
-        final isSelected = _selectedShopId == shop.id;
-        BitmapDescriptor markerIcon;
-        if (isDark) {
-          markerIcon = isSelected
-              ? BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueCyan)
-              : BitmapDescriptor.defaultMarkerWithHue(
-                  BitmapDescriptor.hueAzure,
-                );
-        } else if (_markerNormal != null && _markerSelected != null) {
-          markerIcon = isSelected ? _markerSelected! : _markerNormal!;
-        } else {
-          markerIcon = isSelected
-              ? BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue)
-              : BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed);
-        }
-        markers.add(
-          Marker(
-            markerId: MarkerId(shop.id),
-            position: LatLng(shop.latitude!, shop.longitude!),
-            infoWindow: InfoWindow(title: shop.shopName),
-            icon: markerIcon,
-            onTap: () => _onMarkerTap(shop),
-          ),
-        );
-      }
-    }
-    if (mounted) {
-      setState(() {
-        _markers.clear();
-        _markers.addAll(markers);
-      });
-    }
-  }
-
   void _onMarkerTap(ShopModel shop) {
     setState(() => _selectedShopId = shop.id);
-    _updateMarkers();
   }
 
   void _onShopTap(ShopModel shop) {
@@ -266,17 +197,14 @@ class _MapScreenState extends State<MapScreen>
 
   void _onCategoryChanged(String category) {
     setState(() => _selectedCategory = category);
-    _updateMarkers();
   }
 
   void _onSearchChanged(String query) {
     setState(() => _searchQuery = query);
-    _updateMarkers();
   }
 
   void _onCloseShopCard() {
     setState(() => _selectedShopId = null);
-    _updateMarkers();
   }
 
   @override
@@ -299,38 +227,92 @@ class _MapScreenState extends State<MapScreen>
       body: Stack(
         children: [
           Positioned.fill(
-            child: kIsWeb && !MapsApiStatus.isReady
-                ? _mapConfigurationError(colorScheme)
-                : GoogleMap(
-                    initialCameraPosition: _defaultCameraPosition,
-                    onMapCreated: (controller) {
-                      _mapController = controller;
-                      _mapReady = true;
-                      _mapLoadTimer?.cancel();
-                      if (_userPosition != null) {
-                        _animateToUserLocation();
-                      }
-                      if (isDark) {
-                        try {
-                          if (_darkMapStyle != null) {
-                            controller.setMapStyle(_darkMapStyle!);
-                          }
-                        } catch (_) {
-                          // Ignore style errors
-                        }
-                      }
-                    },
-                    markers: _markers,
-                    myLocationEnabled: true,
-                    myLocationButtonEnabled: false,
-                    zoomControlsEnabled: false,
-                    mapToolbarEnabled: false,
-                    mapType: MapType.normal,
-                    onTap: (_) => setState(() {
-                      _selectedShopId = null;
-                      _updateMarkers();
-                    }),
-                  ),
+            child: FlutterMap(
+              mapController: _mapController,
+              options: MapOptions(
+                initialCenter: _defaultCenter,
+                initialZoom: 11,
+                backgroundColor: colorScheme.surface,
+                onMapReady: () {
+                  _mapReady = true;
+                  _mapLoadTimer?.cancel();
+                  if (_userPosition != null) _animateToUserLocation();
+                  if (mounted) setState(() {});
+                },
+                onTap: (_, __) => setState(() => _selectedShopId = null),
+              ),
+              children: [
+                openStreetMapTileLayer(isDark: isDark),
+                MarkerLayer(
+                  markers: [
+                    for (final shop in _filteredShops)
+                      if (shop.latitude != null && shop.longitude != null)
+                        Marker(
+                          point: LatLng(shop.latitude!, shop.longitude!),
+                          width: 48,
+                          height: 52,
+                          alignment: Alignment.bottomCenter,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _onMarkerTap(shop),
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Icon(
+                                  Icons.location_pin,
+                                  size: 46,
+                                  color: _selectedShopId == shop.id
+                                      ? Colors.deepOrange
+                                      : Colors.redAccent,
+                                ),
+                                const Padding(
+                                  padding: EdgeInsets.only(bottom: 10),
+                                  child: Icon(
+                                    Icons.storefront_rounded,
+                                    size: 17,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    if (_userPosition != null)
+                      Marker(
+                        point: LatLng(
+                          _userPosition!.latitude,
+                          _userPosition!.longitude,
+                        ),
+                        width: 24,
+                        height: 24,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: colorScheme.primary,
+                              width: 3,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.25),
+                                blurRadius: 4,
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Icon(
+                              Icons.my_location,
+                              size: 12,
+                              color: colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
           SafeArea(
             child: Column(
@@ -394,6 +376,13 @@ class _MapScreenState extends State<MapScreen>
                     onSelected: _onCategoryChanged,
                   ),
                 ),
+                const Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: EdgeInsets.only(top: 4, right: 14),
+                    child: OpenStreetMapAttribution(),
+                  ),
+                ),
                 if (_locationPermissionDenied)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
@@ -432,7 +421,7 @@ class _MapScreenState extends State<MapScreen>
                     padding: const EdgeInsets.all(20),
                     child: Center(
                       child: Text(
-                        'The map is not loading. Check your internet connection and the Google Maps key.',
+                        'The map is still loading. Check your internet connection.',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           fontFamily: 'InstrumentSans',
@@ -517,35 +506,6 @@ class _MapScreenState extends State<MapScreen>
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _mapConfigurationError(ColorScheme colors) {
-    return ColoredBox(
-      color: colors.surface,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.map_outlined,
-                size: 48,
-                color: colors.onSurfaceVariant,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                MapsApiStatus.errorMessage ??
-                    'Google Maps is not configured for this web app.',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: colors.onSurfaceVariant),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

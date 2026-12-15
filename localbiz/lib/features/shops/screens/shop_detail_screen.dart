@@ -1,10 +1,8 @@
-import 'package:geocoding/geocoding.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/interaction_service.dart';
-import '../../../widgets/shop_google_map.dart' show ShopGoogleMap;
+import '../../../widgets/shop_location_map.dart' show ShopLocationMap;
 import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../../features/offers/services/offer_service.dart';
@@ -228,6 +226,15 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                     ),
                     const SizedBox(height: 16),
                   ],
+                  if (widget.shop.latitude != null &&
+                      widget.shop.longitude != null) ...[
+                    ShopLocationMap(
+                      latitude: widget.shop.latitude!,
+                      longitude: widget.shop.longitude!,
+                      shopName: widget.shop.shopName,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   Row(
                     children: [
                       Expanded(
@@ -416,10 +423,16 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
 
   void _openInMaps(ShopModel shop) {
     final address = shop.address;
-    if (address.isEmpty) return;
-    final uri = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(address)}',
-    );
+    final uri = shop.latitude != null && shop.longitude != null
+        ? Uri.parse(
+            'https://www.openstreetmap.org/?mlat=${shop.latitude}&mlon=${shop.longitude}#map=17/${shop.latitude}/${shop.longitude}',
+          )
+        : address.isNotEmpty
+        ? Uri.parse(
+            'https://www.openstreetmap.org/search?query=${Uri.encodeComponent(address)}',
+          )
+        : null;
+    if (uri == null) return;
     launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 }
