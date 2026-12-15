@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/shop_model.dart';
+import '../../features/enquiries/widgets/enquiry_sheet.dart';
+import '../../models/user_profile.dart';
 
 class ShopCard extends StatelessWidget {
   const ShopCard({
@@ -9,6 +11,8 @@ class ShopCard extends StatelessWidget {
     this.onTap,
     this.category,
     this.hours,
+    this.customerProfile,
+    this.showEnquireButton = false,
   });
 
   final ShopModel shop;
@@ -16,6 +20,23 @@ class ShopCard extends StatelessWidget {
   final VoidCallback? onTap;
   final String? category;
   final String? hours;
+  final UserProfile? customerProfile;
+  final bool showEnquireButton;
+
+  void _openEnquirySheet(BuildContext context) {
+    if (customerProfile == null) return;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => EnquirySheet(
+        shopId: shop.id,
+        vendorId: shop.ownerId,
+        customerId: customerProfile!.id,
+        productId: null,
+        shopName: shop.shopName,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +91,23 @@ class ShopCard extends StatelessWidget {
                             fontFamily: 'InstrumentSans',
                             color: secondaryColor,
                           ),
+                    ),
+                  ),
+                if (showEnquireButton && customerProfile != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: IconButton(
+                      icon: Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        size: 20,
+                        color: colorScheme.primary,
+                      ),
+                      onPressed: () => _openEnquirySheet(context),
+                      tooltip: 'Enquire',
+                      style: IconButton.styleFrom(
+                        backgroundColor: colorScheme.primaryContainer,
+                        foregroundColor: colorScheme.primary,
+                      ),
                     ),
                   ),
               ],

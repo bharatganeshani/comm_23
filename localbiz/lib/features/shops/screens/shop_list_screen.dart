@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../features/customer/widgets/category_chips.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../models/shop_model.dart';
+import '../../../models/user_profile.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/shop_card.dart';
 import '../../auth/services/auth_provider.dart';
@@ -14,11 +15,15 @@ class ShopListScreen extends StatefulWidget {
     required this.shops,
     this.userPosition,
     this.initialCategory = 'All',
+    this.customerProfile,
+    this.showEnquireButton = false,
   });
 
   final List<ShopModel> shops;
   final Position? userPosition;
   final String initialCategory;
+  final UserProfile? customerProfile;
+  final bool showEnquireButton;
 
   @override
   State<ShopListScreen> createState() => _ShopListScreenState();
@@ -110,6 +115,8 @@ class _ShopListScreenState extends State<ShopListScreen> {
                   shop: shop,
                   distanceKm: distanceKm,
                   onTap: () => _onShopTap(shop),
+                  customerProfile: widget.customerProfile,
+                  showEnquireButton: widget.showEnquireButton,
                 );
               },
             ),
