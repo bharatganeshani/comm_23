@@ -45,7 +45,7 @@ class EnquiryService {
         .eq('vendor_id', vendorId)
         .order('created_at', ascending: false)
         .map((data) => data
-            .map((e) => EnquiryModel.fromMap(e))
+            .map((e) => EnquiryModel.fromMapWithJoins(e))
             .toList());
   }
 
@@ -56,7 +56,7 @@ class EnquiryService {
         .eq('customer_id', customerId)
         .order('created_at', ascending: false)
         .map((data) => data
-            .map((e) => EnquiryModel.fromMap(e))
+            .map((e) => EnquiryModel.fromMapWithJoins(e))
             .toList());
   }
 
