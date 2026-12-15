@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/services/location_service.dart';
+import '../../../core/services/maps_api_status.dart';
 import '../../../features/support/support_screen.dart';
 import '../../../features/vendor/services/shop_service.dart';
 import '../../../models/shop_model.dart';
@@ -389,16 +391,31 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
   ) {
     final cs = Theme.of(context).colorScheme;
     final children = <Widget>[
-      GoogleMap(
-        initialCameraPosition: initialCamera,
-        onMapCreated: _onMapCreated,
-        onCameraIdle: _onCameraIdle,
-        markers: _markers.values.toSet(),
-        myLocationEnabled: _permissionGranted,
-        myLocationButtonEnabled: true,
-        zoomControlsEnabled: false,
-        mapToolbarEnabled: false,
-      ),
+      if (kIsWeb && !MapsApiStatus.isReady)
+        ColoredBox(
+          color: cs.surface,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                MapsApiStatus.errorMessage ??
+                    'Google Maps is not configured for this web app.',
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        )
+      else
+        GoogleMap(
+          initialCameraPosition: initialCamera,
+          onMapCreated: _onMapCreated,
+          onCameraIdle: _onCameraIdle,
+          markers: _markers.values.toSet(),
+          myLocationEnabled: _permissionGranted,
+          myLocationButtonEnabled: true,
+          zoomControlsEnabled: false,
+          mapToolbarEnabled: false,
+        ),
     ];
 
     if (_showDefaultBanner) {

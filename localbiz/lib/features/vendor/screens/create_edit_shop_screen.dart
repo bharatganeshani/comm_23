@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -10,6 +10,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/storage_service.dart';
+import '../../../core/services/maps_api_status.dart';
 import '../../../core/utils/validators.dart';
 import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/vendor/services/shop_service.dart';
@@ -184,6 +185,19 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
   }
 
   Future<void> _chooseLocationOnMap() async {
+    if (kIsWeb && !MapsApiStatus.isReady) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            MapsApiStatus.errorMessage ??
+                'Google Maps is not configured for this web app.',
+          ),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+      return;
+    }
+
     LatLng? selectedLocation = _latitude != null && _longitude != null
         ? LatLng(_latitude!, _longitude!)
         : null;
