@@ -41,10 +41,9 @@ class AnalyticsCalculator {
         ? (totalEnquiries / totalShopViews * 100)
         : null;
 
-    final dailyShopViews = _calculateDailyShopViews(interactions);
-    final hourlyActivity = _calculateHourlyActivity(interactions);
-
-    final topProducts = _calculateTopProducts(productViewCounts, productNames);
+    final dailyShopViews = calculateDailyShopViews(interactions);
+    final hourlyActivity = calculateHourlyActivity(interactions);
+    final topProducts = calculateTopProducts(productViewCounts, productNames);
 
     return AnalyticsData(
       totalShopViews: totalShopViews,
@@ -59,7 +58,7 @@ class AnalyticsCalculator {
     );
   }
 
-  static List<DailyView> _calculateDailyShopViews(List<Map<String, dynamic>> interactions) {
+  static List<DailyView> calculateDailyShopViews(List<Map<String, dynamic>> interactions) {
     final now = DateTime.now();
     final dailyViews = <DailyView>[];
 
@@ -85,7 +84,7 @@ class AnalyticsCalculator {
     return dailyViews;
   }
 
-  static List<int> _calculateHourlyActivity(List<Map<String, dynamic>> interactions) {
+  static List<int> calculateHourlyActivity(List<Map<String, dynamic>> interactions) {
     final hourly = List.filled(24, 0);
 
     for (final interaction in interactions) {
@@ -99,7 +98,7 @@ class AnalyticsCalculator {
     return hourly;
   }
 
-  static List<TopProduct> _calculateTopProducts(
+  static List<TopProduct> calculateTopProducts(
     Map<String, int> productViewCounts,
     Map<String, String> productNames,
   ) {
@@ -117,5 +116,18 @@ class AnalyticsCalculator {
 
     topProducts.sort((a, b) => b.viewCount.compareTo(a.viewCount));
     return topProducts.take(5).toList();
+  }
+
+  static Map<String, int> calculateEventBreakdown(List<Map<String, dynamic>> interactions) {
+    final eventBreakdown = <String, int>{};
+    for (final interaction in interactions) {
+      final eventType = interaction['event_type'] as String;
+      eventBreakdown[eventType] = (eventBreakdown[eventType] ?? 0) + 1;
+    }
+    return eventBreakdown;
+  }
+
+  static double? calculateEnquiryRate(int totalEnquiries, int totalShopViews) {
+    return totalShopViews > 0 ? (totalEnquiries / totalShopViews * 100) : null;
   }
 }
