@@ -19,4 +19,9 @@ class AppFormatters {
     final formatter = DateFormat('yyyy-MM-dd');
     return formatter.format(date);
   }
+
+  static String formatDateTime(DateTime date) {
+    final formatter = DateFormat('dd MMM yyyy, HH:mm');
+    return formatter.format(date);
+  }
 }

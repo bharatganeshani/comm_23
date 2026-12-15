@@ -1,16 +1,14 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/storage_service.dart';
-import '../../../core/services/maps_api_status.dart';
 import '../../../core/utils/validators.dart';
 import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/vendor/services/shop_service.dart';
@@ -182,111 +180,6 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
     } finally {
       if (mounted) setState(() => _isGettingLocation = false);
     }
-  }
-
-  Future<void> _chooseLocationOnMap() async {
-    if (kIsWeb && !MapsApiStatus.isReady) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            MapsApiStatus.errorMessage ??
-                'Google Maps is not configured for this web app.',
-          ),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
-      );
-      return;
-    }
-
-    LatLng? selectedLocation = _latitude != null && _longitude != null
-        ? LatLng(_latitude!, _longitude!)
-        : null;
-    final initialPosition = selectedLocation ?? const LatLng(12.9716, 77.5946);
-    final result = await showDialog<LatLng>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => Dialog(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680, maxHeight: 620),
-            child: SizedBox(
-              width: MediaQuery.sizeOf(context).width * .9,
-              height: MediaQuery.sizeOf(context).height * .72,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Pin your shop location',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Move the map and tap the shop entrance to place its pin.',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: GoogleMap(
-                          initialCameraPosition: CameraPosition(
-                            target: initialPosition,
-                            zoom: selectedLocation == null ? 12 : 16,
-                          ),
-                          markers: selectedLocation == null
-                              ? const {}
-                              : {
-                                  Marker(
-                                    markerId: const MarkerId('shop-location'),
-                                    position: selectedLocation!,
-                                  ),
-                                },
-                          onTap: (position) =>
-                              setDialogState(() => selectedLocation = position),
-                          myLocationButtonEnabled: true,
-                          zoomControlsEnabled: true,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.of(dialogContext).pop(),
-                          child: const Text('Cancel'),
-                        ),
-                        const SizedBox(width: 8),
-                        FilledButton(
-                          onPressed: selectedLocation == null
-                              ? null
-                              : () =>
-                                    Navigator.of(dialogContext)
-                                        .pop(selectedLocation),
-                          child: const Text('Use this pin'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    if (result == null || !mounted) return;
-    setState(() {
-      _latitude = result.latitude;
-      _longitude = result.longitude;
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Shop pin saved. It will appear on the customer map.'),
-      ),
-    );
   }
 
   Future<void> _pickImages() async {
@@ -721,6 +614,14 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
               hint: '123 Main Street, City',
               prefixIcon: Icons.location_on_outlined,
             ),
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                'We’ll find this shop on the map automatically when you save. Enter the full street address for the most accurate location.',
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: cs.onSurfaceVariant),
+              ),
+            ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _isGettingLocation ? null : _getCurrentLocation,
@@ -737,24 +638,6 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
               label: Text(
                 _isGettingLocation ? 'Getting location...' : 'Use my location',
                 style: TextStyle(color: cs.primary),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: cs.primary,
-                side: BorderSide(color: cs.outline),
-                minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: _isSaving ? null : _chooseLocationOnMap,
-              icon: const Icon(Icons.add_location_alt_outlined),
-              label: Text(
-                _latitude != null && _longitude != null
-                    ? 'Change shop pin on map'
-                    : 'Choose shop location on map',
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: cs.primary,
