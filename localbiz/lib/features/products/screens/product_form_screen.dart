@@ -44,7 +44,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   XFile? _pickedImage;
   Uint8List? _pickedImageBytes;
   bool _isAvailable = true;
-  bool _isPopular = false;
   bool _isSaving = false;
 
   @override
@@ -57,7 +56,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       _categoryController.text = widget.product!.category;
       _imageUrl = widget.product!.imageUrl;
       _isAvailable = widget.product!.isAvailable;
-      _isPopular = widget.product!.isPopular;
     }
   }
 
@@ -142,7 +140,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           category: _categoryController.text,
           imageUrl: finalImageUrl,
           isAvailable: _isAvailable,
-          isPopular: _isPopular,
         );
       } else {
         await productService.updateProduct(
@@ -154,7 +151,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           category: _categoryController.text,
           imageUrl: finalImageUrl,
           isAvailable: _isAvailable,
-          isPopular: _isPopular,
         );
       }
 
@@ -369,15 +365,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   : (val) => setState(() => _isAvailable = val),
               contentPadding: EdgeInsets.zero,
               activeColor: cs.primary,
-            ),
-            const SizedBox(height: 16),
-            SwitchListTile(
-              title: const Text('Popular'),
-              subtitle: const Text('Mark as popular product'),
-              value: _isPopular,
-              onChanged: (val) => setState(() => _isPopular = val),
-              contentPadding: EdgeInsets.zero,
-              activeThumbColor: cs.primary,
             ),
             const SizedBox(height: 24),
             AppButton(

@@ -1,17 +1,22 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../../core/services/supabase_client.dart';
 import '../../../models/offer_model.dart';
 
 class OfferService {
-  Stream<List<OfferModel>> offersForShop(String shopId) {
-    return supabase
-        .from('offers')
-        .stream(primaryKey: ['id'])
-        .eq('shop_id', shopId)
-        .order('created_at', ascending: false)
-        .map((data) => data
-            .map((e) => OfferModel.fromMap(e))
-            .toList());
+  Future<List<OfferModel>> offersForShop(String shopId) async {
+    try {
+      final response = await supabase
+          .from('offers')
+          .select()
+          .eq('shop_id', shopId)
+          .order('created_at', ascending: false);
+      return (response as List).map((row) => OfferModel.fromMap(row)).toList();
+    } on PostgrestException catch (e) {
+      throw Exception('Failed to load offers: ${e.message}');
+    } catch (e) {
+      throw Exception('Failed to load offers: $e');
+    }
   }
 
   Future<OfferModel> addOffer({
@@ -99,9 +104,7 @@ class OfferService {
           .order('created_at', ascending: false)
           .limit(limit);
 
-      return (response as List)
-          .map((e) => OfferModel.fromMap(e))
-          .toList();
+      return (response as List).map((e) => OfferModel.fromMap(e)).toList();
     } on PostgrestException catch (e) {
       throw Exception('Failed to load offers: ${e.message}');
     } catch (e) {

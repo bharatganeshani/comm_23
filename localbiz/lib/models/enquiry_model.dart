@@ -32,8 +32,9 @@ class EnquiryModel {
       vendorId: map['vendor_id'] as String,
       message: (map['message'] as String?) ?? '',
       status: (map['status'] as String?) ?? 'open',
-      createdAt: DateTime.tryParse(map['created_at'].toString()) ?? DateTime.now(),
-      productName: map['product_name'] as String?,
+      createdAt:
+          DateTime.tryParse(map['created_at'].toString()) ?? DateTime.now(),
+      productName: null,
       shopName: map['shop_name'] as String?,
     );
   }
@@ -56,9 +57,9 @@ class EnquiryModel {
     if (map['products'] != null) {
       final productData = map['products'];
       if (productData is Map) {
-        productName = productData['product_name'] as String?;
+        productName = productData['name'] as String?;
       } else if (productData is List && productData.isNotEmpty) {
-        productName = productData.first['product_name'] as String?;
+        productName = productData.first['name'] as String?;
       }
     }
 
@@ -70,7 +71,8 @@ class EnquiryModel {
       vendorId: map['vendor_id'] as String,
       message: (map['message'] as String?) ?? '',
       status: (map['status'] as String?) ?? 'open',
-      createdAt: DateTime.tryParse(map['created_at'].toString()) ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(map['created_at'].toString()) ?? DateTime.now(),
       productName: productName,
       shopName: shopName,
     );

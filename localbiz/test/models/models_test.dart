@@ -86,7 +86,7 @@ void main() {
       final map = {
         'id': 'prod-123',
         'shop_id': 'shop-456',
-        'product_name': 'Test Product',
+        'name': 'Test Product',
         'price': 99.99,
         'category': 'Electronics',
       };
@@ -104,12 +104,12 @@ void main() {
       final map = {
         'id': 'prod-123',
         'shop_id': 'shop-456',
-        'product_name': 'Test Product',
+        'name': 'Test Product',
         'price': 50,
         'category': 'Electronics',
         'description': null,
         'image_url': null,
-        'is_available': null,
+        'available': null,
         'created_at': null,
       };
 
@@ -125,14 +125,14 @@ void main() {
       final map1 = {
         'id': 'prod-1',
         'shop_id': 'shop-1',
-        'product_name': 'Product 1',
+        'name': 'Product 1',
         'price': 100, // int
         'category': 'Electronics',
       };
       final map2 = {
         'id': 'prod-2',
         'shop_id': 'shop-1',
-        'product_name': 'Product 2',
+        'name': 'Product 2',
         'price': 99.99, // double
         'category': 'Electronics',
       };
@@ -148,10 +148,10 @@ void main() {
       final map = {
         'id': 'prod-123',
         'shop_id': 'shop-456',
-        'product_name': 'Test Product',
+        'name': 'Test Product',
         'price': 100,
         'category': 'Electronics',
-        'is_available': null,
+        'available': null,
       };
 
       final model = ProductModel.fromMap(map);
