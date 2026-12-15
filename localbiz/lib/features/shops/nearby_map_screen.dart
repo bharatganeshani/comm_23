@@ -622,6 +622,14 @@ class _ShopBottomSheet extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
+            if (shop.description.trim().isNotEmpty) ...[
+              Text(
+                shop.description.trim(),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: cs.onSurface),
+              ),
+              const SizedBox(height: 16),
+            ],
             if (shop.address.isNotEmpty) ...[
               Row(
                 children: [

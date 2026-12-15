@@ -639,6 +639,18 @@ class _MapScreenState extends State<MapScreen>
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
+                if (shop.description.trim().isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    shop.description.trim(),
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontFamily: 'InstrumentSans',
+                      color: colorScheme.onSurface,
+                    ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
                 const SizedBox(height: 12),
                 Row(
                   children: [
