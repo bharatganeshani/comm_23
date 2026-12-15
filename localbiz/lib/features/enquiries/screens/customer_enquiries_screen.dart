@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
+import '../../../features/enquiries/screens/enquiry_thread_screen.dart';
 import '../../../models/enquiry_model.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
@@ -24,13 +25,22 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
 
     if (profile == null) {
       return Scaffold(
-        appBar: AppBar(title: Text('My Enquiries')),
+        appBar: AppBar(title: const Text('My Enquiries')),
         body: const Center(child: Text('Please sign in')),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My Enquiries')),
+      appBar: AppBar(
+        title: Text(
+          'My Enquiries',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontFamily: 'Fraunces',
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).textTheme.titleLarge?.color,
+              ),
+        ),
+      ),
       body: RefreshIndicator(
         onRefresh: () async => setState(() {}),
         child: StreamBuilder<List<EnquiryModel>>(
@@ -59,90 +69,103 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
               itemBuilder: (_, i) {
                 final enquiry = enquiries[i];
                 final isReplied = enquiry.status == 'replied';
-                return Container(
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardTheme.color,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+                return InkWell(
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => EnquiryThreadScreen(
+                        enquiry: enquiry,
+                        isVendor: false,
+                      ),
+                    ),
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            if (enquiry.shopName != null) ...[
-                              Expanded(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardTheme.color,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              if (enquiry.shopName != null) ...[
+                                Expanded(
+                                  child: Text(
+                                    enquiry.shopName!,
+                                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                          fontFamily: 'Fraunces',
+                                          fontWeight: FontWeight.w600,
+                                          color: Theme.of(context).textTheme.titleMedium?.color,
+                                        ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ] else ...[
+                                const Expanded(child: SizedBox()),
+                              ],
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: isReplied
+                                        ? Theme.of(context).colorScheme.primary
+                                        : Theme.of(context).dividerTheme.color ?? Colors.transparent,
+                                    width: 1,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                                 child: Text(
-                                  enquiry.shopName!,
-                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                        fontFamily: 'Fraunces',
-                                        fontWeight: FontWeight.w600,
-                                        color: Theme.of(context).textTheme.titleMedium?.color,
-                                      ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  isReplied ? 'Replied' : 'Open',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    fontFamily: 'InstrumentSans',
+                                    color: isReplied
+                                        ? Theme.of(context).colorScheme.primary
+                                        : Theme.of(context).textTheme.bodySmall?.color,
+                                  ),
                                 ),
                               ),
-                            ] else ...[
-                              const Expanded(child: SizedBox()),
                             ],
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: isReplied
-                                      ? Theme.of(context).colorScheme.primary
-                                      : Theme.of(context).dividerTheme.color ?? Colors.transparent,
-                                  width: 1,
-                                ),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                isReplied ? 'Replied' : 'Open',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  fontFamily: 'InstrumentSans',
-                                  color: isReplied
-                                      ? Theme.of(context).colorScheme.primary
-                                      : Theme.of(context).textTheme.bodySmall?.color,
-                                ),
-                              ),
+                          ),
+                          const SizedBox(height: 8),
+                          if (enquiry.productName != null) ...[
+                            Text(
+                              'Product: ${enquiry.productName}',
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Theme.of(context).textTheme.bodySmall?.color,
+                                    fontFamily: 'InstrumentSans',
+                                  ),
                             ),
+                            const SizedBox(height: 4),
                           ],
-                        ),
-                        const SizedBox(height: 8),
-                        if (enquiry.productName != null) ...[
                           Text(
-                            'Product: ${enquiry.productName}',
+                            enquiry.message,
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: Theme.of(context).textTheme.bodyMedium?.color,
+                                  fontFamily: 'InstrumentSans',
+                                ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            AppFormatters.formatDate(enquiry.createdAt),
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   color: Theme.of(context).textTheme.bodySmall?.color,
                                   fontFamily: 'InstrumentSans',
                                 ),
                           ),
-                          const SizedBox(height: 4),
                         ],
-                        Text(
-                          enquiry.message,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Theme.of(context).textTheme.bodyMedium?.color,
-                                fontFamily: 'InstrumentSans',
-                              ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          AppFormatters.formatDate(enquiry.createdAt),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Theme.of(context).textTheme.bodySmall?.color,
-                                fontFamily: 'InstrumentSans',
-                              ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 );

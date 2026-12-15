@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/supabase_client.dart';
 import '../../../models/enquiry_model.dart';
+import '../../../models/enquiry_reply_model.dart';
 
 class EnquiryService {
   Future<EnquiryModel> sendEnquiry({
@@ -10,6 +11,11 @@ class EnquiryService {
     required String message,
     String? productId,
   }) async {
+    final trimmed = message.trim();
+    if (trimmed.length < 10 || trimmed.length > 500) {
+      throw Exception('Message must be between 10 and 500 characters');
+    }
+
     try {
       final response = await supabase
           .from('enquiries')
@@ -18,7 +24,7 @@ class EnquiryService {
             'vendor_id': vendorId,
             'customer_id': customerId,
             'product_id': productId,
-            'message': message,
+            'message': trimmed,
             'status': 'open',
           })
           .select()
@@ -54,16 +60,57 @@ class EnquiryService {
             .toList());
   }
 
-  Future<void> markReplied(String enquiryId) async {
-    try {
-      await supabase
-          .from('enquiries')
-          .update({'status': 'replied'})
-          .eq('id', enquiryId);
-    } on PostgrestException catch (e) {
-      throw Exception('Failed to update enquiry: ${e.message}');
-    } catch (e) {
-      throw Exception('Failed to update enquiry: $e');
+  Stream<List<EnquiryReplyModel>> repliesFor(String enquiryId) {
+    return supabase
+        .from('enquiry_replies')
+        .stream(primaryKey: ['id'])
+        .eq('enquiry_id', enquiryId)
+        .order('created_at', ascending: true)
+        .map((data) => data
+            .map((e) => EnquiryReplyModel.fromMap(e))
+            .toList());
+  }
+
+  Future<void> replyToEnquiry(String enquiryId, String message) async {
+    final trimmed = message.trim();
+    if (trimmed.isEmpty || trimmed.length > 500) {
+      throw Exception('Reply must be between 1 and 500 characters');
     }
+
+    final user = supabase.auth.currentUser;
+    if (user == null) {
+      throw Exception('User not authenticated');
+    }
+
+    try {
+      await supabase.from('enquiry_replies').insert({
+        'enquiry_id': enquiryId,
+        'vendor_id': user.id,
+        'message': trimmed,
+      });
+    } on PostgrestException catch (e) {
+      throw Exception('Failed to send reply: ${e.message}');
+    } catch (e) {
+      throw Exception('Failed to send reply: $e');
+    }
+
+    try {
+      await _updateEnquiryStatus(enquiryId, 'replied');
+    } on PostgrestException catch (e) {
+      throw Exception('Reply sent but failed to update status: ${e.message}');
+    } catch (e) {
+      throw Exception('Reply sent but failed to update status: $e');
+    }
+  }
+
+  Future<void> markReplied(String enquiryId) async {
+    await _updateEnquiryStatus(enquiryId, 'replied');
+  }
+
+  Future<void> _updateEnquiryStatus(String enquiryId, String status) async {
+    await supabase
+        .from('enquiries')
+        .update({'status': status})
+        .eq('id', enquiryId);
   }
 }

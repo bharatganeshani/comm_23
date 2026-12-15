@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/supabase_client.dart';
+import '../../../core/services/address_geocoder.dart';
 import '../../../models/shop_model.dart';
 
 class ShopService {
@@ -25,6 +27,13 @@ class ShopService {
   }
 
   Future<LatLng?> _geocodeAddress(String address) async {
+    if (kIsWeb) {
+      final coordinates = await geocodeAddressInBrowser(address);
+      if (coordinates != null) {
+        return LatLng(coordinates.latitude, coordinates.longitude);
+      }
+    }
+
     try {
       final geocoding = Geocoding();
       final locations = await geocoding.locationFromAddress(address);
@@ -54,6 +63,11 @@ class ShopService {
         : null;
     if (coordinates == null && address.isNotEmpty) {
       coordinates = await _geocodeAddress(address);
+    }
+    if (coordinates == null) {
+      throw Exception(
+        'Could not find an exact shop location. Enter a complete street address or use “Use my location” before saving.',
+      );
     }
 
     try {
@@ -103,6 +117,11 @@ class ShopService {
         : null;
     if (coordinates == null && address.isNotEmpty) {
       coordinates = await _geocodeAddress(address);
+    }
+    if (coordinates == null) {
+      throw Exception(
+        'Could not find an exact shop location. Enter a complete street address or use “Use my location” before saving.',
+      );
     }
 
     try {
