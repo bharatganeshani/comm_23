@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'dart:async';
 
 import '../../../core/services/supabase_client.dart';
+import '../../../core/services/maps_api_status.dart';
 import '../../../core/services/interaction_service.dart';
 import '../../../features/customer/widgets/category_chips.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
@@ -297,36 +299,38 @@ class _MapScreenState extends State<MapScreen>
       body: Stack(
         children: [
           Positioned.fill(
-            child: GoogleMap(
-              initialCameraPosition: _defaultCameraPosition,
-              onMapCreated: (controller) {
-                _mapController = controller;
-                _mapReady = true;
-                _mapLoadTimer?.cancel();
-                if (_userPosition != null) {
-                  _animateToUserLocation();
-                }
-                if (isDark) {
-                  try {
-                    if (_darkMapStyle != null) {
-                      controller.setMapStyle(_darkMapStyle!);
-                    }
-                  } catch (_) {
-                    // Ignore style errors
-                  }
-                }
-              },
-              markers: _markers,
-              myLocationEnabled: true,
-              myLocationButtonEnabled: false,
-              zoomControlsEnabled: false,
-              mapToolbarEnabled: false,
-              mapType: MapType.normal,
-              onTap: (_) => setState(() {
-                _selectedShopId = null;
-                _updateMarkers();
-              }),
-            ),
+            child: kIsWeb && !MapsApiStatus.isReady
+                ? _mapConfigurationError(colorScheme)
+                : GoogleMap(
+                    initialCameraPosition: _defaultCameraPosition,
+                    onMapCreated: (controller) {
+                      _mapController = controller;
+                      _mapReady = true;
+                      _mapLoadTimer?.cancel();
+                      if (_userPosition != null) {
+                        _animateToUserLocation();
+                      }
+                      if (isDark) {
+                        try {
+                          if (_darkMapStyle != null) {
+                            controller.setMapStyle(_darkMapStyle!);
+                          }
+                        } catch (_) {
+                          // Ignore style errors
+                        }
+                      }
+                    },
+                    markers: _markers,
+                    myLocationEnabled: true,
+                    myLocationButtonEnabled: false,
+                    zoomControlsEnabled: false,
+                    mapToolbarEnabled: false,
+                    mapType: MapType.normal,
+                    onTap: (_) => setState(() {
+                      _selectedShopId = null;
+                      _updateMarkers();
+                    }),
+                  ),
           ),
           SafeArea(
             child: Column(
@@ -513,6 +517,35 @@ class _MapScreenState extends State<MapScreen>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _mapConfigurationError(ColorScheme colors) {
+    return ColoredBox(
+      color: colors.surface,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.map_outlined,
+                size: 48,
+                color: colors.onSurfaceVariant,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                MapsApiStatus.errorMessage ??
+                    'Google Maps is not configured for this web app.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: colors.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
