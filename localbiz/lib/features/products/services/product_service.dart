@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../../core/services/supabase_client.dart';
 import '../../../models/product_model.dart';
 
@@ -9,9 +10,7 @@ class ProductService {
         .stream(primaryKey: ['id'])
         .eq('shop_id', shopId)
         .order('created_at', ascending: false)
-        .map((data) => data
-            .map((e) => ProductModel.fromMap(e))
-            .toList());
+        .map((data) => data.map((e) => ProductModel.fromMap(e)).toList());
   }
 
   Future<ProductModel> createProduct({
@@ -29,13 +28,12 @@ class ProductService {
           .from('products')
           .insert({
             'shop_id': shopId,
-            'product_name': productName,
+            'name': productName,
             'price': price,
             'category': category,
             'description': description,
             'image_url': imageUrl,
-            'is_available': isAvailable,
-            'is_popular': isPopular,
+            'available': isAvailable,
           })
           .select()
           .single();
@@ -63,13 +61,12 @@ class ProductService {
       final response = await supabase
           .from('products')
           .update({
-            'product_name': productName,
+            'name': productName,
             'price': price,
             'category': category,
             'description': description,
             'image_url': imageUrl,
-            if (isAvailable != null) 'is_available': isAvailable,
-            if (isPopular != null) 'is_popular': isPopular,
+            if (isAvailable != null) 'available': isAvailable,
           })
           .eq('id', productId)
           .eq('shop_id', shopId)
@@ -109,7 +106,7 @@ class ProductService {
     try {
       await supabase
           .from('products')
-          .update({'is_available': isAvailable})
+          .update({'available': isAvailable})
           .eq('id', productId)
           .eq('shop_id', shopId);
     } on PostgrestException catch (e) {
@@ -124,17 +121,9 @@ class ProductService {
     required String shopId,
     required bool isPopular,
   }) async {
-    try {
-      await supabase
-          .from('products')
-          .update({'is_popular': isPopular})
-          .eq('id', productId)
-          .eq('shop_id', shopId);
-    } on PostgrestException catch (e) {
-      throw Exception('Failed to update popular status: ${e.message}');
-    } catch (e) {
-      throw Exception('Failed to update popular status: $e');
-    }
+    throw UnsupportedError(
+      'Product popularity is not available in the supplied products schema.',
+    );
   }
 
   Future<ProductModel?> getProductById(String productId) async {
@@ -159,13 +148,11 @@ class ProductService {
       final response = await supabase
           .from('products')
           .select()
-          .eq('is_available', true)
+          .eq('available', true)
           .order('created_at', ascending: false)
           .limit(limit);
 
-      return (response as List)
-          .map((e) => ProductModel.fromMap(e))
-          .toList();
+      return (response as List).map((e) => ProductModel.fromMap(e)).toList();
     } on PostgrestException catch (e) {
       throw Exception('Failed to load products: ${e.message}');
     } catch (e) {
@@ -178,13 +165,11 @@ class ProductService {
       final response = await supabase
           .from('products')
           .select()
-          .eq('is_available', true)
-          .ilike('product_name', '%$query%')
+          .eq('available', true)
+          .ilike('name', '%$query%')
           .order('created_at', ascending: false);
 
-      return (response as List)
-          .map((e) => ProductModel.fromMap(e))
-          .toList();
+      return (response as List).map((e) => ProductModel.fromMap(e)).toList();
     } on PostgrestException catch (e) {
       throw Exception('Failed to search products: ${e.message}');
     } catch (e) {

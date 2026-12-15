@@ -194,13 +194,13 @@ class AnalyticsDrilldownService {
     try {
       final response = await supabase
           .from('products')
-          .select('id, product_name')
+          .select('id, name')
           .inFilter('id', productIds);
 
       final productNames = <String, String>{};
       for (final product in response as List) {
         productNames[product['id'] as String] =
-            product['product_name'] as String? ?? 'Unknown';
+            product['name'] as String? ?? 'Unknown';
       }
 
       final topProducts = <TopProduct>[];
@@ -239,12 +239,12 @@ class AnalyticsDrilldownService {
       try {
         final response = await supabase
             .from('products')
-            .select('id, product_name')
+            .select('id, name')
             .inFilter('id', productIds.toList());
 
         for (final product in response as List) {
           productNames[product['id'] as String] =
-              product['product_name'] as String? ?? 'Unknown';
+              product['name'] as String? ?? 'Unknown';
         }
       } catch (_) {}
     }

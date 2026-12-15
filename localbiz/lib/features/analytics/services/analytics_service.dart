@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../../core/services/supabase_client.dart';
 import '../models/analytics_model.dart'
     show AnalyticsData, DailyView, TopProduct;
@@ -13,8 +14,9 @@ class AnalyticsService {
       }
 
       final vendorId = user.id;
-      final thirtyDaysAgo =
-          DateTime.now().subtract(const Duration(days: 30)).toIso8601String();
+      final thirtyDaysAgo = DateTime.now()
+          .subtract(const Duration(days: 30))
+          .toIso8601String();
 
       final interactionsResponse = await supabase
           .from('interactions')
@@ -36,7 +38,8 @@ class AnalyticsService {
         if (interaction['event_type'] == 'product_view') {
           final productId = interaction['product_id'] as String?;
           if (productId != null) {
-            productViewCounts[productId] = (productViewCounts[productId] ?? 0) + 1;
+            productViewCounts[productId] =
+                (productViewCounts[productId] ?? 0) + 1;
           }
         }
       }
@@ -92,14 +95,15 @@ class AnalyticsService {
     try {
       final response = await supabase
           .from('products')
-          .select('id, product_name, shop_id')
+          .select('id, name, shop_id')
           .inFilter('id', productIds);
 
       final Map<String, String> productNames = {};
       final Set<String> vendorShopIds = {};
 
       for (final product in response as List) {
-        productNames[product['id'] as String] = product['product_name'] as String? ?? 'Unknown';
+        productNames[product['id'] as String] =
+            product['name'] as String? ?? 'Unknown';
         vendorShopIds.add(product['shop_id'] as String);
       }
 
@@ -107,11 +111,13 @@ class AnalyticsService {
       for (final entry in productViewCounts.entries) {
         final name = productNames[entry.key];
         if (name != null) {
-          topProducts.add(TopProduct(
-            productId: entry.key,
-            productName: name,
-            viewCount: entry.value,
-          ));
+          topProducts.add(
+            TopProduct(
+              productId: entry.key,
+              productName: name,
+              viewCount: entry.value,
+            ),
+          );
         }
       }
 
