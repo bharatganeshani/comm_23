@@ -23,9 +23,9 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
   final EnquiryService _enquiryService = EnquiryService();
   _CustomerEnquiryFilter _filter = _CustomerEnquiryFilter.all;
 
-  Future<void> _startNewEnquiry() => Navigator.of(context).push(
-    MaterialPageRoute(builder: (_) => const SearchScreen()),
-  );
+  Future<void> _startNewEnquiry() =>
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const SearchScreen()));
 
   @override
   Widget build(BuildContext context) {
@@ -41,10 +41,8 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
       appBar: AppBar(
         title: Text(
           'My enquiries',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontFamily: 'Fraunces',
-            fontWeight: FontWeight.w600,
-          ),
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(fontFamily: 'Fraunces', fontWeight: FontWeight.w600),
         ),
         actions: [
           FilledButton.tonalIcon(
@@ -67,7 +65,7 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
             return EnquiryInboxPlaceholder(
               icon: Icons.cloud_off_outlined,
               title: 'Could not load enquiries',
-              message: 'Check your connection and pull down to try again.',
+              message: snapshot.error.toString(),
               actionIcon: Icons.refresh,
               actionLabel: 'Try again',
               onAction: () => setState(() {}),
@@ -148,6 +146,7 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
     );
   }
 }
+
 class _InboxHeading extends StatelessWidget {
   const _InboxHeading({required this.title, required this.subtitle});
 
@@ -168,7 +167,12 @@ class _InboxHeading extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(subtitle, style: tt.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        Text(
+          subtitle,
+          style: tt.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }
@@ -197,9 +201,19 @@ class _FilterRow extends StatelessWidget {
         children: [
           _chip(context, 'All', allCount, _CustomerEnquiryFilter.all),
           const SizedBox(width: 8),
-          _chip(context, 'Waiting', waitingCount, _CustomerEnquiryFilter.waiting),
+          _chip(
+            context,
+            'Waiting',
+            waitingCount,
+            _CustomerEnquiryFilter.waiting,
+          ),
           const SizedBox(width: 8),
-          _chip(context, 'Replied', repliedCount, _CustomerEnquiryFilter.replied),
+          _chip(
+            context,
+            'Replied',
+            repliedCount,
+            _CustomerEnquiryFilter.replied,
+          ),
         ],
       ),
     );

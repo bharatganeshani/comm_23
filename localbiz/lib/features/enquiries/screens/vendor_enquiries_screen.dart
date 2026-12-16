@@ -35,10 +35,8 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
       appBar: AppBar(
         title: Text(
           'Enquiries',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontFamily: 'Fraunces',
-            fontWeight: FontWeight.w600,
-          ),
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(fontFamily: 'Fraunces', fontWeight: FontWeight.w600),
         ),
       ),
       body: StreamBuilder<List<EnquiryModel>>(
@@ -53,7 +51,7 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
             return EnquiryInboxPlaceholder(
               icon: Icons.cloud_off_outlined,
               title: 'Could not load enquiries',
-              message: 'Check your connection and pull down to try again.',
+              message: snapshot.error.toString(),
               actionIcon: Icons.refresh,
               actionLabel: 'Try again',
               onAction: () => setState(() {}),
@@ -187,7 +185,11 @@ class _VendorFilterRow extends StatelessWidget {
         children: [
           _chip('All', allCount, _VendorEnquiryFilter.all),
           const SizedBox(width: 8),
-          _chip('Needs reply', needsReplyCount, _VendorEnquiryFilter.needsReply),
+          _chip(
+            'Needs reply',
+            needsReplyCount,
+            _VendorEnquiryFilter.needsReply,
+          ),
           const SizedBox(width: 8),
           _chip('Replied', repliedCount, _VendorEnquiryFilter.replied),
         ],

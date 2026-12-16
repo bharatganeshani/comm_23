@@ -55,13 +55,13 @@ class EnquiryService {
         .from('enquiries')
         .stream(primaryKey: ['id'])
         .eq(column, userId)
-        .order('last_activity_at', ascending: false)
+        .order('created_at', ascending: false)
         .asyncMap((_) async {
           final response = await supabase
               .from('enquiries')
               .select('*, shops!inner(shop_name), products(product_name)')
               .eq(column, userId)
-              .order('last_activity_at', ascending: false);
+              .order('created_at', ascending: false);
           return (response as List)
               .map((row) => EnquiryModel.fromMapWithJoins(row))
               .toList();
