@@ -96,7 +96,7 @@ class AnalyticsService {
     try {
       final response = await supabase
           .from('products')
-          .select('id, name, shop_id')
+          .select('id, product_name, shop_id')
           .inFilter('id', productIds);
 
       final Map<String, String> productNames = {};
@@ -104,7 +104,7 @@ class AnalyticsService {
 
       for (final product in response as List) {
         productNames[product['id'] as String] =
-            product['name'] as String? ?? 'Unknown';
+            product['product_name'] as String? ?? 'Unknown';
         vendorShopIds.add(product['shop_id'] as String);
       }
 

@@ -59,7 +59,7 @@ class EnquiryService {
         .asyncMap((_) async {
           final response = await supabase
               .from('enquiries')
-              .select('*, shops!inner(shop_name), products(name)')
+              .select('*, shops!inner(shop_name), products(product_name)')
               .eq(column, userId)
               .order('last_activity_at', ascending: false);
           return (response as List)
@@ -113,7 +113,6 @@ class EnquiryService {
     } catch (e) {
       throw Exception('Failed to send reply: $e');
     }
-
   }
 
   Future<void> replyToEnquiry(String enquiryId, String message) =>

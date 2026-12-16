@@ -75,9 +75,9 @@ class EnquiryModel {
     if (map['products'] != null) {
       final productData = map['products'];
       if (productData is Map) {
-        productName = productData['name'] as String?;
+        productName = productData['product_name'] as String?;
       } else if (productData is List && productData.isNotEmpty) {
-        productName = productData.first['name'] as String?;
+        productName = productData.first['product_name'] as String?;
       }
     }
 

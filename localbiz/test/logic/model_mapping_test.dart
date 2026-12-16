@@ -76,7 +76,10 @@ void main() {
         'longitude': 56.78,
         'contact_number': '+1234567890',
         'image_url': 'https://example.com/image.jpg',
-        'image_urls': ['https://example.com/img1.jpg', 'https://example.com/img2.jpg'],
+        'image_urls': [
+          'https://example.com/img1.jpg',
+          'https://example.com/img2.jpg',
+        ],
         'is_active': true,
         'created_at': '2024-01-01T00:00:00Z',
       };
@@ -93,7 +96,13 @@ void main() {
       expect(model.longitude, equals(56.78));
       expect(model.contactNumber, equals('+1234567890'));
       expect(model.imageUrl, equals('https://example.com/image.jpg'));
-      expect(model.imageUrls, equals(['https://example.com/img1.jpg', 'https://example.com/img2.jpg']));
+      expect(
+        model.imageUrls,
+        equals([
+          'https://example.com/img1.jpg',
+          'https://example.com/img2.jpg',
+        ]),
+      );
       expect(model.isActive, isTrue);
       expect(model.createdAt, equals(DateTime.parse('2024-01-01T00:00:00Z')));
     });
@@ -151,11 +160,11 @@ void main() {
   });
 
   group('ProductModel mapping', () {
-    test('fromMap maps name to productName and available to isAvailable', () {
+    test('fromMap maps product_name and is_available fields', () {
       final map = {
         'id': 'product-1',
         'shop_id': 'shop-1',
-        'name': 'Test Product',
+        'product_name': 'Test Product',
         'price': 9.99,
         'category': 'Electronics',
         'description': 'A test product',
@@ -177,7 +186,7 @@ void main() {
       expect(model.createdAt, equals(DateTime.parse('2024-01-01T00:00:00Z')));
     });
 
-    test('toMap returns snake_case with name and available', () {
+    test('toMap returns snake_case product fields', () {
       final model = ProductModel(
         id: 'product-1',
         shopId: 'shop-1',
@@ -193,7 +202,7 @@ void main() {
       final map = model.toMap();
 
       expect(map['shop_id'], equals('shop-1'));
-      expect(map['name'], equals('Test Product'));
+      expect(map['product_name'], equals('Test Product'));
       expect(map['price'], equals(9.99));
       expect(map['category'], equals('Electronics'));
       expect(map['description'], equals('A test product'));
@@ -289,7 +298,7 @@ void main() {
         'status': 'open',
         'created_at': '2024-01-01T00:00:00Z',
         'shops': {'shop_name': 'Test Shop'},
-        'products': {'name': 'Test Product'},
+        'products': {'product_name': 'Test Product'},
       };
 
       final model = EnquiryModel.fromMapWithJoins(map);

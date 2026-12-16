@@ -11,7 +11,9 @@ class ProductService {
     try {
       var query = supabase
           .from('products')
-          .select('*, shops!inner(shop_name, owner_id, address, contact_number)')
+          .select(
+            '*, shops!inner(shop_name, owner_id, address, contact_number)',
+          )
           .eq('shop_id', shopId);
       if (availableOnly) query = query.eq('is_available', true);
       final response = await query.order('created_at', ascending: false);
@@ -39,7 +41,7 @@ class ProductService {
           .from('products')
           .insert({
             'shop_id': shopId,
-            'name': productName,
+            'product_name': productName,
             'price': price,
             'category': category,
             'description': description,
@@ -71,7 +73,7 @@ class ProductService {
       final response = await supabase
           .from('products')
           .update({
-            'name': productName,
+            'product_name': productName,
             'price': price,
             'category': category,
             'description': description,
@@ -130,7 +132,9 @@ class ProductService {
     try {
       final response = await supabase
           .from('products')
-          .select('*, shops!inner(shop_name, owner_id, address, contact_number)')
+          .select(
+            '*, shops!inner(shop_name, owner_id, address, contact_number)',
+          )
           .eq('id', productId)
           .maybeSingle();
 
@@ -147,7 +151,9 @@ class ProductService {
     try {
       final response = await supabase
           .from('products')
-          .select('*, shops!inner(shop_name, owner_id, address, contact_number)')
+          .select(
+            '*, shops!inner(shop_name, owner_id, address, contact_number)',
+          )
           .eq('is_available', true)
           .order('created_at', ascending: false)
           .limit(limit);
@@ -164,9 +170,11 @@ class ProductService {
     try {
       final response = await supabase
           .from('products')
-          .select('*, shops!inner(shop_name, owner_id, address, contact_number)')
+          .select(
+            '*, shops!inner(shop_name, owner_id, address, contact_number)',
+          )
           .eq('is_available', true)
-          .ilike('name', '%$query%')
+          .ilike('product_name', '%$query%')
           .order('created_at', ascending: false);
 
       return (response as List).map((e) => ProductModel.fromMap(e)).toList();

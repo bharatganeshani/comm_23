@@ -105,7 +105,11 @@ class AnalyticsDrilldownService {
           .select('event_type, product_id, created_at')
           .eq('vendor_id', vendorId)
           .eq('product_id', productId)
-          .inFilter('event_type', [EventType.productView, EventType.offerView, EventType.offerClick])
+          .inFilter('event_type', [
+            EventType.productView,
+            EventType.offerView,
+            EventType.offerClick,
+          ])
           .gte('created_at', thirtyDaysAgo)
           .order('created_at', ascending: false)
           .limit(100);
@@ -195,13 +199,13 @@ class AnalyticsDrilldownService {
     try {
       final response = await supabase
           .from('products')
-          .select('id, name')
+          .select('id, product_name')
           .inFilter('id', productIds);
 
       final productNames = <String, String>{};
       for (final product in response as List) {
         productNames[product['id'] as String] =
-            product['name'] as String? ?? 'Unknown';
+            product['product_name'] as String? ?? 'Unknown';
       }
 
       final topProducts = <TopProduct>[];
@@ -240,12 +244,12 @@ class AnalyticsDrilldownService {
       try {
         final response = await supabase
             .from('products')
-            .select('id, name')
+            .select('id, product_name')
             .inFilter('id', productIds.toList());
 
         for (final product in response as List) {
           productNames[product['id'] as String] =
-              product['name'] as String? ?? 'Unknown';
+              product['product_name'] as String? ?? 'Unknown';
         }
       } catch (_) {}
     }

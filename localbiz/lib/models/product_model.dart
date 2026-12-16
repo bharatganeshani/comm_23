@@ -39,7 +39,8 @@ class ProductModel {
     return ProductModel(
       id: map['id'] as String,
       shopId: map['shop_id'] as String,
-      productName: (map['name'] as String?) ?? '',
+      productName:
+          (map['product_name'] as String?) ?? (map['name'] as String?) ?? '',
       price: (map['price'] as num?)?.toDouble() ?? 0.0,
       category: (map['category'] as String?) ?? '',
       description: (map['description'] as String?) ?? '',
@@ -58,7 +59,7 @@ class ProductModel {
   Map<String, dynamic> toMap() {
     return {
       'shop_id': shopId,
-      'name': productName,
+      'product_name': productName,
       'price': price,
       'category': category,
       'description': description,
