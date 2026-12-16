@@ -2,18 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/material.dart' as flutter_material show SliverAppBar, FlexibleSpaceBar;
 import 'package:provider/provider.dart';
 import '../../../core/services/interaction_service.dart';
-import '../../../core/constants/app_constants.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
-import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../models/product_model.dart';
-import '../../../models/shop_model.dart';
-import '../../../shared/widgets/app_button.dart';
-import '../../../shared/widgets/empty_state_card.dart';
-import '../../../shared/widgets/loading_view.dart';
-import '../../../shared/widgets/section_header.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   const ProductDetailScreen({
@@ -54,7 +46,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveVendorId = widget.vendorId;
+    final vendorId = widget.vendorId?.isNotEmpty == true
+        ? widget.vendorId!
+        : widget.product.vendorId;
+    final effectiveVendorId = vendorId.isEmpty ? null : vendorId;
+    final effectiveShopName = widget.shopName?.isNotEmpty == true
+        ? widget.shopName!
+        : widget.product.shopName;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -238,63 +236,40 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  if (widget.shopName != null) ...[
+                  if (effectiveShopName.isNotEmpty) ...[
                     Divider(color: cs.outline, height: 1),
                     const SizedBox(height: 16),
+                    Text(
+                      'Shop details',
+                      style: tt.titleMedium?.copyWith(
+                        fontFamily: 'Fraunces',
+                        fontWeight: FontWeight.w600,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     Row(
                       children: [
                         Icon(Icons.storefront_outlined, size: 18, color: cs.onSurfaceVariant),
                         const SizedBox(width: 8),
                         Text(
-                          widget.shopName!,
+                          effectiveShopName,
                           style: tt.titleMedium?.copyWith(
                                 fontFamily: 'Fraunces',
                                 fontWeight: FontWeight.w600,
                                 color: cs.onSurface,
                               ),
                         ),
-                        const Spacer(),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => ShopDetailScreen(
-                                  shop: ShopModel(
-                                    id: '',
-                                    ownerId: effectiveVendorId ?? '',
-                                    shopName: widget.shopName!,
-                                    category: '',
-                                    description: '',
-                                    address: '',
-                                    latitude: null,
-                                    longitude: null,
-                                    contactNumber: '',
-                                    imageUrl: null,
-                                    imageUrls: const [],
-                                    isActive: true,
-                                    createdAt: DateTime.now(),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                          style: TextButton.styleFrom(
-                            foregroundColor: cs.primary,
-                            padding: EdgeInsets.zero,
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          child: Text(
-                            'View shop',
-                            style: tt.bodySmall?.copyWith(
-                                  color: cs.primary,
-                                  fontFamily: 'InstrumentSans',
-                                  fontWeight: FontWeight.w500,
-                                ),
-                          ),
-                        ),
                       ],
                     ),
+                    if (widget.product.shopAddress.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(widget.product.shopAddress, style: tt.bodyMedium),
+                    ],
+                    if (widget.product.shopContactNumber.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text('Contact: ${widget.product.shopContactNumber}', style: tt.bodyMedium),
+                    ],
                   ],
                 ],
               ),
@@ -314,7 +289,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     customerId: session.userId ?? widget.customerId,
                     productId: widget.product.id,
                     productName: widget.product.productName,
-                    shopName: widget.shopName,
+                    shopName: effectiveShopName.isEmpty ? null : effectiveShopName,
                   ),
                 );
               },

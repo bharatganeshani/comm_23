@@ -3,10 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/interaction_service.dart';
-import '../../../core/constants/app_constants.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../widgets/shop_location_map.dart' show ShopLocationMap;
-import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../../features/offers/services/offer_service.dart';
 import '../../../features/products/services/product_service.dart';
@@ -14,9 +12,7 @@ import '../../../features/shops/screens/product_detail_screen.dart';
 import '../../../models/offer_model.dart';
 import '../../../models/product_model.dart';
 import '../../../models/shop_model.dart' show ShopModel;
-import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/empty_state_card.dart';
-import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/offer_card.dart';
 import '../../../shared/widgets/product_card.dart';
 import '../../../shared/widgets/section_header.dart';
@@ -52,17 +48,20 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
 
   Future<void> _loadData() async {
     try {
-      final productsFuture = _productService.getProductsForShop(widget.shop.id);
-      final offersFuture = _offerService.getActiveOffers();
+      final productsFuture = _productService.getProductsForShop(
+        widget.shop.id,
+        availableOnly: true,
+      );
+      final offersFuture = _offerService.offersForShop(
+        widget.shop.id,
+        activeOnly: true,
+      );
 
       final results = await Future.wait([productsFuture, offersFuture]);
 
       if (!mounted) return;
       final products = results[0] as List<ProductModel>;
-      final offers = (results[1] as List)
-          .map((e) => OfferModel.fromMap(e))
-          .where((o) => o.shopId == widget.shop.id)
-          .toList();
+      final offers = results[1] as List<OfferModel>;
       setState(() {
         _products = products;
         _offers = offers;
@@ -264,30 +263,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  SectionHeader(
-                    title: 'Products',
-                    actionLabel: 'View all',
-                    onActionTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => ProductDetailScreen(
-                            product: ProductModel(
-                              id: '',
-                              shopId: widget.shop.id,
-                              productName: '',
-                              description: '',
-                              price: 0,
-                              category: '',
-                              imageUrl: null,
-                              isAvailable: true,
-                              createdAt: DateTime.now(),
-                            ),
-                            customerId: '',
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                  const SectionHeader(title: 'Products'),
                   const SizedBox(height: 10),
                   if (_isLoading)
                     const Center(child: CircularProgressIndicator())

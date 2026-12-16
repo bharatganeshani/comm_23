@@ -9,6 +9,10 @@ class ProductModel {
     this.imageUrl,
     this.isAvailable = true,
     this.createdAt,
+    this.shopName = '',
+    this.vendorId = '',
+    this.shopAddress = '',
+    this.shopContactNumber = '',
   });
 
   final String id;
@@ -20,8 +24,18 @@ class ProductModel {
   final String? imageUrl;
   final bool isAvailable;
   final DateTime? createdAt;
+  final String shopName;
+  final String vendorId;
+  final String shopAddress;
+  final String shopContactNumber;
 
   factory ProductModel.fromMap(Map<String, dynamic> map) {
+    final shopData = map['shops'];
+    final shop = shopData is List && shopData.isNotEmpty
+        ? shopData.first as Map<String, dynamic>
+        : shopData is Map<String, dynamic>
+        ? shopData
+        : const <String, dynamic>{};
     return ProductModel(
       id: map['id'] as String,
       shopId: map['shop_id'] as String,
@@ -34,6 +48,10 @@ class ProductModel {
       createdAt: map['created_at'] != null
           ? DateTime.tryParse(map['created_at'].toString())
           : null,
+      shopName: (shop['shop_name'] as String?) ?? '',
+      vendorId: (shop['owner_id'] as String?) ?? '',
+      shopAddress: (shop['address'] as String?) ?? '',
+      shopContactNumber: (shop['contact_number'] as String?) ?? '',
     );
   }
 

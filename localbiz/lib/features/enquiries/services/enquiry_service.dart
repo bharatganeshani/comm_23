@@ -43,25 +43,29 @@ class EnquiryService {
   }
 
   Stream<List<EnquiryModel>> enquiriesForVendor(String vendorId) {
-    return supabase
-        .from('enquiries')
-        .stream(primaryKey: ['id'])
-        .eq('vendor_id', vendorId)
-        .order('created_at', ascending: false)
-        .map(
-          (data) => data.map((e) => EnquiryModel.fromMapWithJoins(e)).toList(),
-        );
+    return _watchEnquiries('vendor_id', vendorId);
   }
 
   Stream<List<EnquiryModel>> enquiriesForCustomer(String customerId) {
+    return _watchEnquiries('customer_id', customerId);
+  }
+
+  Stream<List<EnquiryModel>> _watchEnquiries(String column, String userId) {
     return supabase
         .from('enquiries')
         .stream(primaryKey: ['id'])
-        .eq('customer_id', customerId)
-        .order('created_at', ascending: false)
-        .map(
-          (data) => data.map((e) => EnquiryModel.fromMapWithJoins(e)).toList(),
-        );
+        .eq(column, userId)
+        .order('last_activity_at', ascending: false)
+        .asyncMap((_) async {
+          final response = await supabase
+              .from('enquiries')
+              .select('*, shops!inner(shop_name), products(name)')
+              .eq(column, userId)
+              .order('last_activity_at', ascending: false);
+          return (response as List)
+              .map((row) => EnquiryModel.fromMapWithJoins(row))
+              .toList();
+        });
   }
 
   Stream<List<EnquiryReplyModel>> repliesFor(String enquiryId) {
@@ -73,7 +77,11 @@ class EnquiryService {
         .map((data) => data.map((e) => EnquiryReplyModel.fromMap(e)).toList());
   }
 
-  Future<void> replyToEnquiry(String enquiryId, String message) async {
+  Future<void> sendMessage(
+    String enquiryId,
+    String message, {
+    required bool isVendor,
+  }) async {
     final validationError = AppValidators.replyMessage(message);
     if (validationError != null) {
       throw Exception(validationError);
@@ -86,9 +94,18 @@ class EnquiryService {
     }
 
     try {
+      final enquiry = await supabase
+          .from('enquiries')
+          .select('vendor_id')
+          .eq('id', enquiryId)
+          .single();
+      final vendorId = enquiry['vendor_id'] as String;
+
       await supabase.from('enquiry_replies').insert({
         'enquiry_id': enquiryId,
-        'vendor_id': user.id,
+        'vendor_id': vendorId,
+        'sender_id': user.id,
+        'sender_role': isVendor ? 'vendor' : 'customer',
         'message': trimmed,
       });
     } on PostgrestException catch (e) {
@@ -97,14 +114,10 @@ class EnquiryService {
       throw Exception('Failed to send reply: $e');
     }
 
-    try {
-      await _updateEnquiryStatus(enquiryId, EnquiryStatus.replied);
-    } on PostgrestException catch (e) {
-      throw Exception('Reply sent but failed to update status: ${e.message}');
-    } catch (e) {
-      throw Exception('Reply sent but failed to update status: $e');
-    }
   }
+
+  Future<void> replyToEnquiry(String enquiryId, String message) =>
+      sendMessage(enquiryId, message, isVendor: true);
 
   Future<void> markReplied(String enquiryId) async {
     await _updateEnquiryStatus(enquiryId, EnquiryStatus.replied);

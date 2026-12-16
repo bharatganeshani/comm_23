@@ -4,13 +4,17 @@ import '../../../core/services/supabase_client.dart';
 import '../../../models/product_model.dart';
 
 class ProductService {
-  Future<List<ProductModel>> getProductsForShop(String shopId) async {
+  Future<List<ProductModel>> getProductsForShop(
+    String shopId, {
+    bool availableOnly = false,
+  }) async {
     try {
-      final response = await supabase
+      var query = supabase
           .from('products')
-          .select()
-          .eq('shop_id', shopId)
-          .order('created_at', ascending: false);
+          .select('*, shops!inner(shop_name, owner_id, address, contact_number)')
+          .eq('shop_id', shopId);
+      if (availableOnly) query = query.eq('available', true);
+      final response = await query.order('created_at', ascending: false);
       return (response as List)
           .map((row) => ProductModel.fromMap(row))
           .toList();
@@ -126,7 +130,7 @@ class ProductService {
     try {
       final response = await supabase
           .from('products')
-          .select()
+          .select('*, shops!inner(shop_name, owner_id, address, contact_number)')
           .eq('id', productId)
           .maybeSingle();
 
@@ -143,7 +147,7 @@ class ProductService {
     try {
       final response = await supabase
           .from('products')
-          .select()
+          .select('*, shops!inner(shop_name, owner_id, address, contact_number)')
           .eq('available', true)
           .order('created_at', ascending: false)
           .limit(limit);
@@ -160,7 +164,7 @@ class ProductService {
     try {
       final response = await supabase
           .from('products')
-          .select()
+          .select('*, shops!inner(shop_name, owner_id, address, contact_number)')
           .eq('available', true)
           .ilike('name', '%$query%')
           .order('created_at', ascending: false);

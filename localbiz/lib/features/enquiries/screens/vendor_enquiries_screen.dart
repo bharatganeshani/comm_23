@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../core/utils/formatters.dart';
+
 import '../../../core/constants/app_constants.dart';
 import '../../../features/auth/services/auth_provider.dart';
-import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../features/enquiries/screens/enquiry_thread_screen.dart';
+import '../../../features/enquiries/services/enquiry_service.dart';
+import '../../../features/enquiries/widgets/enquiry_inbox_card.dart';
 import '../../../models/enquiry_model.dart';
-import '../../../shared/widgets/empty_state_card.dart';
-import '../../../shared/widgets/loading_view.dart';
+
+enum _VendorEnquiryFilter { all, needsReply, replied }
 
 class VendorEnquiriesScreen extends StatefulWidget {
   const VendorEnquiriesScreen({super.key});
@@ -18,163 +19,187 @@ class VendorEnquiriesScreen extends StatefulWidget {
 
 class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
   final EnquiryService _enquiryService = EnquiryService();
+  _VendorEnquiryFilter _filter = _VendorEnquiryFilter.all;
 
   @override
   Widget build(BuildContext context) {
-    final authProvider = context.read<AuthProvider>();
-    final profile = authProvider.profile;
-
+    final profile = context.read<AuthProvider>().profile;
     if (profile == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Enquiries')),
-        body: const Center(child: Text('Please sign in')),
+        body: Center(child: Text('Please sign in to view enquiries.')),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Your enquiries',
+          'Enquiries',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontFamily: 'Fraunces',
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).textTheme.titleLarge?.color,
-              ),
+            fontFamily: 'Fraunces',
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
-      body: RefreshIndicator(
-        onRefresh: () async => setState(() {}),
-        child: StreamBuilder<List<EnquiryModel>>(
-          stream: _enquiryService.enquiriesForVendor(profile.id),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const LoadingView();
-            }
-            if (snapshot.hasError) {
-              return EmptyStateCard(
-                title: 'Error loading enquiries',
-                subtitle: snapshot.error.toString(),
-              );
-            }
-            final enquiries = snapshot.data ?? [];
-            if (enquiries.isEmpty) {
-              return const EmptyStateCard(
-                title: 'No customer enquiries yet',
-                subtitle: 'Customer messages will appear here.',
-              );
-            }
-            return ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: enquiries.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (_, i) {
-                final enquiry = enquiries[i];
-                final isReplied = enquiry.status == EnquiryStatus.replied;
-                return InkWell(
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => EnquiryThreadScreen(
+      body: StreamBuilder<List<EnquiryModel>>(
+        stream: _enquiryService.enquiriesForVendor(profile.id),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting &&
+              !snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError && !snapshot.hasData) {
+            return EnquiryInboxPlaceholder(
+              icon: Icons.cloud_off_outlined,
+              title: 'Could not load enquiries',
+              message: 'Check your connection and pull down to try again.',
+              actionIcon: Icons.refresh,
+              actionLabel: 'Try again',
+              onAction: () => setState(() {}),
+            );
+          }
+
+          final enquiries = snapshot.data ?? const <EnquiryModel>[];
+          final needsReply = enquiries
+              .where((e) => e.status != EnquiryStatus.replied)
+              .toList();
+          final replied = enquiries
+              .where((e) => e.status == EnquiryStatus.replied)
+              .toList();
+          final visible = switch (_filter) {
+            _VendorEnquiryFilter.all => enquiries,
+            _VendorEnquiryFilter.needsReply => needsReply,
+            _VendorEnquiryFilter.replied => replied,
+          };
+
+          return RefreshIndicator(
+            onRefresh: () async => setState(() {}),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              children: [
+                _VendorInboxHeading(
+                  title: 'Customer conversations',
+                  subtitle: enquiries.isEmpty
+                      ? 'Customer questions about your shop and products will appear here.'
+                      : '${needsReply.length} waiting for your reply',
+                ),
+                const SizedBox(height: 16),
+                _VendorFilterRow(
+                  filter: _filter,
+                  allCount: enquiries.length,
+                  needsReplyCount: needsReply.length,
+                  repliedCount: replied.length,
+                  onSelected: (value) => setState(() => _filter = value),
+                ),
+                const SizedBox(height: 16),
+                if (enquiries.isEmpty)
+                  const EnquiryInboxPlaceholder(
+                    icon: Icons.inbox_outlined,
+                    title: 'No customer enquiries yet',
+                    message: 'When a customer contacts your shop, the conversation will show up here.',
+                  )
+                else if (visible.isEmpty)
+                  const EnquiryInboxPlaceholder(
+                    icon: Icons.forum_outlined,
+                    title: 'No conversations in this filter',
+                    message: 'Choose another filter to see customer messages.',
+                  )
+                else
+                  ...visible.map(
+                    (enquiry) => Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: EnquiryInboxCard(
                         enquiry: enquiry,
                         isVendor: true,
-                      ),
-                    ),
-                  ),
-                  borderRadius: BorderRadius.circular(8),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardTheme.color,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              if (enquiry.shopName != null) ...[
-                                Expanded(
-                                  child: Text(
-                                    enquiry.shopName!,
-                                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                          fontFamily: 'Fraunces',
-                                          fontWeight: FontWeight.w600,
-                                          color: Theme.of(context).textTheme.titleMedium?.color,
-                                        ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ] else ...[
-                                const Expanded(child: SizedBox()),
-                              ],
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: isReplied
-                                        ? Theme.of(context).colorScheme.primary
-                                        : Theme.of(context).dividerTheme.color ?? Colors.transparent,
-                                    width: 1,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  isReplied ? 'Replied' : 'Open',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    fontFamily: 'InstrumentSans',
-                                    color: isReplied
-                                        ? Theme.of(context).colorScheme.primary
-                                        : Theme.of(context).textTheme.bodySmall?.color,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          if (enquiry.productName != null) ...[
-                            Text(
-                              'Product: ${enquiry.productName}',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: Theme.of(context).textTheme.bodySmall?.color,
-                                    fontFamily: 'InstrumentSans',
-                                  ),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => EnquiryThreadScreen(
+                              enquiry: enquiry,
+                              isVendor: true,
                             ),
-                            const SizedBox(height: 4),
-                          ],
-                          Text(
-                            enquiry.message,
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: Theme.of(context).textTheme.bodyMedium?.color,
-                                  fontFamily: 'InstrumentSans',
-                                ),
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            AppFormatters.formatDate(enquiry.createdAt),
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(context).textTheme.bodySmall?.color,
-                                  fontFamily: 'InstrumentSans',
-                                ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                );
-              },
-            );
-          },
-        ),
+              ],
+            ),
+          );
+        },
       ),
+    );
+  }
+}
+
+class _VendorInboxHeading extends StatelessWidget {
+  const _VendorInboxHeading({required this.title, required this.subtitle});
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: tt.headlineSmall?.copyWith(
+            fontFamily: 'Fraunces',
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          subtitle,
+          style: tt.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _VendorFilterRow extends StatelessWidget {
+  const _VendorFilterRow({
+    required this.filter,
+    required this.allCount,
+    required this.needsReplyCount,
+    required this.repliedCount,
+    required this.onSelected,
+  });
+
+  final _VendorEnquiryFilter filter;
+  final int allCount;
+  final int needsReplyCount;
+  final int repliedCount;
+  final ValueChanged<_VendorEnquiryFilter> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          _chip('All', allCount, _VendorEnquiryFilter.all),
+          const SizedBox(width: 8),
+          _chip('Needs reply', needsReplyCount, _VendorEnquiryFilter.needsReply),
+          const SizedBox(width: 8),
+          _chip('Replied', repliedCount, _VendorEnquiryFilter.replied),
+        ],
+      ),
+    );
+  }
+
+  Widget _chip(String label, int count, _VendorEnquiryFilter value) {
+    return ChoiceChip(
+      label: Text('$label  $count'),
+      selected: filter == value,
+      onSelected: (_) => onSelected(value),
     );
   }
 }

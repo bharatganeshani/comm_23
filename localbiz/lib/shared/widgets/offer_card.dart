@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../core/services/interaction_service.dart';
-import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/offer_model.dart';
 
@@ -83,6 +82,17 @@ class _OfferCardState extends State<OfferCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (widget.offer.shopName.isNotEmpty) ...[
+              Text(
+                widget.offer.shopName,
+                style: textTheme.labelMedium?.copyWith(
+                  color: colorScheme.primary,
+                  fontFamily: 'InstrumentSans',
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+            ],
             Text(
               widget.offer.title,
               style: textTheme.titleMedium?.copyWith(
@@ -93,6 +103,17 @@ class _OfferCardState extends State<OfferCard> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
+            if (widget.offer.discount.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                widget.offer.discount,
+                style: textTheme.titleSmall?.copyWith(
+                  color: colorScheme.primary,
+                  fontFamily: 'InstrumentSans',
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
             const SizedBox(height: 6),
             Text(
               widget.offer.description.isNotEmpty

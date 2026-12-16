@@ -4,13 +4,17 @@ import '../../../core/services/supabase_client.dart';
 import '../../../models/offer_model.dart';
 
 class OfferService {
-  Future<List<OfferModel>> offersForShop(String shopId) async {
+  Future<List<OfferModel>> offersForShop(
+    String shopId, {
+    bool activeOnly = false,
+  }) async {
     try {
-      final response = await supabase
+      var query = supabase
           .from('offers')
-          .select()
-          .eq('shop_id', shopId)
-          .order('created_at', ascending: false);
+          .select('*, shops!inner(owner_id, shop_name)')
+          .eq('shop_id', shopId);
+      if (activeOnly) query = query.gte('valid_until', DateTime.now().toIso8601String());
+      final response = await query.order('created_at', ascending: false);
       return (response as List).map((row) => OfferModel.fromMap(row)).toList();
     } on PostgrestException catch (e) {
       throw Exception('Failed to load offers: ${e.message}');
@@ -99,7 +103,7 @@ class OfferService {
       final now = DateTime.now().toIso8601String();
       final response = await supabase
           .from('offers')
-          .select('*, shops!inner(owner_id)')
+          .select('*, shops!inner(owner_id, shop_name)')
           .gte('valid_until', now)
           .order('created_at', ascending: false)
           .limit(limit);

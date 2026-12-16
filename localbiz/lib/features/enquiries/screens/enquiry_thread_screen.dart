@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/services/interaction_service.dart';
 import '../../../core/constants/app_constants.dart';
-import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../models/enquiry_model.dart';
 import '../../../models/enquiry_reply_model.dart';
@@ -54,19 +51,29 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
     setState(() => _isSendingReply = true);
 
     try {
-      await _enquiryService.replyToEnquiry(widget.enquiry.id, message);
+      await _enquiryService.sendMessage(
+        widget.enquiry.id,
+        message,
+        isVendor: widget.isVendor,
+      );
       _replyController.clear();
 
-      await _interactionService.logEnquiry(
-        shopId: widget.enquiry.shopId,
-        vendorId: widget.enquiry.vendorId,
-        productId: widget.enquiry.productId,
-      );
+      if (widget.isVendor) {
+        try {
+          await _interactionService.logEnquiry(
+            shopId: widget.enquiry.shopId,
+            vendorId: widget.enquiry.vendorId,
+            productId: widget.enquiry.productId,
+          );
+        } catch (_) {
+          // The message is already saved, so analytics failures are non-blocking.
+        }
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Reply sent'),
+            content: Text(widget.isVendor ? 'Reply sent' : 'Message sent'),
             backgroundColor: Theme.of(context).colorScheme.primary,
           ),
         );
@@ -75,7 +82,7 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to send reply: $e'),
+            content: Text('Failed to send message: $e'),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -154,12 +161,20 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
                       message: widget.enquiry.message,
                       time: widget.enquiry.createdAt,
                       isFromVendor: false,
+                      senderLabel: widget.isVendor ? 'Customer' : 'You',
                       productName: widget.enquiry.productName,
                     ),
                     ...replies.map(
                       (reply) => _ReplyBubble(
                         message: reply.message,
                         time: reply.createdAt,
+                        isFromVendor: reply.senderRole == 'vendor',
+                        senderLabel: reply.senderRole ==
+                                (widget.isVendor ? 'vendor' : 'customer')
+                            ? 'You'
+                            : reply.senderRole == 'vendor'
+                            ? (widget.enquiry.shopName ?? 'Shop owner')
+                            : 'Customer',
                       ),
                     ),
                   ],
@@ -167,7 +182,7 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
               },
             ),
           ),
-          if (widget.isVendor) _buildReplyInput(),
+          _buildReplyInput(),
         ],
       ),
     );
@@ -205,7 +220,9 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
                   fontFamily: 'InstrumentSans',
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Write a reply...',
+                  hintText: widget.isVendor
+                      ? 'Reply to customer...'
+                      : 'Message the shop...',
                   hintStyle: TextStyle(
                     color: Theme.of(context).textTheme.bodySmall?.color,
                     fontFamily: 'InstrumentSans',
@@ -290,12 +307,14 @@ class _EnquiryBubble extends StatelessWidget {
   const _EnquiryBubble({
     required this.message,
     required this.time,
+    required this.senderLabel,
     this.isFromVendor = false,
     this.productName,
   });
 
   final String message;
   final DateTime time;
+  final String senderLabel;
   final bool isFromVendor;
   final String? productName;
 
@@ -330,7 +349,7 @@ class _EnquiryBubble extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isFromVendor ? 'Shop' : 'You',
+                      senderLabel,
                       style: tt.labelMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                         fontFamily: 'InstrumentSans',
@@ -350,7 +369,7 @@ class _EnquiryBubble extends StatelessWidget {
                 ),
               ),
               Text(
-                AppFormatters.formatDateTime(time),
+                AppFormatters.formatDateTime(time.toLocal()),
                 style: tt.bodySmall?.copyWith(
                   color: tt.bodySmall?.color,
                   fontFamily: 'InstrumentSans',
@@ -384,10 +403,17 @@ class _EnquiryBubble extends StatelessWidget {
 }
 
 class _ReplyBubble extends StatelessWidget {
-  const _ReplyBubble({required this.message, required this.time});
+  const _ReplyBubble({
+    required this.message,
+    required this.time,
+    required this.senderLabel,
+    required this.isFromVendor,
+  });
 
   final String message;
   final DateTime time;
+  final String senderLabel;
+  final bool isFromVendor;
 
   @override
   Widget build(BuildContext context) {
@@ -403,26 +429,30 @@ class _ReplyBubble extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 16,
-                backgroundColor: cs.primaryContainer,
+                backgroundColor: isFromVendor
+                    ? cs.primaryContainer
+                    : cs.secondaryContainer,
                 child: Icon(
-                  Icons.storefront,
+                  isFromVendor ? Icons.storefront : Icons.person,
                   size: 16,
-                  color: cs.onPrimaryContainer,
+                  color: isFromVendor
+                      ? cs.onPrimaryContainer
+                      : cs.onSecondaryContainer,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Shop replied',
+                  senderLabel,
                   style: tt.labelMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     fontFamily: 'InstrumentSans',
-                    color: cs.primary,
+                    color: isFromVendor ? cs.primary : cs.secondary,
                   ),
                 ),
               ),
               Text(
-                AppFormatters.formatDateTime(time),
+                AppFormatters.formatDateTime(time.toLocal()),
                 style: tt.bodySmall?.copyWith(
                   color: tt.bodySmall?.color,
                   fontFamily: 'InstrumentSans',
@@ -435,13 +465,15 @@ class _ReplyBubble extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: cs.primaryContainer,
+              color: isFromVendor
+                  ? cs.primaryContainer
+                  : cs.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
               message,
               style: TextStyle(
-                color: cs.onPrimaryContainer,
+                color: isFromVendor ? cs.onPrimaryContainer : cs.onSurface,
                 fontFamily: 'InstrumentSans',
                 fontSize: 14,
               ),

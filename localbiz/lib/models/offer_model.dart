@@ -8,6 +8,7 @@ class OfferModel {
     required this.validUntil,
     this.description = '',
     this.createdAt,
+    this.shopName = '',
   });
 
   final String id;
@@ -18,12 +19,19 @@ class OfferModel {
   final DateTime validUntil;
   final String description;
   final DateTime? createdAt;
+  final String shopName;
 
   factory OfferModel.fromMap(Map<String, dynamic> map) {
+    final shopData = map['shops'];
+    final shop = shopData is List && shopData.isNotEmpty
+        ? shopData.first as Map<String, dynamic>
+        : shopData is Map<String, dynamic>
+        ? shopData
+        : const <String, dynamic>{};
     return OfferModel(
       id: map['id'] as String,
       shopId: map['shop_id'] as String,
-      vendorId: map['vendor_id'] as String? ?? map['shops']?['owner_id'] as String? ?? '',
+      vendorId: map['vendor_id'] as String? ?? shop['owner_id'] as String? ?? '',
       title: (map['title'] as String?) ?? '',
       discount: (map['discount'] as String?) ?? '',
       validUntil: DateTime.tryParse(map['valid_until'].toString()) ?? DateTime.now(),
@@ -31,6 +39,7 @@ class OfferModel {
       createdAt: map['created_at'] != null
           ? DateTime.tryParse(map['created_at'].toString())
           : null,
+      shopName: (shop['shop_name'] as String?) ?? '',
     );
   }
 

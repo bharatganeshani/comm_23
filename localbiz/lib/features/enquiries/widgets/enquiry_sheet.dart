@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/services/interaction_service.dart';
-import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/validators.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
 
@@ -55,11 +54,15 @@ class _EnquirySheetState extends State<EnquirySheet> {
         productId: widget.productId,
       );
 
-      await interactionService.logEnquiry(
-        shopId: widget.shopId,
-        vendorId: widget.vendorId,
-        productId: widget.productId,
-      );
+      try {
+        await interactionService.logEnquiry(
+          shopId: widget.shopId,
+          vendorId: widget.vendorId,
+          productId: widget.productId,
+        );
+      } catch (_) {
+        // The enquiry is already saved; analytics should not make it look lost.
+      }
 
       if (mounted) {
         final messenger = ScaffoldMessenger.of(context);
@@ -176,6 +179,7 @@ class _EnquirySheetState extends State<EnquirySheet> {
                 fillColor: Theme.of(context).cardTheme.color,
               ),
               validator: AppValidators.enquiryMessage,
+              onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 8),
             Align(

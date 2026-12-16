@@ -3,7 +3,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/session/session_controller.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../features/customer/widgets/category_chips.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
 import '../../../features/chatbot/screens/chat_screen.dart';
@@ -178,8 +177,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         builder: (_) => ProductDetailScreen(
           product: product,
           customerId: session.userId ?? '',
-          vendorId: product.shopId, // This should be the shop's ownerId, but we only have shopId
-          shopName: '', // Will be loaded in ProductDetailScreen
+          vendorId: product.vendorId,
+          shopName: product.shopName,
         ),
       ),
     );
@@ -450,74 +449,4 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     );
   }
 
-  Widget _buildExploreTab() {
-    final shops = _filteredShops;
-    return RefreshIndicator(
-      onRefresh: _loadHomeData,
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text(
-            'Explore shops',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontFamily: 'Fraunces',
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).textTheme.titleLarge?.color,
-            ),
-          ),
-          const SizedBox(height: 12),
-          CategoryChips(
-            categories: _categories,
-            selectedCategory: _selectedCategory,
-            onSelected: (cat) => setState(() => _selectedCategory = cat),
-          ),
-          const SizedBox(height: 16),
-          if (shops.isEmpty)
-            const EmptyStateCard(
-              title: 'No shops match this filter',
-              subtitle: 'Try another category or pull down to refresh.',
-            )
-          else
-            ...shops.map(
-              (shop) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: SizedBox(height: 120, child: ShopCard(shop: shop)),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOffersTab() {
-    return RefreshIndicator(
-      onRefresh: _loadHomeData,
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text(
-            'Latest offers',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontFamily: 'Fraunces',
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).textTheme.titleLarge?.color,
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (_offers.isEmpty)
-            const EmptyStateCard(
-              title: 'No offers available yet',
-              subtitle: 'Vendor promotions will appear here once published.',
-            )
-          else
-            ..._offers.map(
-              (offer) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: OfferCard(offer: offer),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }

@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../../../core/utils/formatters.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
 import '../../../features/products/services/product_service.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
@@ -12,7 +10,6 @@ import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/shop_card.dart';
 import '../../../shared/widgets/product_card.dart';
-import '../../auth/services/auth_provider.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -24,7 +21,6 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final _searchController = TextEditingController();
   int _tabIndex = 0;
-  String _query = '';
 
   bool _isLoading = false;
   List<ShopModel> _shops = [];
@@ -45,14 +41,12 @@ class _SearchScreenState extends State<SearchScreen> {
       setState(() {
         _shops = [];
         _products = [];
-        _query = '';
       });
       return;
     }
 
     setState(() {
       _isLoading = true;
-      _query = q;
     });
 
     try {
@@ -130,7 +124,6 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildShopsList() {
-    final cs = Theme.of(context).colorScheme;
     if (_shops.isEmpty) {
       return EmptyStateCard(
         title: 'No shops found',
@@ -157,7 +150,6 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildProductsList() {
-    final cs = Theme.of(context).colorScheme;
     if (_products.isEmpty) {
       return EmptyStateCard(
         title: 'No products found',
@@ -180,6 +172,8 @@ class _SearchScreenState extends State<SearchScreen> {
             builder: (_) => ProductDetailScreen(
               product: _products[i],
               customerId: '',
+              vendorId: _products[i].vendorId,
+              shopName: _products[i].shopName,
             ),
           ),
         ),
