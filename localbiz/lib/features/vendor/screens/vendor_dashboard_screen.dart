@@ -52,39 +52,37 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
   }
 
   Widget _buildCatalogueTab() {
-    return DefaultTabController(
-      length: 2,
-      child: Column(
-        children: [
-          SegmentedButton<int>(
-            segments: const [
-              ButtonSegment<int>(
-                value: 0,
-                label: Text('Products'),
-                icon: Icon(Icons.inventory_2_outlined),
-              ),
-              ButtonSegment<int>(
-                value: 1,
-                label: Text('Offers'),
-                icon: Icon(Icons.local_offer_outlined),
-              ),
-            ],
-            selected: {_catalogueSubIndex},
-            onSelectionChanged: (set) =>
-                setState(() => _catalogueSubIndex = set.first),
-            multiSelectionEnabled: false,
-          ),
-          Expanded(
-            child: IndexedStack(
-              index: _catalogueSubIndex,
-              children: [
-                const VendorProductsScreen(),
-                const VendorOffersScreen(),
-              ],
+    return Column(
+      children: [
+        SegmentedButton<int>(
+          segments: const [
+            ButtonSegment<int>(
+              value: 0,
+              label: Text('Products'),
+              icon: Icon(Icons.inventory_2_outlined),
             ),
+            ButtonSegment<int>(
+              value: 1,
+              label: Text('Offers'),
+              icon: Icon(Icons.local_offer_outlined),
+            ),
+          ],
+          selected: {_catalogueSubIndex},
+          onSelectionChanged: (selection) {
+            setState(() => _catalogueSubIndex = selection.first);
+          },
+          multiSelectionEnabled: false,
+        ),
+        Expanded(
+          child: IndexedStack(
+            index: _catalogueSubIndex,
+            children: [
+              const VendorProductsScreen(),
+              const VendorOffersScreen(),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -111,10 +109,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
 
   Future<void> _navigateToCreateEditShop() async {
     final result = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) =>
-            CreateEditShopScreen(shop: _shop),
-      ),
+      MaterialPageRoute(builder: (_) => CreateEditShopScreen(shop: _shop)),
     );
     if (result == true) {
       await _loadVendorOverview();
@@ -127,6 +122,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
     final displayName = firstName.isNotEmpty ? firstName : 'Vendor';
 
     _pages[0] = _buildDashboardTab(displayName);
+    _pages[1] = _buildCatalogueTab();
     _pages[3] = ProfileTab(profile: _profile);
 
     return Scaffold(
