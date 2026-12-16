@@ -160,7 +160,7 @@ void main() {
         'category': 'Electronics',
         'description': 'A test product',
         'image_url': 'https://example.com/image.jpg',
-        'available': false,
+        'is_available': false,
         'created_at': '2024-01-01T00:00:00Z',
       };
 
@@ -198,7 +198,7 @@ void main() {
       expect(map['category'], equals('Electronics'));
       expect(map['description'], equals('A test product'));
       expect(map['image_url'], equals('https://example.com/image.jpg'));
-      expect(map['available'], isFalse);
+      expect(map['is_available'], isFalse);
       expect(map.containsKey('productName'), isFalse);
       expect(map.containsKey('isAvailable'), isFalse);
     });
@@ -345,6 +345,8 @@ void main() {
         'id': 'reply-1',
         'enquiry_id': 'enquiry-1',
         'vendor_id': 'user-2',
+        'sender_id': 'user-2',
+        'sender_role': 'vendor',
         'message': 'Test reply',
         'created_at': '2024-01-01T00:00:00Z',
       };
@@ -353,7 +355,8 @@ void main() {
 
       expect(model.id, equals('reply-1'));
       expect(model.enquiryId, equals('enquiry-1'));
-      expect(model.vendorId, equals('user-2'));
+      expect(model.senderId, equals('user-2'));
+      expect(model.senderRole, equals('vendor'));
       expect(model.message, equals('Test reply'));
       expect(model.createdAt, equals(DateTime.parse('2024-01-01T00:00:00Z')));
     });
@@ -362,7 +365,8 @@ void main() {
       final model = EnquiryReplyModel(
         id: 'reply-1',
         enquiryId: 'enquiry-1',
-        vendorId: 'user-2',
+        senderId: 'user-2',
+        senderRole: 'customer',
         message: 'Test reply',
         createdAt: DateTime.parse('2024-01-01T00:00:00Z'),
       );
@@ -370,7 +374,8 @@ void main() {
       final map = model.toMap();
 
       expect(map['enquiry_id'], equals('enquiry-1'));
-      expect(map['vendor_id'], equals('user-2'));
+      expect(map['sender_id'], equals('user-2'));
+      expect(map['sender_role'], equals('customer'));
       expect(map['message'], equals('Test reply'));
       expect(map.containsKey('id'), isFalse);
       expect(map.containsKey('created_at'), isFalse);

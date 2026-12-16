@@ -11,7 +11,7 @@ create policy "ShopShot customers and shop owners can read products"
   on public.products
   for select to anon, authenticated
   using (
-    available = true
+    is_available = true
     or exists (
       select 1
       from public.shops s

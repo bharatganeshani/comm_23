@@ -112,7 +112,7 @@ void main() {
         'category': 'Electronics',
         'description': null,
         'image_url': null,
-        'available': null,
+        'is_available': null,
         'created_at': null,
       };
 
@@ -154,7 +154,7 @@ void main() {
         'name': 'Test Product',
         'price': 100,
         'category': 'Electronics',
-        'available': null,
+        'is_available': null,
       };
 
       final model = ProductModel.fromMap(map);

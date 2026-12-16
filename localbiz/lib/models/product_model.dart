@@ -44,7 +44,7 @@ class ProductModel {
       category: (map['category'] as String?) ?? '',
       description: (map['description'] as String?) ?? '',
       imageUrl: map['image_url'] as String?,
-      isAvailable: (map['available'] as bool?) ?? true,
+      isAvailable: (map['is_available'] as bool?) ?? true,
       createdAt: map['created_at'] != null
           ? DateTime.tryParse(map['created_at'].toString())
           : null,
@@ -63,7 +63,7 @@ class ProductModel {
       'category': category,
       'description': description,
       'image_url': imageUrl,
-      'available': isAvailable,
+      'is_available': isAvailable,
     };
   }
 }

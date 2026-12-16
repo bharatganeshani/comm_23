@@ -13,7 +13,7 @@ class ProductService {
           .from('products')
           .select('*, shops!inner(shop_name, owner_id, address, contact_number)')
           .eq('shop_id', shopId);
-      if (availableOnly) query = query.eq('available', true);
+      if (availableOnly) query = query.eq('is_available', true);
       final response = await query.order('created_at', ascending: false);
       return (response as List)
           .map((row) => ProductModel.fromMap(row))
@@ -44,7 +44,7 @@ class ProductService {
             'category': category,
             'description': description,
             'image_url': imageUrl,
-            'available': isAvailable,
+            'is_available': isAvailable,
           })
           .select()
           .single();
@@ -76,7 +76,7 @@ class ProductService {
             'category': category,
             'description': description,
             'image_url': imageUrl,
-            if (isAvailable != null) 'available': isAvailable,
+            if (isAvailable != null) 'is_available': isAvailable,
           })
           .eq('id', productId)
           .eq('shop_id', shopId)
@@ -116,7 +116,7 @@ class ProductService {
     try {
       await supabase
           .from('products')
-          .update({'available': isAvailable})
+          .update({'is_available': isAvailable})
           .eq('id', productId)
           .eq('shop_id', shopId);
     } on PostgrestException catch (e) {
@@ -148,7 +148,7 @@ class ProductService {
       final response = await supabase
           .from('products')
           .select('*, shops!inner(shop_name, owner_id, address, contact_number)')
-          .eq('available', true)
+          .eq('is_available', true)
           .order('created_at', ascending: false)
           .limit(limit);
 
@@ -165,7 +165,7 @@ class ProductService {
       final response = await supabase
           .from('products')
           .select('*, shops!inner(shop_name, owner_id, address, contact_number)')
-          .eq('available', true)
+          .eq('is_available', true)
           .ilike('name', '%$query%')
           .order('created_at', ascending: false);
 
