@@ -13,11 +13,16 @@ import '../../../features/customer/widgets/category_chips.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../../features/enquiries/screens/customer_enquiries_screen.dart';
+import '../../../features/offers/services/offer_service.dart';
 import '../../../features/shops/screens/shop_list_screen.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
+import '../../../models/offer_model.dart';
 import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
+import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
+import '../../../shared/widgets/offer_card.dart';
+import '../../../shared/widgets/section_header.dart';
 import '../../../widgets/theme_switch.dart';
 import '../../../features/support/support_screen.dart';
 import '../../../shared/widgets/profile_tab.dart';
@@ -38,12 +43,16 @@ class _MapScreenState extends State<MapScreen>
 
   bool _isLoading = true;
   List<ShopModel> _shops = [];
+  bool _isLoadingOffers = true;
+  String? _offersError;
+  List<OfferModel> _offers = [];
   Position? _userPosition;
   bool _locationPermissionDenied = false;
 
   UserProfile get _profile => context.read<SessionController>().profile!;
 
   final MapController _mapController = MapController();
+  final OfferService _offerService = OfferService();
   String? _selectedShopId;
 
   int _selectedNavIndex = 0;
@@ -68,6 +77,7 @@ class _MapScreenState extends State<MapScreen>
   void initState() {
     super.initState();
     _loadShops();
+    _loadOffers();
     _requestLocationPermission();
     _shopRefreshTimer = Timer.periodic(
       const Duration(seconds: 45),
@@ -193,17 +203,84 @@ class _MapScreenState extends State<MapScreen>
     }
   }
 
+  Future<void> _loadOffers() async {
+    if (mounted) {
+      setState(() {
+        _isLoadingOffers = true;
+        _offersError = null;
+      });
+    }
+    try {
+      final offers = await _offerService.getActiveOffers(limit: 50);
+      if (!mounted) return;
+      setState(() {
+        _offers = offers;
+        _isLoadingOffers = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _offersError = error.toString().replaceFirst('Exception: ', '');
+        _isLoadingOffers = false;
+      });
+    }
+  }
+
+  void _onOfferTap(OfferModel offer) {
+    final matchingShops = _shops.where((shop) => shop.id == offer.shopId);
+    if (matchingShops.isNotEmpty) _onShopTap(matchingShops.first);
+  }
+
+  Widget _buildOffersTab() {
+    return SafeArea(
+      child: RefreshIndicator(
+        onRefresh: _loadOffers,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(20),
+          children: [
+            const SectionHeader(title: 'Active offers'),
+            const SizedBox(height: 12),
+            if (_isLoadingOffers)
+              const SizedBox(height: 240, child: LoadingView())
+            else if (_offersError != null)
+              EmptyStateCard(
+                title: 'Could not load offers',
+                subtitle: _offersError!,
+                actionLabel: 'Try again',
+                onAction: _loadOffers,
+              )
+            else if (_offers.isEmpty)
+              const EmptyStateCard(
+                title: 'No active offers right now',
+                subtitle: 'Check back later for offers from local shops.',
+              )
+            else
+              ..._offers.map(
+                (offer) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: OfferCard(
+                    offer: offer,
+                    shopId: offer.shopId,
+                    vendorId: offer.vendorId,
+                    onTap: () => _onOfferTap(offer),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _onMarkerTap(ShopModel shop) {
     setState(() => _selectedShopId = shop.id);
   }
 
   void _onShopTap(ShopModel shop) {
     setState(() => _selectedShopId = null);
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => ShopDetailScreen(shop: shop),
-      ),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => ShopDetailScreen(shop: shop)));
   }
 
   List<ShopModel> get _filteredShops {
@@ -263,11 +340,17 @@ class _MapScreenState extends State<MapScreen>
     }
     if (_selectedNavIndex == 2) {
       return Scaffold(
-        body: const CustomerEnquiriesScreen(),
+        body: _buildOffersTab(),
         bottomNavigationBar: _buildNavigationBar(colorScheme),
       );
     }
     if (_selectedNavIndex == 3) {
+      return Scaffold(
+        body: const CustomerEnquiriesScreen(),
+        bottomNavigationBar: _buildNavigationBar(colorScheme),
+      );
+    }
+    if (_selectedNavIndex == 4) {
       return Scaffold(
         body: SafeArea(child: ProfileTab(profile: _profile)),
         bottomNavigationBar: _buildNavigationBar(colorScheme),
@@ -577,6 +660,11 @@ class _MapScreenState extends State<MapScreen>
                 label: 'List',
               ),
               BottomNavigationBarItem(
+                icon: Icon(Icons.local_offer_outlined, size: 22),
+                activeIcon: Icon(Icons.local_offer, size: 22),
+                label: 'Offers',
+              ),
+              BottomNavigationBarItem(
                 icon: Icon(Icons.chat_bubble_outline, size: 22),
                 activeIcon: Icon(Icons.chat_bubble, size: 22),
                 label: 'Enquiries',
@@ -728,7 +816,9 @@ class _MapScreenState extends State<MapScreen>
                             final session = context.read<SessionController>();
                             return Padding(
                               padding: EdgeInsets.only(
-                                bottom: MediaQuery.of(context).viewInsets.bottom,
+                                bottom: MediaQuery.of(context)
+                                    .viewInsets
+                                    .bottom,
                                 left: 20,
                                 right: 20,
                                 top: 20,
