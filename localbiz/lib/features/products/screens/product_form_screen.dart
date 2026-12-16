@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/services/storage_service.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
 import '../../../features/products/services/product_service.dart';
 import '../../../models/product_model.dart';
@@ -45,6 +44,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   Uint8List? _pickedImageBytes;
   bool _isAvailable = true;
   bool _isSaving = false;
+  bool _isUploadingImage = false;
 
   @override
   void initState() {
@@ -72,7 +72,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     final picker = ImagePicker();
     final picked = await picker.pickImage(
       source: ImageSource.gallery,
-      imageQuality: 80,
+      imageQuality: 75,
+      maxWidth: 1024,
+      maxHeight: 1024,
     );
     if (picked != null) {
       final bytes = await picked.readAsBytes();
@@ -100,31 +102,20 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
       if (_pickedImage != null) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Uploading image...'),
-            duration: Duration(seconds: 30),
-          ),
-        );
+        setState(() => _isUploadingImage = true);
         try {
           finalImageUrl = await storageService.uploadProductImage(
             _pickedImage!,
           );
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('Image uploaded'),
-              backgroundColor: AppColors.success,
-            ),
-          );
         } on Exception catch (e) {
           if (!mounted) return;
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          final message = e.toString().replaceFirst('Exception: ', '');
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(e.toString()), backgroundColor: cs.error),
+            SnackBar(content: Text(message), backgroundColor: cs.error),
           );
           return;
+        } finally {
+          if (mounted) setState(() => _isUploadingImage = false);
         }
       }
 
@@ -186,7 +177,12 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       );
       debugPrint('Product save error: $e');
     } finally {
-      if (mounted) setState(() => _isSaving = false);
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+          _isUploadingImage = false;
+        });
+      }
     }
   }
 
@@ -213,6 +209,28 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            if (_isUploadingImage) ...[
+              Row(
+                children: [
+                  SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: cs.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Uploading image… this can take up to 45 seconds.',
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+            ],
             if (_pickedImageBytes != null || _imageUrl != null) ...[
               Stack(
                 children: [

@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:async';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -37,15 +37,24 @@ class StorageService {
       final path =
           '$userId/${DateTime.now().millisecondsSinceEpoch}.$extension';
 
+      final imageBytes = await picked.readAsBytes();
+      const maxImageBytes = 10 * 1024 * 1024;
+      if (imageBytes.length > maxImageBytes) {
+        throw Exception('Image is larger than the 10 MB upload limit.');
+      }
+
       await supabase.storage
           .from(bucket)
           .uploadBinary(
             path,
-            await picked.readAsBytes(),
+            imageBytes,
             fileOptions: FileOptions(contentType: mimeType, upsert: false),
-          );
+          )
+          .timeout(const Duration(seconds: 45));
 
       return supabase.storage.from(bucket).getPublicUrl(path);
+    } on TimeoutException {
+      throw Exception('Image upload timed out. Check your connection and try again.');
     } on Exception catch (e) {
       final errorStr = e.toString().toLowerCase();
       String message;
