@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:localbiz/core/utils/validators.dart';
-import 'package:localbiz/models/user_profile.dart';
+import 'package:shopshot/core/utils/validators.dart';
+import 'package:shopshot/models/user_profile.dart';
 
 void main() {
   test('UserRole parses customer and vendor roles', () {

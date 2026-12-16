@@ -1,4 +1,5 @@
 import '../models/analytics_model.dart';
+import '../../../core/constants/app_constants.dart';
 
 class AnalyticsCalculator {
   static AnalyticsData calculate({
@@ -17,21 +18,21 @@ class AnalyticsCalculator {
       eventBreakdown[eventType] = (eventBreakdown[eventType] ?? 0) + 1;
 
       switch (eventType) {
-        case 'shop_view':
+        case EventType.shopView:
           totalShopViews++;
           break;
-        case 'product_view':
+        case EventType.productView:
           totalProductViews++;
           final productId = interaction['product_id'] as String?;
           if (productId != null) {
             productViewCounts[productId] = (productViewCounts[productId] ?? 0) + 1;
           }
           break;
-        case 'enquiry':
+        case EventType.enquiry:
           totalEnquiries++;
           break;
-        case 'offer_view':
-        case 'offer_click':
+        case EventType.offerView:
+        case EventType.offerClick:
           totalOfferInteractions++;
           break;
       }
@@ -69,7 +70,7 @@ class AnalyticsCalculator {
 
       int count = 0;
       for (final interaction in interactions) {
-        if (interaction['event_type'] == 'shop_view') {
+        if (interaction['event_type'] == EventType.shopView) {
           final createdAt = DateTime.tryParse(interaction['created_at'] as String);
           if (createdAt != null &&
               createdAt.isAfter(startOfDay.subtract(const Duration(seconds: 1))) &&

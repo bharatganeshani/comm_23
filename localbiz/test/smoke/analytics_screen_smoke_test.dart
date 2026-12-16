@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:localbiz/core/theme/app_theme.dart';
-import 'package:localbiz/features/analytics/screens/analytics_screen.dart';
-import 'package:localbiz/features/analytics/models/analytics_model.dart';
-import 'package:localbiz/features/analytics/services/analytics_drilldown_service.dart';
+import 'package:shopshot/core/theme/app_theme.dart';
+import 'package:shopshot/features/analytics/screens/analytics_screen.dart';
+import 'package:shopshot/features/analytics/models/analytics_model.dart';
+import 'package:shopshot/features/analytics/services/analytics_drilldown_service.dart';
 
 class _StubDrilldownService extends AnalyticsDrilldownService {
   @override

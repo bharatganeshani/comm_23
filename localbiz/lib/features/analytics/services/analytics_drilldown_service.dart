@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/supabase_client.dart';
+import '../../../core/constants/app_constants.dart';
 import '../models/analytics_model.dart';
 import 'analytics_calculator.dart';
 
@@ -33,7 +34,7 @@ class AnalyticsDrilldownService {
       final productViewCounts = <String, int>{};
 
       for (final interaction in interactions) {
-        if (interaction['event_type'] == 'product_view') {
+        if (interaction['event_type'] == EventType.productView) {
           final productId = interaction['product_id'] as String?;
           if (productId != null) {
             productViewCounts[productId] =
@@ -104,7 +105,7 @@ class AnalyticsDrilldownService {
           .select('event_type, product_id, created_at')
           .eq('vendor_id', vendorId)
           .eq('product_id', productId)
-          .inFilter('event_type', ['product_view', 'offer_view', 'offer_click'])
+          .inFilter('event_type', [EventType.productView, EventType.offerView, EventType.offerClick])
           .gte('created_at', thirtyDaysAgo)
           .order('created_at', ascending: false)
           .limit(100);
@@ -298,15 +299,15 @@ class EventRow {
 
   String get eventLabel {
     switch (eventType) {
-      case 'shop_view':
+      case EventType.shopView:
         return 'Shop view';
-      case 'product_view':
+      case EventType.productView:
         return 'Product view';
-      case 'offer_view':
+      case EventType.offerView:
         return 'Offer view';
-      case 'offer_click':
+      case EventType.offerClick:
         return 'Offer click';
-      case 'enquiry':
+      case EventType.enquiry:
         return 'Enquiry';
       default:
         return eventType;

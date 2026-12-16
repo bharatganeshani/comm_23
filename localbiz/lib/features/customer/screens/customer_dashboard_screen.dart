@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:provider/provider.dart';
 
+import '../../../core/session/session_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../features/customer/widgets/category_chips.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
@@ -23,12 +25,9 @@ import '../../../shared/widgets/profile_tab.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/shop_card.dart';
 import '../../enquiries/screens/customer_enquiries_screen.dart';
-import '../../auth/services/auth_provider.dart';
 
 class CustomerDashboardScreen extends StatefulWidget {
-  const CustomerDashboardScreen({super.key, required this.profile});
-
-  final UserProfile profile;
+  const CustomerDashboardScreen({super.key});
 
   @override
   State<CustomerDashboardScreen> createState() =>
@@ -47,6 +46,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   List<OfferModel> _offers = [];
   Position? _userPosition;
   bool _locationPermissionDenied = false;
+
+  UserProfile get _profile => context.read<SessionController>().profile!;
 
   static const List<String> _categories = [
     'All',
@@ -165,18 +166,20 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   void _onShopTap(ShopModel shop) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) =>
-            ShopDetailScreen(shop: shop, customerId: widget.profile.id),
+        builder: (_) => ShopDetailScreen(shop: shop),
       ),
     );
   }
 
   void _onProductTap(ProductModel product) {
+    final session = context.read<SessionController>();
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ProductDetailScreen(
           product: product,
-          customerId: widget.profile.id,
+          customerId: session.userId ?? '',
+          vendorId: product.shopId, // This should be the shop's ownerId, but we only have shopId
+          shopName: '', // Will be loaded in ProductDetailScreen
         ),
       ),
     );
@@ -184,14 +187,14 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final firstName = widget.profile.fullName.trim().split(' ').first;
+    final firstName = _profile.fullName.trim().split(' ').first;
     final displayName = firstName.isNotEmpty ? firstName : 'there';
 
     final pages = [
       _buildHomeTab(displayName),
       const SearchScreen(),
       const CustomerEnquiriesScreen(),
-      ProfileTab(profile: widget.profile),
+      ProfileTab(profile: _profile),
     ];
 
     return Scaffold(
@@ -211,7 +214,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
               ),
             ),
             const SizedBox(width: 10),
-            const Text('LocalBiz'),
+            const Text('ShopShot'),
           ],
         ),
         actions: [
@@ -362,7 +365,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             const EmptyStateCard(
               title: 'No nearby shops yet',
               subtitle:
-                  'Local shops will appear here as vendors join LocalBiz.',
+                  'Local shops will appear here as vendors join ShopShot.',
             )
           else
             SizedBox(

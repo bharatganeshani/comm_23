@@ -1,5 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../../core/services/supabase_client.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/validators.dart';
 import '../../../models/enquiry_model.dart';
 import '../../../models/enquiry_reply_model.dart';
 
@@ -11,10 +14,11 @@ class EnquiryService {
     required String message,
     String? productId,
   }) async {
-    final trimmed = message.trim();
-    if (trimmed.length < 10 || trimmed.length > 500) {
-      throw Exception('Message must be between 10 and 500 characters');
+    final validationError = AppValidators.enquiryMessage(message);
+    if (validationError != null) {
+      throw Exception(validationError);
     }
+    final trimmed = message.trim();
 
     try {
       final response = await supabase
@@ -25,7 +29,7 @@ class EnquiryService {
             'customer_id': customerId,
             'product_id': productId,
             'message': trimmed,
-            'status': 'open',
+            'status': EnquiryStatus.open,
           })
           .select()
           .single();
@@ -44,9 +48,9 @@ class EnquiryService {
         .stream(primaryKey: ['id'])
         .eq('vendor_id', vendorId)
         .order('created_at', ascending: false)
-        .map((data) => data
-            .map((e) => EnquiryModel.fromMapWithJoins(e))
-            .toList());
+        .map(
+          (data) => data.map((e) => EnquiryModel.fromMapWithJoins(e)).toList(),
+        );
   }
 
   Stream<List<EnquiryModel>> enquiriesForCustomer(String customerId) {
@@ -55,9 +59,9 @@ class EnquiryService {
         .stream(primaryKey: ['id'])
         .eq('customer_id', customerId)
         .order('created_at', ascending: false)
-        .map((data) => data
-            .map((e) => EnquiryModel.fromMapWithJoins(e))
-            .toList());
+        .map(
+          (data) => data.map((e) => EnquiryModel.fromMapWithJoins(e)).toList(),
+        );
   }
 
   Stream<List<EnquiryReplyModel>> repliesFor(String enquiryId) {
@@ -66,16 +70,15 @@ class EnquiryService {
         .stream(primaryKey: ['id'])
         .eq('enquiry_id', enquiryId)
         .order('created_at', ascending: true)
-        .map((data) => data
-            .map((e) => EnquiryReplyModel.fromMap(e))
-            .toList());
+        .map((data) => data.map((e) => EnquiryReplyModel.fromMap(e)).toList());
   }
 
   Future<void> replyToEnquiry(String enquiryId, String message) async {
-    final trimmed = message.trim();
-    if (trimmed.isEmpty || trimmed.length > 500) {
-      throw Exception('Reply must be between 1 and 500 characters');
+    final validationError = AppValidators.replyMessage(message);
+    if (validationError != null) {
+      throw Exception(validationError);
     }
+    final trimmed = message.trim();
 
     final user = supabase.auth.currentUser;
     if (user == null) {
@@ -95,7 +98,7 @@ class EnquiryService {
     }
 
     try {
-      await _updateEnquiryStatus(enquiryId, 'replied');
+      await _updateEnquiryStatus(enquiryId, EnquiryStatus.replied);
     } on PostgrestException catch (e) {
       throw Exception('Reply sent but failed to update status: ${e.message}');
     } catch (e) {
@@ -104,13 +107,23 @@ class EnquiryService {
   }
 
   Future<void> markReplied(String enquiryId) async {
-    await _updateEnquiryStatus(enquiryId, 'replied');
+    await _updateEnquiryStatus(enquiryId, EnquiryStatus.replied);
   }
 
   Future<void> _updateEnquiryStatus(String enquiryId, String status) async {
-    await supabase
+    final user = supabase.auth.currentUser;
+    if (user == null) throw Exception('User not authenticated');
+
+    final updated = await supabase
         .from('enquiries')
         .update({'status': status})
-        .eq('id', enquiryId);
+        .eq('id', enquiryId)
+        .eq('vendor_id', user.id)
+        .select('id')
+        .maybeSingle();
+
+    if (updated == null) {
+      throw Exception('The enquiry was not found or you cannot update it.');
+    }
   }
 }

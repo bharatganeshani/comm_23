@@ -15,6 +15,28 @@ class AuthHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.asset(
+                'assets/images/app_icon.png',
+                width: 48,
+                height: 48,
+                fit: BoxFit.cover,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'ShopShot',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontFamily: 'Fraunces',
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
         Text(
           title,
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(

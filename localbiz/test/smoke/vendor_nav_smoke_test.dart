@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:localbiz/core/theme/theme_controller.dart';
-import 'package:localbiz/features/vendor/screens/vendor_dashboard_screen.dart';
-import 'package:localbiz/models/user_profile.dart';
+import 'package:shopshot/core/session/session_controller.dart';
+import 'package:shopshot/core/theme/theme_controller.dart';
+import 'package:shopshot/features/vendor/screens/vendor_dashboard_screen.dart';
+import 'package:shopshot/models/user_profile.dart';
 
 class _StubThemeController extends ThemeController {
   ThemeMode _mode = ThemeMode.light;
@@ -18,8 +19,13 @@ class _StubThemeController extends ThemeController {
   }
 }
 
-class _FakeUserProfile extends UserProfile {
-  _FakeUserProfile() : super(id: 'test-vendor', email: 'vendor@test.com', fullName: 'Test Vendor', phone: '+1234567890', role: UserRole.vendor, createdAt: DateTime.now());
+class _FakeSessionController extends SessionController {
+  _FakeSessionController() : super.forTesting(
+    userId: 'test-vendor',
+    role: 'vendor',
+    profile: UserProfile(id: 'test-vendor', fullName: 'Test Vendor', email: 'vendor@test.com', phone: '+1234567890', role: UserRole.vendor, createdAt: DateTime.now()),
+    isLoading: false,
+  );
 }
 
 void main() {
@@ -28,12 +34,13 @@ void main() {
       MultiProvider(
         providers: [
           ChangeNotifierProvider<ThemeController>.value(value: _StubThemeController()..setMode(ThemeMode.light)),
+          ChangeNotifierProvider<SessionController>.value(value: _FakeSessionController()),
         ],
         child: MaterialApp(
           theme: ThemeData.light(),
           darkTheme: ThemeData.dark(),
           themeMode: ThemeMode.light,
-          home: VendorDashboardScreen(profile: _FakeUserProfile()),
+          home: const VendorDashboardScreen(),
         ),
       ),
     );
@@ -55,12 +62,13 @@ void main() {
       MultiProvider(
         providers: [
           ChangeNotifierProvider<ThemeController>.value(value: _StubThemeController()..setMode(ThemeMode.dark)),
+          ChangeNotifierProvider<SessionController>.value(value: _FakeSessionController()),
         ],
         child: MaterialApp(
           theme: ThemeData.light(),
           darkTheme: ThemeData.dark(),
           themeMode: ThemeMode.dark,
-          home: VendorDashboardScreen(profile: _FakeUserProfile()),
+          home: const VendorDashboardScreen(),
         ),
       ),
     );

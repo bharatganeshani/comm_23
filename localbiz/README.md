@@ -1,4 +1,4 @@
-# localbiz
+# ShopShot
 
 A new Flutter project.
 

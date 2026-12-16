@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:localbiz/core/theme/app_theme.dart';
-import 'package:localbiz/core/theme/theme_controller.dart';
-import 'package:localbiz/features/auth/screens/login_screen.dart';
-import 'package:localbiz/features/auth/services/auth_provider.dart';
-import 'package:localbiz/features/auth/services/auth_service.dart';
-import 'package:localbiz/models/user_profile.dart';
+import 'package:shopshot/core/theme/app_theme.dart';
+import 'package:shopshot/core/theme/theme_controller.dart';
+import 'package:shopshot/features/auth/screens/login_screen.dart';
+import 'package:shopshot/features/auth/services/auth_provider.dart';
+import 'package:shopshot/features/auth/services/auth_service.dart';
+import 'package:shopshot/models/user_profile.dart';
 
 class _StubThemeController extends ThemeController {
   ThemeMode _mode = ThemeMode.light;
@@ -73,7 +73,7 @@ void main() {
           ChangeNotifierProvider<AuthProvider>.value(value: _StubAuthProvider()),
         ],
         child: MaterialApp(
-          title: 'LocalBiz',
+          title: 'ShopShot',
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: ThemeMode.light,
@@ -101,7 +101,7 @@ void main() {
           ChangeNotifierProvider<AuthProvider>.value(value: _StubAuthProvider()),
         ],
         child: MaterialApp(
-          title: 'LocalBiz',
+          title: 'ShopShot',
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: ThemeMode.dark,
@@ -126,7 +126,7 @@ void main() {
           ChangeNotifierProvider<AuthProvider>.value(value: _StubAuthProvider()),
         ],
         child: MaterialApp(
-          title: 'LocalBiz',
+          title: 'ShopShot',
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: ThemeMode.light,

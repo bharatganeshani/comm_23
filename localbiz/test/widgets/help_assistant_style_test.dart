@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:localbiz/core/theme/app_theme.dart';
-import 'package:localbiz/features/support/support_screen.dart';
-import 'package:localbiz/shared/widgets/checker_background.dart';
-import 'package:localbiz/widgets/chat_bubble.dart';
+import 'package:shopshot/core/theme/app_theme.dart';
+import 'package:shopshot/features/support/support_screen.dart';
+import 'package:shopshot/shared/widgets/checker_background.dart';
+import 'package:shopshot/widgets/chat_bubble.dart';
 
 void main() {
   group('Help Assistant Style Tests', () {
@@ -91,7 +91,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Help Assistant'), findsOneWidget);
-      expect(find.text('Hi. Ask me how to use LocalBiz, or about shops and products near you. I answer from the app\'s data only.'), findsOneWidget);
+      expect(find.text('Hi. Ask me how to use ShopShot, or about shops and products near you. I answer from the app\'s data only.'), findsOneWidget);
       expect(find.text('Replies come from the app\'s data only.'), findsOneWidget);
     });
 
@@ -104,7 +104,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Help Assistant'), findsOneWidget);
-      expect(find.text('Hi. Ask me how to use LocalBiz, or about shops and products near you. I answer from the app\'s data only.'), findsOneWidget);
+      expect(find.text('Hi. Ask me how to use ShopShot, or about shops and products near you. I answer from the app\'s data only.'), findsOneWidget);
       expect(find.text('Replies come from the app\'s data only.'), findsOneWidget);
     });
   });

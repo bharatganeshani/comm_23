@@ -148,7 +148,6 @@ class _SearchScreenState extends State<SearchScreen> {
             MaterialPageRoute(
               builder: (_) => ShopDetailScreen(
                 shop: _shops[i],
-                customerId: '',
               ),
             ),
           );

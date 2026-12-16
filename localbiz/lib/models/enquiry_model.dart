@@ -1,3 +1,5 @@
+import '../core/constants/app_constants.dart';
+
 class EnquiryModel {
   const EnquiryModel({
     required this.id,
@@ -31,7 +33,7 @@ class EnquiryModel {
       customerId: map['customer_id'] as String,
       vendorId: map['vendor_id'] as String,
       message: (map['message'] as String?) ?? '',
-      status: (map['status'] as String?) ?? 'open',
+      status: (map['status'] as String?) ?? EnquiryStatus.open,
       createdAt:
           DateTime.tryParse(map['created_at'].toString()) ?? DateTime.now(),
       productName: null,
@@ -70,7 +72,7 @@ class EnquiryModel {
       customerId: map['customer_id'] as String,
       vendorId: map['vendor_id'] as String,
       message: (map['message'] as String?) ?? '',
-      status: (map['status'] as String?) ?? 'open',
+      status: (map['status'] as String?) ?? EnquiryStatus.open,
       createdAt:
           DateTime.tryParse(map['created_at'].toString()) ?? DateTime.now(),
       productName: productName,

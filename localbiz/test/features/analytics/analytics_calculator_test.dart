@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import 'package:localbiz/features/analytics/services/analytics_calculator.dart';
+import 'package:shopshot/features/analytics/services/analytics_calculator.dart';
 
 void main() {
   group('AnalyticsCalculator', () {

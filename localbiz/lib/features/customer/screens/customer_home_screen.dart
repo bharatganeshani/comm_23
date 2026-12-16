@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:provider/provider.dart';
 
+import '../../../core/session/session_controller.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../features/shops/screens/shop_list_screen.dart';
 import '../../../features/shops/nearby_map_screen.dart';
@@ -9,13 +11,10 @@ import '../../../features/vendor/services/shop_service.dart';
 import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
 import '../../enquiries/screens/customer_enquiries_screen.dart';
-import '../../enquiries/widgets/enquiry_sheet.dart';
 import '../../../widgets/theme_switch.dart';
 
 class CustomerHomeScreen extends StatefulWidget {
-  const CustomerHomeScreen({super.key, required this.profile});
-
-  final UserProfile profile;
+  const CustomerHomeScreen({super.key});
 
   @override
   State<CustomerHomeScreen> createState() => _CustomerHomeScreenState();
@@ -35,6 +34,8 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
     super.initState();
     _loadUserPositionAndShops();
   }
+
+  UserProfile get _profile => context.read<SessionController>().profile!;
 
   Future<void> _loadUserPositionAndShops() async {
     setState(() {
@@ -114,7 +115,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final firstName = widget.profile.fullName.trim().split(' ').first;
+    final firstName = _profile.fullName.trim().split(' ').first;
     final displayName = firstName.isNotEmpty ? firstName : 'Customer';
     final cs = Theme.of(context).colorScheme;
 
@@ -122,20 +123,17 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
       appBar: AppBar(
         title: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: cs.primaryContainer,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                Icons.storefront_rounded,
-                size: 18,
-                color: cs.primary,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(
+                'assets/images/app_icon.png',
+                width: 32,
+                height: 32,
+                fit: BoxFit.cover,
               ),
             ),
             const SizedBox(width: 10),
-            const Text('LocalBiz'),
+            const Text('ShopShot'),
           ],
         ),
         actions: [
@@ -167,7 +165,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             child: ShopListScreen(
               shops: _shops,
               userPosition: _userPosition,
-              customerProfile: widget.profile,
+              customerProfile: _profile,
               showEnquireButton: true,
             ),
           ),

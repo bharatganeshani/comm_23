@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../features/analytics/services/analytics_drilldown_service.dart';
 import '../../../features/analytics/models/analytics_model.dart';
 import '../../../shared/widgets/empty_state_card.dart';
@@ -561,18 +562,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   List<_PieSliceData> _buildPieSlices(Map<String, int> breakdown) {
     const eventOrder = [
-      'shop_view',
-      'product_view',
-      'offer_view',
-      'offer_click',
-      'enquiry',
+      EventType.shopView,
+      EventType.productView,
+      EventType.offerView,
+      EventType.offerClick,
+      EventType.enquiry,
     ];
     const eventLabels = {
-      'shop_view': 'Shop views',
-      'product_view': 'Product views',
-      'offer_view': 'Offer views',
-      'offer_click': 'Offer clicks',
-      'enquiry': 'Enquiries',
+      EventType.shopView: 'Shop views',
+      EventType.productView: 'Product views',
+      EventType.offerView: 'Offer views',
+      EventType.offerClick: 'Offer clicks',
+      EventType.enquiry: 'Enquiries',
     };
 
     final colors = [
@@ -890,19 +891,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
       String title;
       switch (eventType) {
-        case 'shop_view':
+        case EventType.shopView:
           title = 'Shop views';
           break;
-        case 'product_view':
+        case EventType.productView:
           title = 'Product views';
           break;
-        case 'offer_view':
+        case EventType.offerView:
           title = 'Offer views';
           break;
-        case 'offer_click':
+        case EventType.offerClick:
           title = 'Offer clicks';
           break;
-        case 'enquiry':
+        case EventType.enquiry:
           title = 'Enquiries';
           break;
         default:
@@ -1242,19 +1243,19 @@ class _EventIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     IconData icon;
     switch (eventType) {
-      case 'shop_view':
+      case EventType.shopView:
         icon = Icons.storefront_outlined;
         break;
-      case 'product_view':
+      case EventType.productView:
         icon = Icons.visibility_outlined;
         break;
-      case 'offer_view':
+      case EventType.offerView:
         icon = Icons.local_offer_outlined;
         break;
-      case 'offer_click':
+      case EventType.offerClick:
         icon = Icons.touch_app_outlined;
         break;
-      case 'enquiry':
+      case EventType.enquiry:
         icon = Icons.chat_bubble_outline_rounded;
         break;
       default:

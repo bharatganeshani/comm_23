@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../../core/session/session_controller.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../features/products/services/product_service.dart';
@@ -8,14 +10,11 @@ import '../../../features/vendor/screens/create_edit_shop_screen.dart';
 import '../../../features/vendor/services/shop_service.dart';
 import '../../../models/product_model.dart';
 import '../../../models/shop_model.dart';
-import '../../../models/user_profile.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
 
 class VendorProductsScreen extends StatefulWidget {
-  const VendorProductsScreen({super.key, required this.profile});
-
-  final UserProfile profile;
+  const VendorProductsScreen({super.key});
 
   @override
   State<VendorProductsScreen> createState() => _VendorProductsScreenState();
@@ -28,6 +27,8 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
   bool _isLoadingShop = true;
   int _productsRevision = 0;
 
+  String get _vendorId => context.read<SessionController>().userId!;
+
   @override
   void initState() {
     super.initState();
@@ -36,7 +37,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
 
   Future<void> _loadShop() async {
     try {
-      final shop = await _shopService.getMyShop(widget.profile.id);
+      final shop = await _shopService.getMyShop(_vendorId);
       if (mounted) {
         setState(() {
           _shop = shop;
@@ -59,7 +60,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) =>
-            CreateEditShopScreen(profile: widget.profile, shop: _shop),
+            CreateEditShopScreen(shop: _shop),
       ),
     );
     if (result == true) {
@@ -212,7 +213,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
                     .push(
                       MaterialPageRoute(
                         builder: (_) =>
-                            CreateEditShopScreen(profile: widget.profile),
+                            CreateEditShopScreen(shop: _shop),
                       ),
                     )
                     .then((_) => _loadShop());

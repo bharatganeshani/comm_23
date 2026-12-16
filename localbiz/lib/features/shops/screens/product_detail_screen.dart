@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/material.dart' as flutter_material show SliverAppBar, FlexibleSpaceBar;
 import 'package:provider/provider.dart';
-import '../../../core/services/supabase_client.dart';
 import '../../../core/services/interaction_service.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../../core/session/session_controller.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
@@ -34,42 +35,16 @@ class ProductDetailScreen extends StatefulWidget {
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final InteractionService _interactionService = InteractionService();
-  bool _isLoadingShop = true;
-  ShopModel? _shop;
 
   @override
   void initState() {
     super.initState();
-    _loadShop();
     _logProductView();
-  }
-
-  Future<void> _loadShop() async {
-    try {
-      final response = await supabase
-          .from('shops')
-          .select()
-          .eq('id', widget.product.shopId)
-          .maybeSingle();
-
-      if (!mounted) return;
-      if (response != null) {
-        setState(() {
-          _shop = ShopModel.fromMap(response);
-          _isLoadingShop = false;
-        });
-      } else {
-        setState(() => _isLoadingShop = false);
-      }
-    } catch (_) {
-      if (mounted) setState(() => _isLoadingShop = false);
-    }
   }
 
   Future<void> _logProductView() async {
     if (widget.vendorId != null) {
-      await _interactionService.logInteraction(
-        eventType: 'product_view',
+      await _interactionService.logProductView(
         shopId: widget.product.shopId,
         vendorId: widget.vendorId!,
         productId: widget.product.id,
@@ -79,7 +54,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveVendorId = widget.vendorId ?? _shop?.ownerId;
+    final effectiveVendorId = widget.vendorId;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -263,7 +238,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  if (_shop != null || widget.shopName != null) ...[
+                  if (widget.shopName != null) ...[
                     Divider(color: cs.outline, height: 1),
                     const SizedBox(height: 16),
                     Row(
@@ -271,7 +246,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         Icon(Icons.storefront_outlined, size: 18, color: cs.onSurfaceVariant),
                         const SizedBox(width: 8),
                         Text(
-                          widget.shopName ?? _shop?.shopName ?? 'Unknown shop',
+                          widget.shopName!,
                           style: tt.titleMedium?.copyWith(
                                 fontFamily: 'Fraunces',
                                 fontWeight: FontWeight.w600,
@@ -281,16 +256,27 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         const Spacer(),
                         TextButton(
                           onPressed: () {
-                            if (_shop != null) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => ShopDetailScreen(
-                                    shop: _shop!,
-                                    customerId: widget.customerId,
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => ShopDetailScreen(
+                                  shop: ShopModel(
+                                    id: '',
+                                    ownerId: effectiveVendorId ?? '',
+                                    shopName: widget.shopName!,
+                                    category: '',
+                                    description: '',
+                                    address: '',
+                                    latitude: null,
+                                    longitude: null,
+                                    contactNumber: '',
+                                    imageUrl: null,
+                                    imageUrls: const [],
+                                    isActive: true,
+                                    createdAt: DateTime.now(),
                                   ),
                                 ),
-                              );
-                            }
+                              ),
+                            );
                           },
                           style: TextButton.styleFrom(
                             foregroundColor: cs.primary,
@@ -317,18 +303,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           const SizedBox(height: 24),
           if (effectiveVendorId != null)
             ElevatedButton(
-              onPressed: () => showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                builder: (_) => EnquirySheet(
-                  shopId: widget.product.shopId,
-                  vendorId: effectiveVendorId,
-                  customerId: widget.customerId,
-                  productId: widget.product.id,
-                  productName: widget.product.productName,
-                  shopName: widget.shopName ?? _shop?.shopName,
-                ),
-              ),
+              onPressed: () {
+                final session = context.read<SessionController>();
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (_) => EnquirySheet(
+                    shopId: widget.product.shopId,
+                    vendorId: effectiveVendorId,
+                    customerId: session.userId ?? widget.customerId,
+                    productId: widget.product.id,
+                    productName: widget.product.productName,
+                    shopName: widget.shopName,
+                  ),
+                );
+              },
               child: const Text('Enquire about this product'),
             ),
           ],
