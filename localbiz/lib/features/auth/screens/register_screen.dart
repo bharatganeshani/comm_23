@@ -134,7 +134,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   children: [
                     AuthHeader(
                       title: 'Create your account',
-                      subtitle: 'Join ShopShot as a customer or local vendor.',
+                      subtitle: 'Join Shopspot as a customer or local vendor.',
                     ),
                     const SizedBox(height: 24),
                     RoleSelector(

@@ -48,7 +48,7 @@ class _AppBuilderState extends State<_AppBuilder> {
     return Consumer<ThemeController>(
       builder: (context, themeController, _) {
         return MaterialApp(
-          title: 'ShopShot',
+          title: 'Shopspot',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,

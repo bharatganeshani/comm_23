@@ -32,7 +32,7 @@ class _SupportScreenState extends State<SupportScreen> {
   static const Duration _chatRetention = Duration(days: 30);
 
   static const String _welcomeMessage =
-      'Hey, I’m Joe, your ShopShot guide. I can help you find shops and products, learn how to use the app, or manage your shop. What would you like to do?';
+      'Hey, I’m Joe, your Shopspot guide. I can help you find shops and products, learn how to use the app, or manage your shop. What would you like to do?';
 
   static const List<String> _starterPrompts = [
     'What can you help me with?',

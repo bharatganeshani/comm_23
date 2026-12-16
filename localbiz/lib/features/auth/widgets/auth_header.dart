@@ -28,7 +28,7 @@ class AuthHeader extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Text(
-              'ShopShot',
+              'Shopspot',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontFamily: 'Fraunces',
                 fontWeight: FontWeight.w600,

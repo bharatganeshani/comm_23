@@ -133,7 +133,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
               ),
             ),
             const SizedBox(width: 10),
-            const Text('ShopShot'),
+            const Text('Shopspot'),
           ],
         ),
         actions: [

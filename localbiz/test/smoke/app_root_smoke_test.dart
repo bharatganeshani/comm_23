@@ -73,7 +73,7 @@ void main() {
           ChangeNotifierProvider<AuthProvider>.value(value: _StubAuthProvider()),
         ],
         child: MaterialApp(
-          title: 'ShopShot',
+          title: 'Shopspot',
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: ThemeMode.light,
@@ -101,7 +101,7 @@ void main() {
           ChangeNotifierProvider<AuthProvider>.value(value: _StubAuthProvider()),
         ],
         child: MaterialApp(
-          title: 'ShopShot',
+          title: 'Shopspot',
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: ThemeMode.dark,
@@ -126,7 +126,7 @@ void main() {
           ChangeNotifierProvider<AuthProvider>.value(value: _StubAuthProvider()),
         ],
         child: MaterialApp(
-          title: 'ShopShot',
+          title: 'Shopspot',
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: ThemeMode.light,

@@ -91,7 +91,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Help Assistant'), findsOneWidget);
-      expect(find.text('Hi. Ask me how to use ShopShot, or about shops and products near you. I answer from the app\'s data only.'), findsOneWidget);
+      expect(find.text('Hi. Ask me how to use Shopspot, or about shops and products near you. I answer from the app\'s data only.'), findsOneWidget);
       expect(find.text('Replies come from the app\'s data only.'), findsOneWidget);
     });
 
@@ -104,7 +104,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Help Assistant'), findsOneWidget);
-      expect(find.text('Hi. Ask me how to use ShopShot, or about shops and products near you. I answer from the app\'s data only.'), findsOneWidget);
+      expect(find.text('Hi. Ask me how to use Shopspot, or about shops and products near you. I answer from the app\'s data only.'), findsOneWidget);
       expect(find.text('Replies come from the app\'s data only.'), findsOneWidget);
     });
   });

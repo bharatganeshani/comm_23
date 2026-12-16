@@ -1,4 +1,4 @@
-# ShopShot
+# Shopspot
 
 A new Flutter project.
 

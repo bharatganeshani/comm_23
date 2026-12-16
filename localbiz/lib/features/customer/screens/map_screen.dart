@@ -471,7 +471,7 @@ class _MapScreenState extends State<MapScreen>
                   child: Row(
                     children: [
                       Text(
-                        'ShopShot',
+                        'Shopspot',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontFamily: 'Fraunces',
                           fontWeight: FontWeight.w700,

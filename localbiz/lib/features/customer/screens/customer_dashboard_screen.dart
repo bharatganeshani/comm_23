@@ -213,7 +213,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
               ),
             ),
             const SizedBox(width: 10),
-            const Text('ShopShot'),
+            const Text('Shopspot'),
           ],
         ),
         actions: [
@@ -364,7 +364,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             const EmptyStateCard(
               title: 'No nearby shops yet',
               subtitle:
-                  'Local shops will appear here as vendors join ShopShot.',
+                  'Local shops will appear here as vendors join Shopspot.',
             )
           else
             SizedBox(

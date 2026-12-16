@@ -48,7 +48,7 @@ class ProfileTab extends StatelessWidget {
     final isBusy = context.watch<AuthProvider>().isBusy;
     final name = profile.fullName.trim().isNotEmpty
         ? profile.fullName.trim()
-        : 'ShopShot User';
+        : 'Shopspot User';
     final nameParts = name.split(RegExp(r'\s+'));
     final initials = nameParts
         .take(2)
@@ -168,7 +168,7 @@ class ProfileTab extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Sign out of ShopShot on this device.',
+          'Sign out of Shopspot on this device.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: cs.onSurfaceVariant,
           ),
