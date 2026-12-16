@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import 'package:localbiz/core/utils/validators.dart';
+import 'package:shopshot/core/utils/validators.dart';
 
 void main() {
   group('AppValidators', () {

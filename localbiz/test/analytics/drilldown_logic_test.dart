@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:localbiz/features/analytics/services/analytics_calculator.dart';
-import 'package:localbiz/features/analytics/models/analytics_model.dart';
+import 'package:shopshot/features/analytics/services/analytics_calculator.dart';
+import 'package:shopshot/features/analytics/models/analytics_model.dart';
 
 void main() {
   group('AnalyticsCalculator pure logic tests', () {

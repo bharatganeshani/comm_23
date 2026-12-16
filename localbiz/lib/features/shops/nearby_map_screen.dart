@@ -272,7 +272,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
           Navigator.of(context).pop();
           Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (_) => ShopDetailScreen(shop: shop, customerId: ''),
+              builder: (_) => ShopDetailScreen(shop: shop),
             ),
           );
         },

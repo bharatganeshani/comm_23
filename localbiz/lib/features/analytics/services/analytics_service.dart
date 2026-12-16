@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/supabase_client.dart';
+import '../../../core/constants/app_constants.dart';
 import '../models/analytics_model.dart'
     show AnalyticsData, DailyView, TopProduct;
 import 'analytics_calculator.dart';
@@ -35,7 +36,7 @@ class AnalyticsService {
       final productNames = <String, String>{};
 
       for (final interaction in interactions) {
-        if (interaction['event_type'] == 'product_view') {
+        if (interaction['event_type'] == EventType.productView) {
           final productId = interaction['product_id'] as String?;
           if (productId != null) {
             productViewCounts[productId] =

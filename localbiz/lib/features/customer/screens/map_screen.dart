@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'dart:async';
 
 import '../../../core/services/supabase_client.dart';
-import '../../../core/services/interaction_service.dart';
+import '../../../core/session/session_controller.dart';
 import '../../../features/customer/widgets/category_chips.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
-import '../../../features/enquiries/services/enquiry_service.dart';
+import '../../../features/enquiries/widgets/enquiry_sheet.dart';
+import '../../../features/enquiries/screens/customer_enquiries_screen.dart';
+import '../../../features/shops/screens/shop_list_screen.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
@@ -18,13 +21,10 @@ import '../../../shared/widgets/loading_view.dart';
 import '../../../widgets/theme_switch.dart';
 import '../../../features/support/support_screen.dart';
 import '../../../shared/widgets/profile_tab.dart';
-import '../../../features/auth/services/auth_provider.dart';
 import '../../../widgets/open_street_map_support.dart';
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key, required this.profile});
-
-  final UserProfile profile;
+  const MapScreen({super.key});
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -40,6 +40,8 @@ class _MapScreenState extends State<MapScreen>
   List<ShopModel> _shops = [];
   Position? _userPosition;
   bool _locationPermissionDenied = false;
+
+  UserProfile get _profile => context.read<SessionController>().profile!;
 
   final MapController _mapController = MapController();
   String? _selectedShopId;
@@ -102,7 +104,7 @@ class _MapScreenState extends State<MapScreen>
         );
         if (mounted) {
           setState(() => _userPosition = position);
-          _animateToUserLocation();
+          if (!_shops.any(_hasMapLocation)) _animateToUserLocation();
         }
       } else {
         if (mounted) {
@@ -125,6 +127,37 @@ class _MapScreenState extends State<MapScreen>
     }
   }
 
+  bool _hasMapLocation(ShopModel shop) {
+    final latitude = shop.latitude;
+    final longitude = shop.longitude;
+    return latitude != null &&
+        longitude != null &&
+        latitude.isFinite &&
+        longitude.isFinite &&
+        latitude >= -90 &&
+        latitude <= 90 &&
+        longitude >= -180 &&
+        longitude <= 180 &&
+        !(latitude == 0 && longitude == 0);
+  }
+
+  void _fitMapToShops() {
+    if (!_mapReady) return;
+    final locations = _shops
+        .where(_hasMapLocation)
+        .map((shop) => LatLng(shop.latitude!, shop.longitude!))
+        .toList();
+    if (locations.isEmpty) return;
+
+    _mapController.fitCamera(
+      CameraFit.coordinates(
+        coordinates: locations,
+        padding: const EdgeInsets.fromLTRB(48, 190, 48, 170),
+        maxZoom: 13,
+      ),
+    );
+  }
+
   Future<void> _loadShops({bool showLoading = true}) async {
     if (showLoading) setState(() => _isLoading = true);
     try {
@@ -145,6 +178,7 @@ class _MapScreenState extends State<MapScreen>
           _selectedShopId = null;
         }
       });
+      if (_mapReady && showLoading) _fitMapToShops();
     } catch (e) {
       if (!mounted) return;
       if (showLoading) setState(() => _isLoading = false);
@@ -167,8 +201,7 @@ class _MapScreenState extends State<MapScreen>
     setState(() => _selectedShopId = null);
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) =>
-            ShopDetailScreen(shop: shop, customerId: widget.profile.id),
+        builder: (_) => ShopDetailScreen(shop: shop),
       ),
     );
   }
@@ -216,10 +249,28 @@ class _MapScreenState extends State<MapScreen>
         ? _shops.firstWhere((s) => s.id == _selectedShopId)
         : null;
 
-    // Show Profile tab when selected
+    if (_selectedNavIndex == 1) {
+      return Scaffold(
+        body: ShopListScreen(
+          shops: _filteredShops,
+          userPosition: _userPosition,
+          initialCategory: _selectedCategory,
+          customerProfile: _profile,
+          showEnquireButton: true,
+        ),
+        bottomNavigationBar: _buildNavigationBar(colorScheme),
+      );
+    }
+    if (_selectedNavIndex == 2) {
+      return Scaffold(
+        body: const CustomerEnquiriesScreen(),
+        bottomNavigationBar: _buildNavigationBar(colorScheme),
+      );
+    }
     if (_selectedNavIndex == 3) {
       return Scaffold(
-        body: SafeArea(child: ProfileTab(profile: widget.profile)),
+        body: SafeArea(child: ProfileTab(profile: _profile)),
+        bottomNavigationBar: _buildNavigationBar(colorScheme),
       );
     }
 
@@ -236,7 +287,11 @@ class _MapScreenState extends State<MapScreen>
                 onMapReady: () {
                   _mapReady = true;
                   _mapLoadTimer?.cancel();
-                  if (_userPosition != null) _animateToUserLocation();
+                  if (_shops.any(_hasMapLocation)) {
+                    _fitMapToShops();
+                  } else if (_userPosition != null) {
+                    _animateToUserLocation();
+                  }
                   if (mounted) setState(() {});
                 },
                 onTap: (_, __) => setState(() => _selectedShopId = null),
@@ -246,7 +301,7 @@ class _MapScreenState extends State<MapScreen>
                 MarkerLayer(
                   markers: [
                     for (final shop in _filteredShops)
-                      if (shop.latitude != null && shop.longitude != null)
+                      if (_hasMapLocation(shop))
                         Marker(
                           point: LatLng(shop.latitude!, shop.longitude!),
                           width: 48,
@@ -314,6 +369,17 @@ class _MapScreenState extends State<MapScreen>
               ],
             ),
           ),
+          if (_shops.any(_hasMapLocation))
+            Positioned(
+              right: 16,
+              bottom: 16,
+              child: FloatingActionButton.small(
+                heroTag: 'fit-all-shop-locations',
+                tooltip: 'Show all shop locations',
+                onPressed: _fitMapToShops,
+                child: const Icon(Icons.zoom_out_map_rounded),
+              ),
+            ),
           SafeArea(
             child: Column(
               children: [
@@ -322,7 +388,7 @@ class _MapScreenState extends State<MapScreen>
                   child: Row(
                     children: [
                       Text(
-                        'LocalBiz',
+                        'ShopShot',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontFamily: 'Fraunces',
                           fontWeight: FontWeight.w700,
@@ -383,6 +449,18 @@ class _MapScreenState extends State<MapScreen>
                     child: OpenStreetMapAttribution(),
                   ),
                 ),
+                if (_filteredShops.any((shop) => !_hasMapLocation(shop)))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+                    child: Text(
+                      'Some shops need a saved map location before they can appear here.',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontFamily: 'InstrumentSans',
+                      ),
+                    ),
+                  ),
                 if (_locationPermissionDenied)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
@@ -431,14 +509,18 @@ class _MapScreenState extends State<MapScreen>
                     ),
                   ),
                 if (selectedShop != null) _buildShopCard(selectedShop),
-                if (_filteredShops.isEmpty &&
+                if (!_filteredShops.any(_hasMapLocation) &&
                     !_isLoading &&
                     selectedShop == null)
                   Padding(
                     padding: const EdgeInsets.all(20),
                     child: Center(
                       child: Text(
-                        'No shops in this area. Move the map or zoom out.',
+                        _filteredShops.isNotEmpty
+                            ? 'These shop listings do not have map coordinates yet. Ask the vendors to save their shop location.'
+                            : _shops.isEmpty
+                            ? 'No active shop listings yet. Vendor accounts need a saved shop profile to appear here.'
+                            : 'No shops match this search or category.',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           fontFamily: 'InstrumentSans',
@@ -455,57 +537,58 @@ class _MapScreenState extends State<MapScreen>
               ],
             ),
           ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: SafeArea(
-              top: false,
-              child: Container(
-                margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                decoration: BoxDecoration(
-                  color: colorScheme.surface,
-                  border: Border.all(color: colorScheme.outline),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colorScheme.shadow.withValues(alpha: 0.08),
-                      blurRadius: 12,
-                      offset: const Offset(0, -2),
-                    ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: BottomNavigationBar(
-                    currentIndex: _selectedNavIndex,
-                    onTap: (index) => setState(() => _selectedNavIndex = index),
-                    items: const [
-                      BottomNavigationBarItem(
-                        icon: Icon(Icons.map_outlined, size: 22),
-                        activeIcon: Icon(Icons.map, size: 22),
-                        label: 'Map',
-                      ),
-                      BottomNavigationBarItem(
-                        icon: Icon(Icons.list_outlined, size: 22),
-                        activeIcon: Icon(Icons.list, size: 22),
-                        label: 'List',
-                      ),
-                      BottomNavigationBarItem(
-                        icon: Icon(Icons.chat_bubble_outline, size: 22),
-                        activeIcon: Icon(Icons.chat_bubble, size: 22),
-                        label: 'Enquiries',
-                      ),
-                      BottomNavigationBarItem(
-                        icon: Icon(Icons.person_outline_rounded, size: 22),
-                        activeIcon: Icon(Icons.person_rounded, size: 22),
-                        label: 'Profile',
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
         ],
+      ),
+      bottomNavigationBar: _buildNavigationBar(colorScheme),
+    );
+  }
+
+  Widget _buildNavigationBar(ColorScheme colorScheme) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        decoration: BoxDecoration(
+          color: colorScheme.surface,
+          border: Border.all(color: colorScheme.outline),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: colorScheme.shadow.withValues(alpha: 0.08),
+              blurRadius: 12,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: BottomNavigationBar(
+            currentIndex: _selectedNavIndex,
+            onTap: (index) => setState(() => _selectedNavIndex = index),
+            items: const [
+              BottomNavigationBarItem(
+                icon: Icon(Icons.map_outlined, size: 22),
+                activeIcon: Icon(Icons.map, size: 22),
+                label: 'Map',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.list_outlined, size: 22),
+                activeIcon: Icon(Icons.list, size: 22),
+                label: 'List',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.chat_bubble_outline, size: 22),
+                activeIcon: Icon(Icons.chat_bubble, size: 22),
+                label: 'Enquiries',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.person_outline_rounded, size: 22),
+                activeIcon: Icon(Icons.person_rounded, size: 22),
+                label: 'Profile',
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -641,20 +724,24 @@ class _MapScreenState extends State<MapScreen>
                         onPressed: () => showModalBottomSheet(
                           context: context,
                           isScrollControlled: true,
-                          builder: (_) => Padding(
-                            padding: EdgeInsets.only(
-                              bottom: MediaQuery.of(context).viewInsets.bottom,
-                              left: 20,
-                              right: 20,
-                              top: 20,
-                            ),
-                            child: _EnquirySheetContent(
-                              shopId: shop.id,
-                              vendorId: shop.ownerId,
-                              customerId: widget.profile.id,
-                              shopName: shop.shopName,
-                            ),
-                          ),
+                          builder: (_) {
+                            final session = context.read<SessionController>();
+                            return Padding(
+                              padding: EdgeInsets.only(
+                                bottom: MediaQuery.of(context).viewInsets.bottom,
+                                left: 20,
+                                right: 20,
+                                top: 20,
+                              ),
+                              child: EnquirySheet(
+                                shopId: shop.id,
+                                vendorId: shop.ownerId,
+                                customerId: session.userId ?? '',
+                                productId: null,
+                                shopName: shop.shopName,
+                              ),
+                            );
+                          },
                         ),
                         style: ElevatedButton.styleFrom(
                           minimumSize: const Size(double.infinity, 48),
@@ -670,219 +757,6 @@ class _MapScreenState extends State<MapScreen>
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EnquirySheetContent extends StatefulWidget {
-  const _EnquirySheetContent({
-    required this.shopId,
-    required this.vendorId,
-    required this.customerId,
-    required this.shopName,
-  });
-
-  final String shopId;
-  final String vendorId;
-  final String customerId;
-  final String shopName;
-
-  @override
-  State<_EnquirySheetContent> createState() => _EnquirySheetContentState();
-}
-
-class _EnquirySheetContentState extends State<_EnquirySheetContent> {
-  final _formKey = GlobalKey<FormState>();
-  final _messageController = TextEditingController();
-  bool _isLoading = false;
-
-  @override
-  void dispose() {
-    _messageController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _isLoading = true);
-
-    try {
-      final enquiryService = EnquiryService();
-      final interactionService = InteractionService();
-
-      await enquiryService.sendEnquiry(
-        shopId: widget.shopId,
-        vendorId: widget.vendorId,
-        customerId: widget.customerId,
-        message: _messageController.text.trim(),
-        productId: null,
-      );
-
-      await interactionService.logInteraction(
-        eventType: 'enquiry',
-        shopId: widget.shopId,
-        vendorId: widget.vendorId,
-        productId: null,
-      );
-
-      if (mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Enquiry sent to ${widget.shopName}'),
-            backgroundColor: Theme.of(context).colorScheme.primary,
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to send enquiry: $e'),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Form(
-      key: _formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Enquire at ${widget.shopName}',
-            style: textTheme.titleLarge?.copyWith(
-              fontFamily: 'Fraunces',
-              fontWeight: FontWeight.w600,
-              color: colorScheme.onSurface,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'General enquiry',
-            style: textTheme.bodySmall?.copyWith(
-              fontFamily: 'InstrumentSans',
-              color: colorScheme.onSurfaceVariant,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _messageController,
-            maxLines: 4,
-            maxLength: 500,
-            style: TextStyle(
-              color: colorScheme.onSurface,
-              fontFamily: 'InstrumentSans',
-            ),
-            decoration: InputDecoration(
-              hintText: 'Ask about stock, price or timing',
-              hintStyle: TextStyle(
-                color: colorScheme.onSurfaceVariant,
-                fontFamily: 'InstrumentSans',
-              ),
-              counterText: '',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: colorScheme.outline),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: colorScheme.outline),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
-              ),
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: colorScheme.error, width: 1.5),
-              ),
-              filled: true,
-              fillColor: colorScheme.surface,
-            ),
-            validator: (v) {
-              if (v == null || v.trim().isEmpty) {
-                return 'Message is required';
-              }
-              if (v.trim().length < 10) {
-                return 'Enter at least 10 characters so the shop knows what you need.';
-              }
-              if (v.trim().length > 500) {
-                return 'Keep it under 500 characters.';
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              '${_messageController.text.length}/500',
-              style: textTheme.bodySmall?.copyWith(
-                fontFamily: 'InstrumentSans',
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _isLoading
-                      ? null
-                      : () => Navigator.of(context).pop(),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text('Cancel'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: _isLoading ? null : _submit,
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: _isLoading
-                      ? SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              Theme.of(context).colorScheme.onPrimary,
-                            ),
-                          ),
-                        )
-                      : const Text('Send enquiry'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
         ],
       ),
     );

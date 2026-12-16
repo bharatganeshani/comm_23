@@ -1,3 +1,5 @@
+import '../../core/constants/app_constants.dart';
+
 class AppValidators {
   static String? requiredField(String? value, String label) {
     if (value == null || value.trim().isEmpty) {
@@ -55,6 +57,34 @@ class AppValidators {
     final parsed = double.tryParse(value.trim());
     if (parsed == null || parsed <= 0) {
       return 'Enter a valid positive price';
+    }
+    return null;
+  }
+
+  static String? enquiryMessage(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Message is required';
+    }
+    final trimmed = value.trim();
+    if (trimmed.length < Limits.enquiryMinChars) {
+      return 'Enter at least ${Limits.enquiryMinChars} characters so the shop knows what you need.';
+    }
+    if (trimmed.length > Limits.enquiryMaxChars) {
+      return 'Keep it under ${Limits.enquiryMaxChars} characters.';
+    }
+    return null;
+  }
+
+  static String? replyMessage(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Reply is required';
+    }
+    final trimmed = value.trim();
+    if (trimmed.length < Limits.replyMinChars) {
+      return 'Reply must be at least ${Limits.replyMinChars} character.';
+    }
+    if (trimmed.length > Limits.replyMaxChars) {
+      return 'Keep it under ${Limits.replyMaxChars} characters.';
     }
     return null;
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../features/enquiries/screens/enquiry_thread_screen.dart';
@@ -68,7 +69,7 @@ class _CustomerEnquiriesScreenState extends State<CustomerEnquiriesScreen> {
               separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (_, i) {
                 final enquiry = enquiries[i];
-                final isReplied = enquiry.status == 'replied';
+                final isReplied = enquiry.status == EnquiryStatus.replied;
                 return InkWell(
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(

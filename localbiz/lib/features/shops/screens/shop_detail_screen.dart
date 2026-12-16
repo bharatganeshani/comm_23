@@ -1,7 +1,10 @@
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/services/interaction_service.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../../core/session/session_controller.dart';
 import '../../../widgets/shop_location_map.dart' show ShopLocationMap;
 import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
@@ -22,11 +25,9 @@ class ShopDetailScreen extends StatefulWidget {
   const ShopDetailScreen({
     super.key,
     required this.shop,
-    required this.customerId,
   });
 
   final ShopModel shop;
-  final String customerId;
 
   @override
   State<ShopDetailScreen> createState() => _ShopDetailScreenState();
@@ -74,8 +75,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
   }
 
   Future<void> _logShopView() async {
-    await _interactionService.logInteraction(
-      eventType: 'shop_view',
+    await _interactionService.logShopView(
       shopId: widget.shop.id,
       vendorId: widget.shop.ownerId,
     );
@@ -245,17 +245,20 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                         child: ElevatedButton.icon(
                           icon: const Icon(Icons.chat_bubble_outline, size: 18),
                           label: const Text('Enquire'),
-                          onPressed: () => showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true,
-                            builder: (_) => EnquirySheet(
-                              shopId: widget.shop.id,
-                              vendorId: widget.shop.ownerId,
-                              customerId: widget.customerId,
-                              productId: null,
-                              shopName: widget.shop.shopName,
-                            ),
+                      onPressed: () {
+                        final session = context.read<SessionController>();
+                        showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          builder: (_) => EnquirySheet(
+                            shopId: widget.shop.id,
+                            vendorId: widget.shop.ownerId,
+                            customerId: session.userId ?? '',
+                            productId: null,
+                            shopName: widget.shop.shopName,
                           ),
+                        );
+                      },
                         ),
                       ),
                     ],
@@ -300,19 +303,22 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                         scrollDirection: Axis.horizontal,
                         itemCount: _products.length,
                         separatorBuilder: (_, _) => const SizedBox(width: 12),
-                        itemBuilder: (_, i) => ProductCard(
+                        itemBuilder: (_, i) {
+                        final session = context.read<SessionController>();
+                        return ProductCard(
                           product: _products[i],
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => ProductDetailScreen(
                                 product: _products[i],
-                                customerId: '',
+                                customerId: session.userId ?? '',
                                 vendorId: widget.shop.ownerId,
                                 shopName: widget.shop.shopName,
                               ),
                             ),
                           ),
-                        ),
+                        );
+                      },
                       ),
                     ),
                   const SizedBox(height: 24),

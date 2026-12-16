@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/validators.dart';
 import '../../../core/services/interaction_service.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../models/enquiry_model.dart';
@@ -28,7 +31,14 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
   final InteractionService _interactionService = InteractionService();
 
   final _replyController = TextEditingController();
+  late final Stream<List<EnquiryReplyModel>> _repliesStream;
   bool _isSendingReply = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _repliesStream = _enquiryService.repliesFor(widget.enquiry.id);
+  }
 
   @override
   void dispose() {
@@ -38,7 +48,8 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
 
   Future<void> _sendReply() async {
     final message = _replyController.text.trim();
-    if (message.isEmpty || message.length > 500) return;
+    final validationError = AppValidators.replyMessage(message);
+    if (validationError != null) return;
 
     setState(() => _isSendingReply = true);
 
@@ -46,8 +57,7 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
       await _enquiryService.replyToEnquiry(widget.enquiry.id, message);
       _replyController.clear();
 
-      await _interactionService.logInteraction(
-        eventType: 'enquiry',
+      await _interactionService.logEnquiry(
         shopId: widget.enquiry.shopId,
         vendorId: widget.enquiry.vendorId,
         productId: widget.enquiry.productId,
@@ -98,7 +108,7 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
             margin: const EdgeInsets.only(right: 12),
             decoration: BoxDecoration(
               border: Border.all(
-                color: widget.enquiry.status == 'replied'
+                color: widget.enquiry.status == EnquiryStatus.replied
                     ? cs.primary
                     : cs.outline,
                 width: 1,
@@ -106,12 +116,12 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              widget.enquiry.status == 'replied' ? 'Replied' : 'Pending',
+              widget.enquiry.status == EnquiryStatus.replied ? 'Replied' : 'Open',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 fontFamily: 'InstrumentSans',
-                color: widget.enquiry.status == 'replied'
+                color: widget.enquiry.status == EnquiryStatus.replied
                     ? cs.primary
                     : tt.bodySmall?.color,
               ),
@@ -123,7 +133,7 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
         children: [
           Expanded(
             child: StreamBuilder<List<EnquiryReplyModel>>(
-              stream: _enquiryService.repliesFor(widget.enquiry.id),
+              stream: _repliesStream,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const LoadingView();
@@ -204,13 +214,17 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide(
-                      color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+                      color:
+                          Theme.of(context).dividerTheme.color ??
+                          Colors.transparent,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide(
-                      color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+                      color:
+                          Theme.of(context).dividerTheme.color ??
+                          Colors.transparent,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
@@ -233,15 +247,16 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
                 Text(
                   '${_replyController.text.length}/500',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).textTheme.bodySmall?.color,
-                        fontFamily: 'InstrumentSans',
-                      ),
+                    color: Theme.of(context).textTheme.bodySmall?.color,
+                    fontFamily: 'InstrumentSans',
+                  ),
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
                   height: 44,
                   child: ElevatedButton(
-                    onPressed: _isSendingReply || _replyController.text.trim().isEmpty
+                    onPressed:
+                        _isSendingReply || _replyController.text.trim().isEmpty
                         ? null
                         : _sendReply,
                     style: ElevatedButton.styleFrom(
@@ -298,11 +313,15 @@ class _EnquiryBubble extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 16,
-                backgroundColor: isFromVendor ? cs.primaryContainer : cs.secondaryContainer,
+                backgroundColor: isFromVendor
+                    ? cs.primaryContainer
+                    : cs.secondaryContainer,
                 child: Icon(
                   isFromVendor ? Icons.storefront : Icons.person,
                   size: 16,
-                  color: isFromVendor ? cs.onPrimaryContainer : cs.onSecondaryContainer,
+                  color: isFromVendor
+                      ? cs.onPrimaryContainer
+                      : cs.onSecondaryContainer,
                 ),
               ),
               const SizedBox(width: 8),
@@ -344,7 +363,9 @@ class _EnquiryBubble extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: isFromVendor ? cs.primaryContainer : cs.surfaceContainerHighest,
+              color: isFromVendor
+                  ? cs.primaryContainer
+                  : cs.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -363,10 +384,7 @@ class _EnquiryBubble extends StatelessWidget {
 }
 
 class _ReplyBubble extends StatelessWidget {
-  const _ReplyBubble({
-    required this.message,
-    required this.time,
-  });
+  const _ReplyBubble({required this.message, required this.time});
 
   final String message;
   final DateTime time;

@@ -8,20 +8,18 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/session/session_controller.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/services/open_street_map_geocoding.dart';
 import '../../../core/utils/validators.dart';
-import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/vendor/services/shop_service.dart';
 import '../../../models/shop_model.dart';
-import '../../../models/user_profile.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
 
 class CreateEditShopScreen extends StatefulWidget {
-  const CreateEditShopScreen({super.key, required this.profile, this.shop});
+  const CreateEditShopScreen({super.key, this.shop});
 
-  final UserProfile profile;
   final ShopModel? shop;
 
   @override
@@ -57,6 +55,8 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
   bool _isSaving = false;
   bool _isGettingLocation = false;
   final OpenStreetMapGeocoding _geocoding = OpenStreetMapGeocoding();
+
+  String get _ownerId => context.read<SessionController>().userId!;
 
   @override
   void initState() {
@@ -237,7 +237,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
 
       final shop = ShopModel(
         id: widget.shop?.id ?? '',
-        ownerId: widget.profile.id,
+        ownerId: _ownerId,
         shopName: _nameController.text.trim(),
         category: _categoryController.text.trim(),
         description: _descriptionController.text.trim(),
@@ -254,7 +254,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       ShopModel savedShop;
       if (widget.shop == null) {
         savedShop = await shopService.createShop(
-          ownerId: widget.profile.id,
+          ownerId: _ownerId,
           shopName: shop.shopName,
           category: shop.category,
           description: shop.description,
@@ -268,7 +268,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       } else {
         savedShop = await shopService.updateShop(
           shopId: widget.shop!.id,
-          ownerId: widget.profile.id,
+          ownerId: _ownerId,
           shopName: shop.shopName,
           category: shop.category,
           description: shop.description,

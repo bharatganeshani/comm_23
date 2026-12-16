@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../../core/session/session_controller.dart';
 import '../../../features/analytics/screens/analytics_screen.dart';
 import '../../../features/vendor/screens/create_edit_shop_screen.dart';
 import '../../../features/vendor/services/shop_service.dart';
@@ -16,9 +18,7 @@ import '../../../widgets/theme_switch.dart';
 import '../../../shared/widgets/profile_tab.dart';
 
 class VendorDashboardScreen extends StatefulWidget {
-  const VendorDashboardScreen({super.key, required this.profile});
-
-  final UserProfile profile;
+  const VendorDashboardScreen({super.key});
 
   @override
   State<VendorDashboardScreen> createState() => _VendorDashboardScreenState();
@@ -34,6 +34,8 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
 
   late final List<Widget> _pages;
 
+  UserProfile get _profile => context.read<SessionController>().profile!;
+
   @override
   void initState() {
     super.initState();
@@ -41,7 +43,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
       _buildDashboardTabPlaceholder(),
       _buildCatalogueTab(),
       const VendorEnquiriesScreen(),
-      ProfileTab(profile: widget.profile),
+      ProfileTab(profile: _profile),
     ];
     _loadVendorOverview();
   }
@@ -77,8 +79,8 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
             child: IndexedStack(
               index: _catalogueSubIndex,
               children: [
-                VendorProductsScreen(profile: widget.profile),
-                VendorOffersScreen(profile: widget.profile),
+                const VendorProductsScreen(),
+                const VendorOffersScreen(),
               ],
             ),
           ),
@@ -90,15 +92,15 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
   Future<void> _loadVendorOverview() async {
     setState(() => _isLoading = true);
     try {
-      final shop = await _shopService.getMyShop(widget.profile.id);
+      final shop = await _shopService.getMyShop(_profile.id);
 
       if (!mounted) return;
       setState(() {
         _shop = shop;
         _isLoading = false;
         _pages[0] = _buildDashboardTab(
-          widget.profile.fullName.trim().split(' ').first.isNotEmpty
-              ? widget.profile.fullName.trim().split(' ').first
+          _profile.fullName.trim().split(' ').first.isNotEmpty
+              ? _profile.fullName.trim().split(' ').first
               : 'Vendor',
         );
       });
@@ -112,7 +114,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) =>
-            CreateEditShopScreen(profile: widget.profile, shop: _shop),
+            CreateEditShopScreen(shop: _shop),
       ),
     );
     if (result == true) {
@@ -122,10 +124,11 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final firstName = widget.profile.fullName.trim().split(' ').first;
+    final firstName = _profile.fullName.trim().split(' ').first;
     final displayName = firstName.isNotEmpty ? firstName : 'Vendor';
 
     _pages[0] = _buildDashboardTab(displayName);
+    _pages[3] = ProfileTab(profile: _profile);
 
     return Scaffold(
       appBar: AppBar(

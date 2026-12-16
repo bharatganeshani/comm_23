@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../../core/session/session_controller.dart';
 import '../../../features/offers/services/offer_service.dart';
 import '../../../features/offers/screens/offer_form_screen.dart';
 import '../../../features/vendor/screens/create_edit_shop_screen.dart';
 import '../../../features/vendor/services/shop_service.dart';
 import '../../../models/offer_model.dart';
 import '../../../models/shop_model.dart';
-import '../../../models/user_profile.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/offer_card.dart';
 
 class VendorOffersScreen extends StatefulWidget {
-  const VendorOffersScreen({super.key, required this.profile});
-
-  final UserProfile profile;
+  const VendorOffersScreen({super.key});
 
   @override
   State<VendorOffersScreen> createState() => _VendorOffersScreenState();
@@ -27,6 +26,8 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
   Future<List<OfferModel>>? _offersFuture;
   bool _isLoadingShop = true;
 
+  String get _vendorId => context.read<SessionController>().userId!;
+
   @override
   void initState() {
     super.initState();
@@ -35,7 +36,7 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
 
   Future<void> _loadShop() async {
     try {
-      final shop = await _shopService.getMyShop(widget.profile.id);
+      final shop = await _shopService.getMyShop(_vendorId);
       if (mounted) {
         setState(() {
           _shop = shop;
@@ -73,7 +74,7 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) =>
-            CreateEditShopScreen(profile: widget.profile, shop: _shop),
+            CreateEditShopScreen(shop: _shop),
       ),
     );
     if (result == true) {
@@ -240,7 +241,7 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
                           offer: offer,
                           onTap: () => _navigateToEditOffer(offer),
                           shopId: _shop!.id,
-                          vendorId: widget.profile.id,
+                          vendorId: _vendorId,
                         ),
                       );
                     },

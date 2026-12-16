@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/services/interaction_service.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/validators.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
 
 class EnquirySheet extends StatefulWidget {
@@ -52,19 +55,20 @@ class _EnquirySheetState extends State<EnquirySheet> {
         productId: widget.productId,
       );
 
-      await interactionService.logInteraction(
-        eventType: 'enquiry',
+      await interactionService.logEnquiry(
         shopId: widget.shopId,
         vendorId: widget.vendorId,
         productId: widget.productId,
       );
 
       if (mounted) {
+        final messenger = ScaffoldMessenger.of(context);
+        final successColor = Theme.of(context).colorScheme.primary;
         Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           SnackBar(
             content: Text('Enquiry sent to ${widget.shopName ?? 'the shop'}'),
-            backgroundColor: Theme.of(context).colorScheme.primary,
+            backgroundColor: successColor,
           ),
         );
       }
@@ -107,19 +111,19 @@ class _EnquirySheetState extends State<EnquirySheet> {
             Text(
               title,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontFamily: 'Fraunces',
-                    fontWeight: FontWeight.w600,
-                    color: Theme.of(context).textTheme.titleLarge?.color,
-                  ),
+                fontFamily: 'Fraunces',
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).textTheme.titleLarge?.color,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
               subtitle,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).textTheme.bodySmall?.color,
-                    fontFamily: 'InstrumentSans',
-                  ),
+                color: Theme.of(context).textTheme.bodySmall?.color,
+                fontFamily: 'InstrumentSans',
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -140,35 +144,38 @@ class _EnquirySheetState extends State<EnquirySheet> {
                 counterText: '',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+                  borderSide: BorderSide(
+                    color:
+                        Theme.of(context).dividerTheme.color ??
+                        Colors.transparent,
+                  ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+                  borderSide: BorderSide(
+                    color:
+                        Theme.of(context).dividerTheme.color ??
+                        Colors.transparent,
+                  ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 1.5,
+                  ),
                 ),
                 errorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 1.5,
+                  ),
                 ),
                 filled: true,
                 fillColor: Theme.of(context).cardTheme.color,
               ),
-              validator: (v) {
-                if (v == null || v.trim().isEmpty) {
-                  return 'Message is required';
-                }
-                if (v.trim().length < 10) {
-                  return 'Enter at least 10 characters so the shop knows what you need.';
-                }
-                if (v.trim().length > 500) {
-                  return 'Keep it under 500 characters.';
-                }
-                return null;
-              },
+              validator: AppValidators.enquiryMessage,
             ),
             const SizedBox(height: 8),
             Align(
@@ -176,42 +183,46 @@ class _EnquirySheetState extends State<EnquirySheet> {
               child: Text(
                 '${_messageController.text.length}/500',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).textTheme.bodySmall?.color,
-                      fontFamily: 'InstrumentSans',
-                    ),
-          ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                  child: const Text('Cancel'),
+                  color: Theme.of(context).textTheme.bodySmall?.color,
+                  fontFamily: 'InstrumentSans',
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: _isLoading ? null : _submit,
-                  child: _isLoading
-                      ? SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.onPrimary),
-                          ),
-                        )
-                      : const Text('Send enquiry'),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _isLoading
+                        ? null
+                        : () => Navigator.of(context).pop(),
+                    child: const Text('Cancel'),
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-        ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _isLoading ? null : _submit,
+                    child: _isLoading
+                        ? SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Theme.of(context).colorScheme.onPrimary,
+                              ),
+                            ),
+                          )
+                        : const Text('Send enquiry'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
       ),
-    ),
     );
   }
 }

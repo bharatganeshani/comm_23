@@ -5,7 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 TileLayer openStreetMapTileLayer({required bool isDark}) {
   return TileLayer(
     urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    userAgentPackageName: 'com.example.localbiz',
+    userAgentPackageName: 'com.example.shopshot',
     tileBuilder: isDark ? darkModeTileBuilder : null,
   );
 }

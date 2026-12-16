@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:localbiz/shared/widgets/empty_state_card.dart';
+import 'package:shopshot/shared/widgets/empty_state_card.dart';
 import 'package:flutter/material.dart';
 
 void main() {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/services/interaction_service.dart';
+import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/offer_model.dart';
 
@@ -28,8 +29,7 @@ class _OfferCardState extends State<OfferCard> {
   void _logOfferView() {
     if (!_viewLogged && widget.shopId != null && widget.vendorId != null) {
       _viewLogged = true;
-      _interactionService.logInteraction(
-        eventType: 'offer_view',
+      _interactionService.logOfferView(
         shopId: widget.shopId!,
         vendorId: widget.vendorId!,
       );
@@ -38,8 +38,7 @@ class _OfferCardState extends State<OfferCard> {
 
   void _handleTap() {
     if (widget.shopId != null && widget.vendorId != null) {
-      _interactionService.logInteraction(
-        eventType: 'offer_click',
+      _interactionService.logOfferClick(
         shopId: widget.shopId!,
         vendorId: widget.vendorId!,
       );

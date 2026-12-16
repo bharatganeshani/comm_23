@@ -77,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     AuthHeader(
                       title: 'Welcome back',
-                      subtitle: 'Sign in to continue to LocalBiz marketplace.',
+                      subtitle: 'Sign in to continue to ShopShot marketplace.',
                     ),
                     const SizedBox(height: 28),
                     AppTextField(

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:localbiz/core/utils/formatters.dart';
-import 'package:localbiz/features/enquiries/services/enquiry_service.dart';
-import 'package:localbiz/models/enquiry_model.dart';
-import 'package:localbiz/models/enquiry_reply_model.dart';
+import 'package:shopshot/core/utils/formatters.dart';
+import 'package:shopshot/features/enquiries/services/enquiry_service.dart';
+import 'package:shopshot/models/enquiry_model.dart';
+import 'package:shopshot/models/enquiry_reply_model.dart';
 
 void main() {
   group('Enquiry Reply Logic Tests', () {

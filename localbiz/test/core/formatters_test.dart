@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import 'package:localbiz/core/utils/formatters.dart';
+import 'package:shopshot/core/utils/formatters.dart';
 
 void main() {
   group('AppFormatters', () {

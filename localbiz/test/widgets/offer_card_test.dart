@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:localbiz/shared/widgets/offer_card.dart';
-import 'package:localbiz/models/offer_model.dart';
+import 'package:shopshot/shared/widgets/offer_card.dart';
+import 'package:shopshot/models/offer_model.dart';
 import 'package:flutter/material.dart';
 
 void main() {

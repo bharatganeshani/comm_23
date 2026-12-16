@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
+import '../../../core/session/session_controller.dart';
 import '../../../features/customer/widgets/category_chips.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/shop_card.dart';
-import '../../auth/services/auth_provider.dart';
 
 class ShopListScreen extends StatefulWidget {
   const ShopListScreen({
@@ -58,18 +58,14 @@ class _ShopListScreenState extends State<ShopListScreen> {
   }
 
   void _onShopTap(ShopModel shop) {
-    final authProvider = context.read<AuthProvider>();
-    final profile = authProvider.profile;
-    if (profile != null) {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => ShopDetailScreen(
-            shop: shop,
-            customerId: profile.id,
-          ),
+    final session = context.read<SessionController>();
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ShopDetailScreen(
+          shop: shop,
         ),
-      );
-    }
+      ),
+    );
   }
 
   @override
