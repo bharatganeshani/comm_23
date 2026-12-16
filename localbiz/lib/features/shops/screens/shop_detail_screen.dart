@@ -18,10 +18,7 @@ import '../../../shared/widgets/product_card.dart';
 import '../../../shared/widgets/section_header.dart';
 
 class ShopDetailScreen extends StatefulWidget {
-  const ShopDetailScreen({
-    super.key,
-    required this.shop,
-  });
+  const ShopDetailScreen({super.key, required this.shop});
 
   final ShopModel shop;
 
@@ -38,6 +35,8 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
   int _galleryIndex = 0;
   List<ProductModel> _products = [];
   List<OfferModel> _offers = [];
+  String? _productsError;
+  String? _offersError;
 
   @override
   void initState() {
@@ -47,30 +46,43 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
   }
 
   Future<void> _loadData() async {
+    setState(() {
+      _isLoading = true;
+      _productsError = null;
+      _offersError = null;
+    });
+
+    List<ProductModel> products = [];
+    List<OfferModel> offers = [];
+    String? productsError;
+    String? offersError;
+
     try {
-      final productsFuture = _productService.getProductsForShop(
+      products = await _productService.getProductsForShop(
         widget.shop.id,
         availableOnly: true,
       );
-      final offersFuture = _offerService.offersForShop(
+    } catch (error) {
+      productsError = error.toString();
+    }
+
+    try {
+      offers = await _offerService.offersForShop(
         widget.shop.id,
         activeOnly: true,
       );
-
-      final results = await Future.wait([productsFuture, offersFuture]);
-
-      if (!mounted) return;
-      final products = results[0] as List<ProductModel>;
-      final offers = results[1] as List<OfferModel>;
-      setState(() {
-        _products = products;
-        _offers = offers;
-        _isLoading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _isLoading = false);
+    } catch (error) {
+      offersError = error.toString();
     }
+
+    if (!mounted) return;
+    setState(() {
+      _products = products;
+      _offers = offers;
+      _productsError = productsError;
+      _offersError = offersError;
+      _isLoading = false;
+    });
   }
 
   Future<void> _logShopView() async {
@@ -244,20 +256,20 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                         child: ElevatedButton.icon(
                           icon: const Icon(Icons.chat_bubble_outline, size: 18),
                           label: const Text('Enquire'),
-                      onPressed: () {
-                        final session = context.read<SessionController>();
-                        showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          builder: (_) => EnquirySheet(
-                            shopId: widget.shop.id,
-                            vendorId: widget.shop.ownerId,
-                            customerId: session.userId ?? '',
-                            productId: null,
-                            shopName: widget.shop.shopName,
-                          ),
-                        );
-                      },
+                          onPressed: () {
+                            final session = context.read<SessionController>();
+                            showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              builder: (_) => EnquirySheet(
+                                shopId: widget.shop.id,
+                                vendorId: widget.shop.ownerId,
+                                customerId: session.userId ?? '',
+                                productId: null,
+                                shopName: widget.shop.shopName,
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ],
@@ -267,6 +279,13 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                   const SizedBox(height: 10),
                   if (_isLoading)
                     const Center(child: CircularProgressIndicator())
+                  else if (_productsError != null)
+                    EmptyStateCard(
+                      title: 'Could not load products',
+                      subtitle: _productsError!,
+                      actionLabel: 'Try again',
+                      onAction: _loadData,
+                    )
                   else if (_products.isEmpty)
                     const EmptyStateCard(
                       title: 'No products yet',
@@ -275,26 +294,35 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                   else
                     SizedBox(
                       height: 280,
-                      child: ListView.separated(
+                      child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
-                        itemCount: _products.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 12),
-                        itemBuilder: (_, i) {
-                        final session = context.read<SessionController>();
-                        return ProductCard(
-                          product: _products[i],
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => ProductDetailScreen(
-                                product: _products[i],
-                                customerId: session.userId ?? '',
-                                vendorId: widget.shop.ownerId,
-                                shopName: widget.shop.shopName,
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < _products.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 12),
+                              SizedBox(
+                                width: 260,
+                                child: ProductCard(
+                                  product: _products[i],
+                                  onTap: () {
+                                    final session = context
+                                        .read<SessionController>();
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => ProductDetailScreen(
+                                          product: _products[i],
+                                          customerId: session.userId ?? '',
+                                          vendorId: widget.shop.ownerId,
+                                          shopName: widget.shop.shopName,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
-                            ),
-                          ),
-                        );
-                      },
+                            ],
+                          ],
+                        ),
                       ),
                     ),
                   const SizedBox(height: 24),
@@ -304,7 +332,16 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                     onActionTap: () {},
                   ),
                   const SizedBox(height: 10),
-                  if (_offers.isEmpty)
+                  if (_isLoading)
+                    const Center(child: CircularProgressIndicator())
+                  else if (_offersError != null)
+                    EmptyStateCard(
+                      title: 'Could not load offers',
+                      subtitle: _offersError!,
+                      actionLabel: 'Try again',
+                      onAction: _loadData,
+                    )
+                  else if (_offers.isEmpty)
                     const EmptyStateCard(
                       title: 'No offers available',
                       subtitle: 'Check back soon for deals from this shop.',
