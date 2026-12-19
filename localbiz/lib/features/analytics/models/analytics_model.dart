@@ -11,6 +11,7 @@ class AnalyticsData {
     required this.hourlyActivity,
     required this.eventBreakdown,
     required this.topProducts,
+    this.isDemo = false,
   });
 
   final int totalShopViews;
@@ -22,15 +23,17 @@ class AnalyticsData {
   final List<int> hourlyActivity;
   final Map<String, int> eventBreakdown;
   final List<TopProduct> topProducts;
+  final bool isDemo;
 
-  bool get hasData => totalShopViews > 0 || totalProductViews > 0 || totalEnquiries > 0 || totalOfferInteractions > 0;
+  bool get hasData =>
+      totalShopViews > 0 ||
+      totalProductViews > 0 ||
+      totalEnquiries > 0 ||
+      totalOfferInteractions > 0;
 }
 
 class DailyView {
-  const DailyView({
-    required this.date,
-    required this.count,
-  });
+  const DailyView({required this.date, required this.count});
 
   final DateTime date;
   final int count;

@@ -14,6 +14,7 @@ class AnalyticsDrilldownService {
       }
 
       final vendorId = user.id;
+      final shopIds = await _fetchVendorShopIds(vendorId);
       final thirtyDaysAgo = DateTime.now()
           .subtract(const Duration(days: 30))
           .toIso8601String();
@@ -21,12 +22,12 @@ class AnalyticsDrilldownService {
       final interactionsResponse = await supabase
           .from('interactions')
           .select('event_type, product_id, created_at, shop_id')
-          .eq('vendor_id', vendorId)
+          .inFilter('shop_id', shopIds)
           .gte('created_at', thirtyDaysAgo)
           .order('created_at', ascending: false);
 
       if (interactionsResponse.isEmpty) {
-        return _emptyAnalyticsData();
+        return _demoAnalyticsData();
       }
 
       final interactions = interactionsResponse as List<Map<String, dynamic>>;
@@ -69,13 +70,14 @@ class AnalyticsDrilldownService {
       if (user == null) throw Exception('User not authenticated');
 
       final vendorId = user.id;
+      final shopIds = await _fetchVendorShopIds(vendorId);
       final startOfDay = DateTime(day.year, day.month, day.day);
       final endOfDay = startOfDay.add(const Duration(days: 1));
 
       final response = await supabase
           .from('interactions')
           .select('event_type, product_id, created_at')
-          .eq('vendor_id', vendorId)
+          .inFilter('shop_id', shopIds)
           .gte('created_at', startOfDay.toIso8601String())
           .lt('created_at', endOfDay.toIso8601String())
           .order('created_at', ascending: false)
@@ -96,6 +98,7 @@ class AnalyticsDrilldownService {
       if (user == null) throw Exception('User not authenticated');
 
       final vendorId = user.id;
+      final shopIds = await _fetchVendorShopIds(vendorId);
       final thirtyDaysAgo = DateTime.now()
           .subtract(const Duration(days: 30))
           .toIso8601String();
@@ -103,7 +106,7 @@ class AnalyticsDrilldownService {
       final response = await supabase
           .from('interactions')
           .select('event_type, product_id, created_at')
-          .eq('vendor_id', vendorId)
+          .inFilter('shop_id', shopIds)
           .eq('product_id', productId)
           .inFilter('event_type', [
             EventType.productView,
@@ -129,6 +132,7 @@ class AnalyticsDrilldownService {
       if (user == null) throw Exception('User not authenticated');
 
       final vendorId = user.id;
+      final shopIds = await _fetchVendorShopIds(vendorId);
       final thirtyDaysAgo = DateTime.now()
           .subtract(const Duration(days: 30))
           .toIso8601String();
@@ -136,7 +140,7 @@ class AnalyticsDrilldownService {
       final response = await supabase
           .from('interactions')
           .select('event_type, product_id, created_at')
-          .eq('vendor_id', vendorId)
+          .inFilter('shop_id', shopIds)
           .eq('event_type', eventType)
           .gte('created_at', thirtyDaysAgo)
           .order('created_at', ascending: false)
@@ -157,6 +161,7 @@ class AnalyticsDrilldownService {
       if (user == null) throw Exception('User not authenticated');
 
       final vendorId = user.id;
+      final shopIds = await _fetchVendorShopIds(vendorId);
       final thirtyDaysAgo = DateTime.now()
           .subtract(const Duration(days: 30))
           .toIso8601String();
@@ -164,7 +169,7 @@ class AnalyticsDrilldownService {
       final response = await supabase
           .from('interactions')
           .select('event_type, product_id, created_at')
-          .eq('vendor_id', vendorId)
+          .inFilter('shop_id', shopIds)
           .gte('created_at', thirtyDaysAgo)
           .order('created_at', ascending: false)
           .limit(500);
@@ -268,24 +273,82 @@ class AnalyticsDrilldownService {
     }).toList();
   }
 
-  AnalyticsData _emptyAnalyticsData() {
+  Future<List<String>> _fetchVendorShopIds(String vendorId) async {
+    final response = await supabase
+        .from('shops')
+        .select('id')
+        .eq('owner_id', vendorId);
+
+    return (response as List).map((shop) => shop['id'] as String).toList();
+  }
+
+  AnalyticsData _demoAnalyticsData() {
     final now = DateTime.now();
-    final dailyViews = <DailyView>[];
-    for (int i = 6; i >= 0; i--) {
-      final date = now.subtract(Duration(days: i));
-      dailyViews.add(DailyView(date: date, count: 0));
-    }
 
     return AnalyticsData(
-      totalShopViews: 0,
-      totalProductViews: 0,
-      totalEnquiries: 0,
-      totalOfferInteractions: 0,
-      conversionRate: null,
-      dailyShopViews: dailyViews,
-      hourlyActivity: List.filled(24, 0),
-      eventBreakdown: {},
-      topProducts: [],
+      totalShopViews: 286,
+      totalProductViews: 164,
+      totalEnquiries: 24,
+      totalOfferInteractions: 39,
+      conversionRate: 8.4,
+      dailyShopViews: [
+        for (final entry in <int>[31, 38, 34, 46, 42, 51, 44].asMap().entries)
+          DailyView(
+            date: now.subtract(Duration(days: 6 - entry.key)),
+            count: entry.value,
+          ),
+      ],
+      hourlyActivity: const [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        4,
+        7,
+        9,
+        12,
+        15,
+        18,
+        17,
+        16,
+        14,
+        13,
+        11,
+        9,
+        7,
+        5,
+        4,
+        2,
+        1,
+      ],
+      eventBreakdown: {
+        EventType.shopView: 286,
+        EventType.productView: 164,
+        EventType.enquiry: 24,
+        EventType.offerView: 27,
+        EventType.offerClick: 12,
+      },
+      topProducts: const [
+        TopProduct(
+          productId: 'demo-product-1',
+          productName: 'Everyday Essentials',
+          viewCount: 68,
+        ),
+        TopProduct(
+          productId: 'demo-product-2',
+          productName: 'Seasonal Favourite',
+          viewCount: 49,
+        ),
+        TopProduct(
+          productId: 'demo-product-3',
+          productName: 'Customer Pick',
+          viewCount: 32,
+        ),
+      ],
+      isDemo: true,
     );
   }
 }

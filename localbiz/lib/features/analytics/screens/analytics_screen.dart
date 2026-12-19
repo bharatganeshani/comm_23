@@ -10,10 +10,8 @@ import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/section_header.dart';
 
 class AnalyticsScreen extends StatefulWidget {
-  const AnalyticsScreen({
-    super.key,
-    this.embedded = false,
-  }) : _drilldownService = null;
+  const AnalyticsScreen({super.key, this.embedded = false})
+    : _drilldownService = null;
 
   const AnalyticsScreen.forTesting({
     super.key,
@@ -29,7 +27,6 @@ class AnalyticsScreen extends StatefulWidget {
 }
 
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
-
   bool _isLoading = true;
   AnalyticsData? _analyticsData;
   String? _errorMessage;
@@ -137,6 +134,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     }
 
     final sections = [
+      if (_analyticsData!.isDemo) ...[
+        _buildDemoDataBanner(),
+        const SizedBox(height: 16),
+      ],
       _buildSummaryCards(),
       const SizedBox(height: 24),
       _buildConversionRateCard(),
@@ -159,6 +160,34 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     return RefreshIndicator(
       onRefresh: _loadAnalytics,
       child: ListView(padding: const EdgeInsets.all(16), children: sections),
+    );
+  }
+
+  Widget _buildDemoDataBanner() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.auto_awesome_outlined,
+            color: Theme.of(context).colorScheme.onSecondaryContainer,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Demo data - sample activity for preview',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSecondaryContainer,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
