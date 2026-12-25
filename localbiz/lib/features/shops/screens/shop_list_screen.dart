@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:provider/provider.dart';
-import '../../../core/session/session_controller.dart';
-import '../../../features/customer/widgets/category_chips.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
@@ -30,14 +27,6 @@ class ShopListScreen extends StatefulWidget {
 }
 
 class _ShopListScreenState extends State<ShopListScreen> {
-  static const List<String> _categories = [
-    'All',
-    'Stationery',
-    'Footwear',
-    'Food',
-    'Grocery',
-  ];
-
   String _selectedCategory = 'All';
 
   @override
@@ -58,7 +47,6 @@ class _ShopListScreenState extends State<ShopListScreen> {
   }
 
   void _onShopTap(ShopModel shop) {
-    final session = context.read<SessionController>();
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ShopDetailScreen(

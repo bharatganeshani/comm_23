@@ -16,7 +16,11 @@ class AnalyticsService {
 
       final vendorId = user.id;
       final shopIds = await _fetchVendorShopIds(vendorId);
+      if (shopIds.isEmpty) {
+        return _emptyAnalyticsData();
+      }
       final thirtyDaysAgo = DateTime.now()
+          .toUtc()
           .subtract(const Duration(days: 30))
           .toIso8601String();
 
@@ -31,7 +35,7 @@ class AnalyticsService {
         return _emptyAnalyticsData();
       }
 
-      final interactions = interactionsResponse as List<Map<String, dynamic>>;
+      final interactions = interactionsResponse;
 
       final productViewCounts = <String, int>{};
       final productNames = <String, String>{};

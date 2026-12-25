@@ -44,6 +44,25 @@ class ShopService {
     return null;
   }
 
+  Future<LatLng> _resolveCoordinates({
+    required String address,
+    double? latitude,
+    double? longitude,
+  }) async {
+    LatLng? coordinates = latitude != null && longitude != null
+        ? LatLng(latitude, longitude)
+        : null;
+    if (coordinates == null && address.isNotEmpty) {
+      coordinates = await _geocodeAddress(address);
+    }
+    if (coordinates == null) {
+      throw Exception(
+        'Could not find an exact shop location. Enter a complete street address or use “Use my location” before saving.',
+      );
+    }
+    return coordinates;
+  }
+
   Future<ShopModel> createShop({
     required String ownerId,
     required String shopName,
@@ -56,18 +75,11 @@ class ShopService {
     double? latitude,
     double? longitude,
   }) async {
-    // Prefer coordinates supplied by the device/browser location picker.
-    LatLng? coordinates = latitude != null && longitude != null
-        ? LatLng(latitude, longitude)
-        : null;
-    if (coordinates == null && address.isNotEmpty) {
-      coordinates = await _geocodeAddress(address);
-    }
-    if (coordinates == null) {
-      throw Exception(
-        'Could not find an exact shop location. Enter a complete street address or use “Use my location” before saving.',
-      );
-    }
+    final coordinates = await _resolveCoordinates(
+      address: address,
+      latitude: latitude,
+      longitude: longitude,
+    );
 
     try {
       final response = await supabase
@@ -78,8 +90,8 @@ class ShopService {
             'category': category,
             'description': description,
             'address': address,
-            'latitude': coordinates?.latitude,
-            'longitude': coordinates?.longitude,
+            'latitude': coordinates.latitude,
+            'longitude': coordinates.longitude,
             'contact_number': contactNumber,
             'image_url': imageUrl,
             'image_urls': imageUrls,
@@ -110,18 +122,11 @@ class ShopService {
     double? longitude,
     bool? isActive,
   }) async {
-    // Prefer coordinates supplied by the device/browser location picker.
-    LatLng? coordinates = latitude != null && longitude != null
-        ? LatLng(latitude, longitude)
-        : null;
-    if (coordinates == null && address.isNotEmpty) {
-      coordinates = await _geocodeAddress(address);
-    }
-    if (coordinates == null) {
-      throw Exception(
-        'Could not find an exact shop location. Enter a complete street address or use “Use my location” before saving.',
-      );
-    }
+    final coordinates = await _resolveCoordinates(
+      address: address,
+      latitude: latitude,
+      longitude: longitude,
+    );
 
     try {
       final response = await supabase
@@ -131,12 +136,12 @@ class ShopService {
             'category': category,
             'description': description,
             'address': address,
-            'latitude': coordinates?.latitude,
-            'longitude': coordinates?.longitude,
+            'latitude': coordinates.latitude,
+            'longitude': coordinates.longitude,
             'contact_number': contactNumber,
             'image_url': imageUrl,
             'image_urls': imageUrls,
-            if (isActive != null) 'is_active': isActive,
+            'is_active': ?isActive,
           })
           .eq('id', shopId)
           .eq('owner_id', ownerId)
@@ -235,8 +240,8 @@ class ShopService {
     double maxDistanceKm = 10,
   }) async {
     try {
-      final allShops = await getAllShops();
-      final nearby = <ShopModel>[];
+      final allShops = await getAllShops(limit: 100);
+      final withDistance = <(ShopModel, double)>[];
 
       for (final shop in allShops) {
         if (shop.latitude != null && shop.longitude != null) {
@@ -247,28 +252,13 @@ class ShopService {
             shop.longitude!,
           );
           if (distance <= maxDistanceKm * 1000) {
-            nearby.add(shop);
+            withDistance.add((shop, distance));
           }
         }
       }
 
-      nearby.sort((a, b) {
-        final distA = Geolocator.distanceBetween(
-          userLat,
-          userLng,
-          a.latitude!,
-          a.longitude!,
-        );
-        final distB = Geolocator.distanceBetween(
-          userLat,
-          userLng,
-          b.latitude!,
-          b.longitude!,
-        );
-        return distA.compareTo(distB);
-      });
-
-      return nearby;
+      withDistance.sort((a, b) => a.$2.compareTo(b.$2));
+      return withDistance.map((entry) => entry.$1).toList();
     } catch (e) {
       throw Exception('Failed to get nearby shops: $e');
     }

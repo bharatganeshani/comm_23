@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/services/supabase_client.dart';
@@ -7,6 +9,7 @@ import '../../features/auth/services/auth_service.dart';
 
 class SessionController extends ChangeNotifier {
   final AuthService _authService = AuthService();
+  StreamSubscription<AuthState>? _authSub;
 
   String? _userId;
   String? _role;
@@ -48,7 +51,8 @@ class SessionController extends ChangeNotifier {
       notifyListeners();
     }
 
-    supabase.auth.onAuthStateChange.listen((data) {
+    _authSub?.cancel();
+    _authSub = supabase.auth.onAuthStateChange.listen((data) {
       final event = data.event;
       if (event == AuthChangeEvent.signedIn && data.session != null) {
         _loadProfile(data.session!.user.id);
@@ -93,5 +97,11 @@ class SessionController extends ChangeNotifier {
     _userId = profile.id;
     _role = profile.role.value;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
   }
 }

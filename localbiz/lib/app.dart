@@ -72,7 +72,7 @@ class _AuthGate extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final session = context.watch<SessionController>();
 
-    if (auth.status == AuthStatus.initializing || session.isLoading) {
+    if (auth.status == AuthStatus.initializing) {
       return Scaffold(
         body: Center(
           child: CircularProgressIndicator(
@@ -93,7 +93,17 @@ class _AuthGate extends StatelessWidget {
       return const LoginScreen();
     }
 
-    if (session.isVendor) {
+    if (session.profile?.id != profile.id ||
+        session.role != profile.role.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        session.updateProfile(profile);
+      });
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (profile.role == UserRole.vendor) {
       return const VendorDashboardScreen();
     }
     return const MapScreen();

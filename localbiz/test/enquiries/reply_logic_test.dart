@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shopshot/core/utils/formatters.dart';
 import 'package:shopshot/features/enquiries/services/enquiry_service.dart';
 import 'package:shopshot/models/enquiry_model.dart';
 import 'package:shopshot/models/enquiry_reply_model.dart';
+import 'package:shopshot/models/offer_model.dart';
 
 void main() {
   group('Enquiry Reply Logic Tests', () {
@@ -12,7 +12,7 @@ void main() {
         vendorId: 'v1',
         customerId: 'c1',
         message: 'Hi',
-      ), throwsA(isA<Exception>().having((e) => e.toString(), 'message', contains('10 and 500'))));
+      ), throwsA(isA<Exception>().having((e) => e.toString(), 'message', contains('at least 10 characters'))));
     });
 
     test('Enquiry message validation: more than 500 chars rejected', () {
@@ -22,7 +22,7 @@ void main() {
         vendorId: 'v1',
         customerId: 'c1',
         message: longMessage,
-      ), throwsA(isA<Exception>().having((e) => e.toString(), 'message', contains('10 and 500'))));
+      ), throwsA(isA<Exception>().having((e) => e.toString(), 'message', contains('under 500 characters'))));
     });
 
     test('Enquiry message validation: valid message passes', () {
@@ -33,12 +33,12 @@ void main() {
     });
 
     test('Reply message validation: fewer than 1 char rejected', () {
-      expect(() => EnquiryService().replyToEnquiry('e1', ''), throwsA(isA<Exception>().having((e) => e.toString(), 'message', contains('1 and 500'))));
+      expect(() => EnquiryService().replyToEnquiry('e1', ''), throwsA(isA<Exception>().having((e) => e.toString(), 'message', contains('Reply is required'))));
     });
 
     test('Reply message validation: more than 500 chars rejected', () {
       final longReply = 'a' * 501;
-      expect(() => EnquiryService().replyToEnquiry('e1', longReply), throwsA(isA<Exception>().having((e) => e.toString(), 'message', contains('1 and 500'))));
+      expect(() => EnquiryService().replyToEnquiry('e1', longReply), throwsA(isA<Exception>().having((e) => e.toString(), 'message', contains('under 500 characters'))));
     });
 
     test('Offer status: valid_until before today is Expired', () {
@@ -86,21 +86,24 @@ void main() {
         EnquiryReplyModel(
           id: 'r1',
           enquiryId: 'e1',
-          vendorId: 'v1',
+          senderId: 'v1',
+          senderRole: 'vendor',
           message: 'Third',
           createdAt: now.add(const Duration(hours: 2)),
         ),
         EnquiryReplyModel(
           id: 'r2',
           enquiryId: 'e1',
-          vendorId: 'v1',
+          senderId: 'v1',
+          senderRole: 'vendor',
           message: 'First',
           createdAt: now,
         ),
         EnquiryReplyModel(
           id: 'r3',
           enquiryId: 'e1',
-          vendorId: 'v1',
+          senderId: 'v1',
+          senderRole: 'vendor',
           message: 'Second',
           createdAt: now.add(const Duration(hours: 1)),
         ),
@@ -140,24 +143,4 @@ void main() {
       expect(updatedEnquiry.status, 'replied');
     });
   });
-}
-
-class OfferModel {
-  const OfferModel({
-    required this.id,
-    required this.shopId,
-    required this.vendorId,
-    required this.title,
-    required this.discount,
-    required this.validUntil,
-  });
-
-  final String id;
-  final String shopId;
-  final String vendorId;
-  final String title;
-  final String discount;
-  final DateTime validUntil;
-
-  bool get isActive => validUntil.isAfter(DateTime.now().subtract(const Duration(days: 1)));
 }

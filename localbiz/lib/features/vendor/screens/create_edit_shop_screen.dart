@@ -136,8 +136,8 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
             position.latitude,
             position.longitude,
           );
-          if (placemarks?.isNotEmpty ?? false) {
-            final place = placemarks!.first;
+          if (placemarks.isNotEmpty) {
+            final place = placemarks.first;
             address = [
               place.street,
               place.subLocality,

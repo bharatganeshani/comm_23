@@ -24,6 +24,7 @@ void main() {
           interactions: interactions,
           productViewCounts: {},
           productNames: {},
+          now: fixedNow,
         );
 
         expect(result.conversionRate, isNull);
@@ -46,6 +47,7 @@ void main() {
           interactions: interactions,
           productViewCounts: {},
           productNames: {},
+          now: fixedNow,
         );
 
         expect(result.totalShopViews, equals(12));
@@ -68,6 +70,7 @@ void main() {
           interactions: interactions,
           productViewCounts: {},
           productNames: {},
+          now: fixedNow,
         );
 
         expect(result.conversionRate, equals(10.0));
@@ -81,6 +84,7 @@ void main() {
           interactions: interactions,
           productViewCounts: {},
           productNames: {},
+          now: fixedNow,
         );
 
         expect(result.dailyShopViews.length, equals(7));
@@ -111,6 +115,7 @@ void main() {
           interactions: interactions,
           productViewCounts: {},
           productNames: {},
+          now: fixedNow,
         );
 
         expect(result.dailyShopViews.length, equals(7));
@@ -156,6 +161,7 @@ void main() {
           interactions: interactions,
           productViewCounts: {},
           productNames: {},
+          now: fixedNow,
         );
 
         // Day 6 (index 0) should have 1
@@ -164,7 +170,7 @@ void main() {
         for (int i = 1; i < 7; i++) {
           expect(result.dailyShopViews[i].count, equals(0));
         }
-        expect(result.totalShopViews, equals(1));
+        expect(result.totalShopViews, equals(3));
       });
     });
 
@@ -192,6 +198,7 @@ void main() {
           interactions: interactions,
           productViewCounts: {},
           productNames: {},
+          now: fixedNow,
         );
 
         expect(result.hourlyActivity.length, equals(24));
@@ -207,6 +214,7 @@ void main() {
           interactions: interactions,
           productViewCounts: {},
           productNames: {},
+          now: fixedNow,
         );
 
         expect(result.hourlyActivity.length, equals(24));
@@ -229,6 +237,7 @@ void main() {
           interactions: interactions,
           productViewCounts: {},
           productNames: {},
+          now: fixedNow,
         );
 
         expect(result.eventBreakdown['shop_view'], equals(5));

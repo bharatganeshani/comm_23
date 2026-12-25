@@ -80,8 +80,8 @@ class AuthService {
         return const SignUpResult(requiresEmailVerification: true);
       }
 
-      final profile = await _ensureProfileOnSignUp(
-        user: user,
+      final profile = await _fetchOrCreateProfile(
+        user,
         fullName: fullName.trim(),
         email: email.trim(),
         phone: phone.trim(),
@@ -129,42 +129,12 @@ class AuthService {
     }
   }
 
-  Future<UserProfile> _fetchOrCreateProfile(User user) async {
-    final existing = await supabase
-        .from('profiles')
-        .select()
-        .eq('id', user.id)
-        .maybeSingle();
-
-    if (existing != null) {
-      return UserProfile.fromMap(existing);
-    }
-
-    final meta = user.userMetadata ?? const <String, dynamic>{};
-    final role = UserRole.fromString(meta['role'] as String?);
-    final payload = {
-      'id': user.id,
-      'full_name': (meta['full_name'] as String?) ?? '',
-      'email': user.email ?? '',
-      'phone': (meta['phone'] as String?) ?? '',
-      'role': role.value,
-    };
-
-    final inserted = await supabase
-        .from('profiles')
-        .upsert(payload, onConflict: 'id')
-        .select()
-        .single();
-
-    return UserProfile.fromMap(inserted);
-  }
-
-  Future<UserProfile> _ensureProfileOnSignUp({
-    required User user,
-    required String fullName,
-    required String email,
-    required String phone,
-    required UserRole role,
+  Future<UserProfile> _fetchOrCreateProfile(
+    User user, {
+    String? fullName,
+    String? email,
+    String? phone,
+    UserRole? role,
   }) async {
     final existing = await supabase
         .from('profiles')
@@ -176,18 +146,19 @@ class AuthService {
       return UserProfile.fromMap(existing);
     }
 
+    final meta = user.userMetadata ?? const <String, dynamic>{};
+    final resolvedRole = role ?? UserRole.fromString(meta['role'] as String?);
+    final payload = {
+      'id': user.id,
+      'full_name': fullName ?? (meta['full_name'] as String?) ?? '',
+      'email': email ?? user.email ?? '',
+      'phone': phone ?? (meta['phone'] as String?) ?? '',
+      'role': resolvedRole.value,
+    };
+
     final inserted = await supabase
         .from('profiles')
-        .upsert(
-          {
-            'id': user.id,
-            'full_name': fullName,
-            'email': email,
-            'phone': phone,
-            'role': role.value,
-          },
-          onConflict: 'id',
-        )
+        .upsert(payload, onConflict: 'id')
         .select()
         .single();
 

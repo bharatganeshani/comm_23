@@ -78,7 +78,7 @@ class ProductService {
             'category': category,
             'description': description,
             'image_url': imageUrl,
-            if (isAvailable != null) 'is_available': isAvailable,
+            'is_available': ?isAvailable,
           })
           .eq('id', productId)
           .eq('shop_id', shopId)

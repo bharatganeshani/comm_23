@@ -6,7 +6,9 @@ class AnalyticsCalculator {
     required List<Map<String, dynamic>> interactions,
     required Map<String, int> productViewCounts,
     required Map<String, String> productNames,
+    DateTime? now,
   }) {
+    final effectiveCounts = Map<String, int>.from(productViewCounts);
     final eventBreakdown = <String, int>{};
     int totalShopViews = 0;
     int totalProductViews = 0;
@@ -24,8 +26,8 @@ class AnalyticsCalculator {
         case EventType.productView:
           totalProductViews++;
           final productId = interaction['product_id'] as String?;
-          if (productId != null) {
-            productViewCounts[productId] = (productViewCounts[productId] ?? 0) + 1;
+          if (productId != null && productViewCounts.isEmpty) {
+            effectiveCounts[productId] = (effectiveCounts[productId] ?? 0) + 1;
           }
           break;
         case EventType.enquiry:
@@ -38,13 +40,11 @@ class AnalyticsCalculator {
       }
     }
 
-    final conversionRate = totalShopViews > 0
-        ? (totalEnquiries / totalShopViews * 100)
-        : null;
+    final conversionRate = calculateEnquiryRate(totalEnquiries, totalShopViews);
 
-    final dailyShopViews = calculateDailyShopViews(interactions);
+    final dailyShopViews = calculateDailyShopViews(interactions, now: now);
     final hourlyActivity = calculateHourlyActivity(interactions);
-    final topProducts = calculateTopProducts(productViewCounts, productNames);
+    final topProducts = calculateTopProducts(effectiveCounts, productNames);
 
     return AnalyticsData(
       totalShopViews: totalShopViews,
@@ -59,12 +59,15 @@ class AnalyticsCalculator {
     );
   }
 
-  static List<DailyView> calculateDailyShopViews(List<Map<String, dynamic>> interactions) {
-    final now = DateTime.now();
+  static List<DailyView> calculateDailyShopViews(
+    List<Map<String, dynamic>> interactions, {
+    DateTime? now,
+  }) {
+    final reference = now ?? DateTime.now();
     final dailyViews = <DailyView>[];
 
     for (int i = 6; i >= 0; i--) {
-      final date = now.subtract(Duration(days: i));
+      final date = reference.subtract(Duration(days: i));
       final startOfDay = DateTime(date.year, date.month, date.day);
       final endOfDay = startOfDay.add(const Duration(days: 1));
 
@@ -73,7 +76,7 @@ class AnalyticsCalculator {
         if (interaction['event_type'] == EventType.shopView) {
           final createdAt = DateTime.tryParse(interaction['created_at'] as String);
           if (createdAt != null &&
-              createdAt.isAfter(startOfDay.subtract(const Duration(seconds: 1))) &&
+              !createdAt.isBefore(startOfDay) &&
               createdAt.isBefore(endOfDay)) {
             count++;
           }

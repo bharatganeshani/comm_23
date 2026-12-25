@@ -130,6 +130,7 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
       await _offerService.deleteOffer(offerId: offer.id, shopId: _shop!.id);
       if (mounted) {
         await _refreshOffers();
+        if (!mounted) return true;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Offer deleted'),

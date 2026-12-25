@@ -59,9 +59,13 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light,
-          home: AnalyticsScreen.forTesting(
-            embedded: true,
-            drilldownService: _StubDrilldownService(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: AnalyticsScreen.forTesting(
+                embedded: true,
+                drilldownService: _StubDrilldownService(),
+              ),
+            ),
           ),
         ),
       );
@@ -78,9 +82,13 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.dark,
-          home: AnalyticsScreen.forTesting(
-            embedded: true,
-            drilldownService: _StubDrilldownService(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: AnalyticsScreen.forTesting(
+                embedded: true,
+                drilldownService: _StubDrilldownService(),
+              ),
+            ),
           ),
         ),
       );
@@ -97,9 +105,13 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light,
-          home: AnalyticsScreen.forTesting(
-            embedded: true,
-            drilldownService: _StubDrilldownService(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: AnalyticsScreen.forTesting(
+                embedded: true,
+                drilldownService: _StubDrilldownService(),
+              ),
+            ),
           ),
         ),
       );
@@ -119,9 +131,13 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light,
-          home: AnalyticsScreen.forTesting(
-            embedded: true,
-            drilldownService: _StubDrilldownService(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: AnalyticsScreen.forTesting(
+                embedded: true,
+                drilldownService: _StubDrilldownService(),
+              ),
+            ),
           ),
         ),
       );
@@ -135,9 +151,13 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light,
-          home: AnalyticsScreen.forTesting(
-            embedded: true,
-            drilldownService: _StubDrilldownService(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: AnalyticsScreen.forTesting(
+                embedded: true,
+                drilldownService: _StubDrilldownService(),
+              ),
+            ),
           ),
         ),
       );

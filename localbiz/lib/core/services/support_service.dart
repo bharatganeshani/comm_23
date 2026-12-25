@@ -192,7 +192,9 @@ class SupportService {
     List<Map<String, dynamic>> messages, {
     int maxMessages = 5,
   }) {
-    final lastMessages = messages.take(maxMessages).toList();
+    final lastMessages = messages.length > maxMessages
+        ? messages.sublist(messages.length - maxMessages)
+        : messages;
     final buffer = StringBuffer();
     for (final msg in lastMessages) {
       final role = msg['role'] == 'user' ? 'User' : 'Assistant';

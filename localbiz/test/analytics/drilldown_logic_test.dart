@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopshot/features/analytics/services/analytics_calculator.dart';
-import 'package:shopshot/features/analytics/models/analytics_model.dart';
 
 void main() {
   group('AnalyticsCalculator pure logic tests', () {
@@ -29,7 +28,10 @@ void main() {
         createInteraction(eventType: 'product_view', createdAt: baseTime),
       ];
 
-      final result = AnalyticsCalculator.calculateDailyShopViews(interactions);
+      final result = AnalyticsCalculator.calculateDailyShopViews(
+        interactions,
+        now: DateTime(2026, 12, 15, 12, 0, 0),
+      );
 
       expect(result.length, 7);
       expect(result[0].count, 0);
@@ -130,7 +132,10 @@ void main() {
         createInteraction(eventType: 'shop_view', createdAt: DateTime(2026, 12, 16, 0, 0)),
       ];
 
-      final result = AnalyticsCalculator.calculateDailyShopViews(interactions);
+      final result = AnalyticsCalculator.calculateDailyShopViews(
+        interactions,
+        now: DateTime(2026, 12, 16, 12),
+      );
 
       final day15 = result.firstWhere((d) => d.date.day == 15);
       final day14 = result.firstWhere((d) => d.date.day == 14);

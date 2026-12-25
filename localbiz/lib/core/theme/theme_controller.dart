@@ -15,7 +15,9 @@ class ThemeController extends ChangeNotifier {
     if (_initialized) return;
     final prefs = await SharedPreferences.getInstance();
     final themeIndex = prefs.getInt(_themeKey);
-    if (themeIndex != null) {
+    if (themeIndex != null &&
+        themeIndex >= 0 &&
+        themeIndex < ThemeMode.values.length) {
       _mode = ThemeMode.values[themeIndex];
     }
     _initialized = true;

@@ -690,7 +690,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             touchCallback: (event, response) {
               if (event is FlTapUpEvent &&
                   response?.touchedSection?.touchedSectionIndex != null) {
-                final index = response!.touchedSection!.touchedSectionIndex!;
+                final index = response!.touchedSection!.touchedSectionIndex;
                 if (index < slices.length &&
                     slices[index].eventType != 'other') {
                   _onTypeTapped(slices[index].eventType);
@@ -1154,7 +1154,6 @@ class _DrilldownSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final maxHeight = MediaQuery.of(context).size.height * 0.7;
 
     return Container(
@@ -1215,7 +1214,7 @@ class _DrilldownSheet extends StatelessWidget {
                 : ListView.separated(
                     shrinkWrap: true,
                     itemCount: events.length,
-                    separatorBuilder: (_, __) => Divider(
+                    separatorBuilder: (_, _) => Divider(
                       color: Theme.of(context).dividerTheme.color,
                       height: 1,
                     ),

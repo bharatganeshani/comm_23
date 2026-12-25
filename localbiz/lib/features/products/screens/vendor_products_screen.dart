@@ -56,18 +56,6 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
     if (result == true && mounted) _reloadProducts();
   }
 
-  Future<void> _navigateToCreateEditShop() async {
-    final result = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) =>
-            CreateEditShopScreen(shop: _shop),
-      ),
-    );
-    if (result == true) {
-      _loadShop();
-    }
-  }
-
   Future<void> _navigateToEditProduct(ProductModel product) async {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(

@@ -15,7 +15,11 @@ class AnalyticsDrilldownService {
 
       final vendorId = user.id;
       final shopIds = await _fetchVendorShopIds(vendorId);
+      if (shopIds.isEmpty) {
+        return _demoAnalyticsData();
+      }
       final thirtyDaysAgo = DateTime.now()
+          .toUtc()
           .subtract(const Duration(days: 30))
           .toIso8601String();
 
@@ -30,7 +34,7 @@ class AnalyticsDrilldownService {
         return _demoAnalyticsData();
       }
 
-      final interactions = interactionsResponse as List<Map<String, dynamic>>;
+      final interactions = interactionsResponse;
 
       final productViewCounts = <String, int>{};
 
@@ -71,6 +75,7 @@ class AnalyticsDrilldownService {
 
       final vendorId = user.id;
       final shopIds = await _fetchVendorShopIds(vendorId);
+      if (shopIds.isEmpty) return [];
       final startOfDay = DateTime(day.year, day.month, day.day);
       final endOfDay = startOfDay.add(const Duration(days: 1));
 
@@ -78,13 +83,12 @@ class AnalyticsDrilldownService {
           .from('interactions')
           .select('event_type, product_id, created_at')
           .inFilter('shop_id', shopIds)
-          .gte('created_at', startOfDay.toIso8601String())
-          .lt('created_at', endOfDay.toIso8601String())
+          .gte('created_at', startOfDay.toUtc().toIso8601String())
+          .lt('created_at', endOfDay.toUtc().toIso8601String())
           .order('created_at', ascending: false)
           .limit(100);
 
-      final events = response as List<Map<String, dynamic>>;
-      return _enrichEvents(events);
+      return await _enrichEvents(response);
     } on PostgrestException catch (e) {
       throw Exception('Failed to load events: ${e.message}');
     } catch (e) {
@@ -99,7 +103,9 @@ class AnalyticsDrilldownService {
 
       final vendorId = user.id;
       final shopIds = await _fetchVendorShopIds(vendorId);
+      if (shopIds.isEmpty) return [];
       final thirtyDaysAgo = DateTime.now()
+          .toUtc()
           .subtract(const Duration(days: 30))
           .toIso8601String();
 
@@ -117,8 +123,7 @@ class AnalyticsDrilldownService {
           .order('created_at', ascending: false)
           .limit(100);
 
-      final events = response as List<Map<String, dynamic>>;
-      return _enrichEvents(events);
+      return await _enrichEvents(response);
     } on PostgrestException catch (e) {
       throw Exception('Failed to load events: ${e.message}');
     } catch (e) {
@@ -133,7 +138,9 @@ class AnalyticsDrilldownService {
 
       final vendorId = user.id;
       final shopIds = await _fetchVendorShopIds(vendorId);
+      if (shopIds.isEmpty) return [];
       final thirtyDaysAgo = DateTime.now()
+          .toUtc()
           .subtract(const Duration(days: 30))
           .toIso8601String();
 
@@ -146,8 +153,7 @@ class AnalyticsDrilldownService {
           .order('created_at', ascending: false)
           .limit(100);
 
-      final events = response as List<Map<String, dynamic>>;
-      return _enrichEvents(events);
+      return await _enrichEvents(response);
     } on PostgrestException catch (e) {
       throw Exception('Failed to load events: ${e.message}');
     } catch (e) {
@@ -162,7 +168,9 @@ class AnalyticsDrilldownService {
 
       final vendorId = user.id;
       final shopIds = await _fetchVendorShopIds(vendorId);
+      if (shopIds.isEmpty) return [];
       final thirtyDaysAgo = DateTime.now()
+          .toUtc()
           .subtract(const Duration(days: 30))
           .toIso8601String();
 
@@ -174,7 +182,7 @@ class AnalyticsDrilldownService {
           .order('created_at', ascending: false)
           .limit(500);
 
-      final allEvents = response as List<Map<String, dynamic>>;
+      final allEvents = response;
       final filtered = <Map<String, dynamic>>[];
 
       for (final event in allEvents) {
@@ -185,7 +193,7 @@ class AnalyticsDrilldownService {
         if (filtered.length >= 100) break;
       }
 
-      return _enrichEvents(filtered);
+      return await _enrichEvents(filtered);
     } on PostgrestException catch (e) {
       throw Exception('Failed to load events: ${e.message}');
     } catch (e) {

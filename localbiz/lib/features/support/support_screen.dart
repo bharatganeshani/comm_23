@@ -29,7 +29,6 @@ class _SupportScreenState extends State<SupportScreen> {
   bool _isChangingConversation = false;
 
   static const Duration _idlePromptDelay = Duration(minutes: 10);
-  static const Duration _chatRetention = Duration(days: 30);
 
   static const String _welcomeMessage =
       'Hey, I’m Joe, your Shopspot guide. I can help you find shops and products, learn how to use the app, or manage your shop. What would you like to do?';

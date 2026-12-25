@@ -192,14 +192,15 @@ class _MapScreenState extends State<MapScreen>
     } catch (e) {
       if (!mounted) return;
       if (showLoading) setState(() => _isLoading = false);
-      if (mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to load shops: $e'),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
-      }
+      });
     }
   }
 

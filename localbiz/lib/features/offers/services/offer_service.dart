@@ -13,7 +13,9 @@ class OfferService {
           .from('offers')
           .select('*, shops!inner(owner_id, shop_name)')
           .eq('shop_id', shopId);
-      if (activeOnly) query = query.gte('valid_until', DateTime.now().toIso8601String());
+      if (activeOnly) {
+        query = query.gte('valid_until', DateTime.now().toUtc().toIso8601String());
+      }
       final response = await query.order('created_at', ascending: false);
       return (response as List).map((row) => OfferModel.fromMap(row)).toList();
     } on PostgrestException catch (e) {
@@ -100,7 +102,7 @@ class OfferService {
 
   Future<List<OfferModel>> getActiveOffers({int limit = 10}) async {
     try {
-      final now = DateTime.now().toIso8601String();
+      final now = DateTime.now().toUtc().toIso8601String();
       final response = await supabase
           .from('offers')
           .select('*, shops!inner(owner_id, shop_name)')

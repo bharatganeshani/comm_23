@@ -3,7 +3,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/session/session_controller.dart';
-import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../features/shops/screens/shop_list_screen.dart';
 import '../../../features/shops/nearby_map_screen.dart';
 import '../../../features/support/support_screen.dart';
@@ -117,7 +116,6 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
   Widget build(BuildContext context) {
     final firstName = _profile.fullName.trim().split(' ').first;
     final displayName = firstName.isNotEmpty ? firstName : 'Customer';
-    final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(

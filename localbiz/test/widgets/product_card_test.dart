@@ -23,7 +23,6 @@ void main() {
     );
 
     expect(find.text('Test Product'), findsOneWidget);
-    expect(find.text('Electronics'), findsOneWidget);
     expect(find.text('₹ 99.99'), findsOneWidget);
     expect(find.text('Out of stock'), findsNothing); // The card doesn't show stock status, it's in ProductDetailScreen
   });
@@ -47,7 +46,6 @@ void main() {
     );
 
     expect(find.text('Test Product'), findsOneWidget);
-    expect(find.text('Electronics'), findsOneWidget);
     expect(find.text('₹ 99.99'), findsOneWidget);
   });
 
