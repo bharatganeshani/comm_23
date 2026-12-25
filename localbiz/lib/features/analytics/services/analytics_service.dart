@@ -15,6 +15,7 @@ class AnalyticsService {
       }
 
       final vendorId = user.id;
+      final shopIds = await _fetchVendorShopIds(vendorId);
       final thirtyDaysAgo = DateTime.now()
           .subtract(const Duration(days: 30))
           .toIso8601String();
@@ -22,7 +23,7 @@ class AnalyticsService {
       final interactionsResponse = await supabase
           .from('interactions')
           .select('event_type, product_id, created_at, shop_id')
-          .eq('vendor_id', vendorId)
+          .inFilter('shop_id', shopIds)
           .gte('created_at', thirtyDaysAgo)
           .order('created_at', ascending: false);
 
@@ -62,6 +63,15 @@ class AnalyticsService {
     } catch (e) {
       throw Exception('Failed to load analytics: $e');
     }
+  }
+
+  Future<List<String>> _fetchVendorShopIds(String vendorId) async {
+    final response = await supabase
+        .from('shops')
+        .select('id')
+        .eq('owner_id', vendorId);
+
+    return (response as List).map((shop) => shop['id'] as String).toList();
   }
 
   AnalyticsData _emptyAnalyticsData() {

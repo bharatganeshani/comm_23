@@ -14,7 +14,6 @@ class InteractionService {
 
       await supabase.from('interactions').insert({
         'shop_id': shopId,
-        'vendor_id': vendorId,
         'customer_id': user.id,
         'product_id': productId,
         'event_type': eventType,
@@ -24,7 +23,10 @@ class InteractionService {
     }
   }
 
-  Future<void> logShopView({required String shopId, required String vendorId}) async {
+  Future<void> logShopView({
+    required String shopId,
+    required String vendorId,
+  }) async {
     await logInteraction(
       eventType: EventType.shopView,
       shopId: shopId,
@@ -32,7 +34,11 @@ class InteractionService {
     );
   }
 
-  Future<void> logProductView({required String shopId, required String vendorId, required String productId}) async {
+  Future<void> logProductView({
+    required String shopId,
+    required String vendorId,
+    required String productId,
+  }) async {
     await logInteraction(
       eventType: EventType.productView,
       shopId: shopId,
@@ -41,7 +47,10 @@ class InteractionService {
     );
   }
 
-  Future<void> logOfferView({required String shopId, required String vendorId}) async {
+  Future<void> logOfferView({
+    required String shopId,
+    required String vendorId,
+  }) async {
     await logInteraction(
       eventType: EventType.offerView,
       shopId: shopId,
@@ -49,7 +58,10 @@ class InteractionService {
     );
   }
 
-  Future<void> logOfferClick({required String shopId, required String vendorId}) async {
+  Future<void> logOfferClick({
+    required String shopId,
+    required String vendorId,
+  }) async {
     await logInteraction(
       eventType: EventType.offerClick,
       shopId: shopId,
@@ -57,7 +69,11 @@ class InteractionService {
     );
   }
 
-  Future<void> logEnquiry({required String shopId, required String vendorId, String? productId}) async {
+  Future<void> logEnquiry({
+    required String shopId,
+    required String vendorId,
+    String? productId,
+  }) async {
     await logInteraction(
       eventType: EventType.enquiry,
       shopId: shopId,
