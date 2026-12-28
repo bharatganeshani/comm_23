@@ -33,24 +33,12 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
 
   final ShopService _shopService = ShopService();
 
-  late final List<Widget> _pages;
-
   UserProfile get _profile => context.read<SessionController>().profile!;
 
   @override
   void initState() {
     super.initState();
-    _pages = [
-      _buildDashboardTabPlaceholder(),
-      _buildCatalogueTab(),
-      const VendorEnquiriesScreen(),
-      ProfileTab(profile: _profile),
-    ];
     _loadVendorOverview();
-  }
-
-  Widget _buildDashboardTabPlaceholder() {
-    return const SizedBox.shrink();
   }
 
   Widget _buildCatalogueTab() {
@@ -98,11 +86,6 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
       setState(() {
         _shop = shop;
         _isLoading = false;
-        _pages[0] = _buildDashboardTab(
-          _profile.fullName.trim().split(' ').first.isNotEmpty
-              ? _profile.fullName.trim().split(' ').first
-              : AppLocalizations.of(context).authVendor,
-        );
       });
     } catch (_) {
       if (!mounted) return;
@@ -125,9 +108,12 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
     final firstName = _profile.fullName.trim().split(' ').first;
     final displayName = firstName.isNotEmpty ? firstName : l10n.authVendor;
 
-    _pages[0] = _buildDashboardTab(displayName);
-    _pages[1] = _buildCatalogueTab();
-    _pages[3] = ProfileTab(profile: _profile);
+    final pages = [
+      _buildDashboardTab(displayName),
+      _buildCatalogueTab(),
+      const VendorEnquiriesScreen(),
+      ProfileTab(profile: _profile),
+    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -153,7 +139,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
           ),
         ],
       ),
-      body: IndexedStack(index: _tabIndex, children: _pages),
+      body: IndexedStack(index: _tabIndex, children: pages),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           border: Border(
