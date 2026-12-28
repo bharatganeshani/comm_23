@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../models/user_profile.dart';
 
 class RoleSelector extends StatelessWidget {
@@ -13,11 +14,12 @@ class RoleSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Account type',
+          l10n.profileAccountType,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 fontWeight: FontWeight.w500,
                 color: Theme.of(context).textTheme.bodySmall?.color,
@@ -29,8 +31,8 @@ class RoleSelector extends StatelessWidget {
           children: [
             Expanded(
               child: _RoleOptionCard(
-                title: 'Customer',
-                subtitle: 'Discover local shops, products and offers',
+                title: l10n.authCustomer,
+                subtitle: l10n.authDiscoverRole,
                 selected: selectedRole == UserRole.customer,
                 onTap: () => onChanged(UserRole.customer),
               ),
@@ -38,8 +40,8 @@ class RoleSelector extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _RoleOptionCard(
-                title: 'Vendor',
-                subtitle: 'Manage your shop, products and analytics',
+                title: l10n.authVendor,
+                subtitle: l10n.authManageRole,
                 selected: selectedRole == UserRole.vendor,
                 onTap: () => onChanged(UserRole.vendor),
               ),

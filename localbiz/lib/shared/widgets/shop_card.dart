@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/utils/formatters.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/shop_model.dart';
 import '../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../models/user_profile.dart';
@@ -40,8 +42,9 @@ class ShopCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final displayCategory = category ?? shop.category;
-    final displayHours = hours ?? 'Hours not available';
+    final displayHours = hours ?? l10n.mapHoursUnknown;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final secondaryColor = colorScheme.onSurfaceVariant;
@@ -86,7 +89,7 @@ class ShopCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 12),
                     child: Text(
-                      '${distanceKm!.toStringAsFixed(1)} km',
+                      AppFormatters.formatDistance(distanceKm!),
                       style: textTheme.bodySmall?.copyWith(
                             fontFamily: 'InstrumentSans',
                             color: secondaryColor,
@@ -103,7 +106,7 @@ class ShopCard extends StatelessWidget {
                         color: colorScheme.primary,
                       ),
                       onPressed: () => _openEnquirySheet(context),
-                      tooltip: 'Enquire',
+                      tooltip: l10n.shopEnquire,
                       style: IconButton.styleFrom(
                         backgroundColor: colorScheme.primaryContainer,
                         foregroundColor: colorScheme.primary,

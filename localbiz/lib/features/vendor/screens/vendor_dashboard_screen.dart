@@ -14,6 +14,8 @@ import '../../../models/user_profile.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../widgets/theme_switch.dart';
+import '../../../widgets/language_button.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/profile_tab.dart';
 
 class VendorDashboardScreen extends StatefulWidget {
@@ -118,6 +120,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final firstName = _profile.fullName.trim().split(' ').first;
     final displayName = firstName.isNotEmpty ? firstName : 'Vendor';
 
@@ -128,7 +131,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Your shop',
+          l10n.vendorYourShop,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontFamily: 'Fraunces',
             fontWeight: FontWeight.w600,
@@ -140,7 +143,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
             icon: const Icon(Icons.help_outline_rounded),
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const SupportScreen())),
-            tooltip: 'Help',
+            tooltip: l10n.navHelp,
           ),
           const SizedBox(width: 8),
           ConstrainedBox(
@@ -189,13 +192,16 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
   }
 
   Widget _buildDashboardTab(String displayName) {
+    final l10n = AppLocalizations.of(context);
     return RefreshIndicator(
       onRefresh: _loadVendorOverview,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 80),
         children: [
+          const Align(alignment: Alignment.centerRight, child: LanguageButton()),
+          const SizedBox(height: 8),
           Text(
-            'Welcome, $displayName',
+            l10n.vendorWelcome(displayName),
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
               fontFamily: 'Fraunces',
               fontWeight: FontWeight.w600,
@@ -204,23 +210,22 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Manage your shop, products, offers, and customer enquiries.',
+            l10n.vendorManageDescription,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontFamily: 'InstrumentSans',
             ),
           ),
           const SizedBox(height: 20),
-          const SectionHeader(title: 'Shop summary'),
+          SectionHeader(title: l10n.vendorShopSummary),
           const SizedBox(height: 10),
           if (_isLoading)
             const Center(child: CircularProgressIndicator())
           else if (_shop == null)
             EmptyStateCard(
-              title: 'No shop profile yet',
-              subtitle:
-                  'Set up your storefront details to start listing products.',
-              actionLabel: 'Create your shop',
+              title: l10n.vendorNoProfile,
+              subtitle: l10n.vendorSetupStorefront,
+              actionLabel: l10n.vendorCreateShop,
               onAction: _navigateToCreateEditShop,
             )
           else
@@ -361,7 +366,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _navigateToCreateEditShop,
                     icon: const Icon(Icons.edit_outlined, size: 18),
-                    label: const Text('Edit shop'),
+                    label: Text(l10n.vendorEditShop),
                   ),
                 ),
               ],

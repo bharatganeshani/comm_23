@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
 import '../../../features/products/services/product_service.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
@@ -77,13 +78,14 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Search',
+          l10n.commonSearch,
           style: tt.titleLarge?.copyWith(
                 fontFamily: 'Fraunces',
                 fontWeight: FontWeight.w600,
@@ -103,9 +105,9 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           const SizedBox(height: 8),
           SegmentedButton<int>(
-            segments: const [
-              ButtonSegment<int>(value: 0, label: Text('Shops')),
-              ButtonSegment<int>(value: 1, label: Text('Products')),
+            segments: [
+              ButtonSegment<int>(value: 0, label: Text(l10n.listShops)),
+              ButtonSegment<int>(value: 1, label: Text(l10n.listProducts)),
             ],
             selected: {_tabIndex},
             onSelectionChanged: (set) => setState(() => _tabIndex = set.first),
@@ -113,7 +115,7 @@ class _SearchScreenState extends State<SearchScreen> {
           const SizedBox(height: 16),
           Expanded(
             child: _isLoading
-                ? const LoadingView(message: 'Searching...')
+                ? LoadingView(message: l10n.listSearching)
                 : _tabIndex == 0
                     ? _buildShopsList()
                     : _buildProductsList(),
@@ -126,8 +128,8 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildShopsList() {
     if (_shops.isEmpty) {
       return EmptyStateCard(
-        title: 'No shops found',
-        subtitle: 'Try a different search term.',
+        title: AppLocalizations.of(context).shopNoResults,
+        subtitle: AppLocalizations.of(context).listTryDifferent,
       );
     }
     return ListView.separated(

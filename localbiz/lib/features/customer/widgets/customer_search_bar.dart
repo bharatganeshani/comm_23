@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/app_localizations.dart';
 
 class CustomerSearchBar extends StatelessWidget {
   const CustomerSearchBar({
@@ -19,7 +20,7 @@ class CustomerSearchBar extends StatelessWidget {
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       decoration: InputDecoration(
-        hintText: 'Search shops, products, or categories...',
+        hintText: AppLocalizations.of(context).listSearchPlaceholder,
         prefixIcon: Icon(Icons.search_rounded, color: Theme.of(context).textTheme.bodySmall?.color),
         suffixIcon: controller.text.isNotEmpty
             ? IconButton(

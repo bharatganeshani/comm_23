@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
@@ -51,6 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final isBusy = context.watch<AuthProvider>().isBusy;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -75,14 +77,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AuthHeader(
-                      title: 'Welcome back',
-                      subtitle: 'Sign in to continue to Shopspot marketplace.',
+                      title: l10n.authWelcomeBack,
+                      subtitle: l10n.authLoginSubtitle,
                     ),
                     const SizedBox(height: 28),
                     AppTextField(
                       controller: _emailController,
-                      label: 'Email address',
-                      hint: 'you@example.com',
+                      label: l10n.profileEmailAddress,
+                      hint: l10n.authEmailExample,
                       prefixIcon: Icons.mail_outline_rounded,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
@@ -91,8 +93,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 16),
                     AppTextField(
                       controller: _passwordController,
-                      label: 'Password',
-                      hint: 'Enter your password',
+                      label: l10n.authPassword,
+                      hint: l10n.authEnterPassword,
                       prefixIcon: Icons.lock_outline_rounded,
                       isPassword: true,
                       textInputAction: TextInputAction.done,
@@ -113,7 +115,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 );
                               },
                         child: Text(
-                          'Forgot password?',
+                          l10n.authForgotPassword,
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.primary,
                             fontWeight: FontWeight.w600,
@@ -125,7 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 16),
                     AppButton(
-                      label: 'Sign in',
+                      label: l10n.authSignIn,
                       isLoading: isBusy,
                       onPressed: _submit,
                     ),
@@ -135,7 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          "Don't have an account? ",
+                          l10n.authDontHaveAccount,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                 color: Theme.of(context).textTheme.bodyMedium?.color,
                                 fontFamily: 'InstrumentSans',
@@ -153,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   );
                                 },
                           child: Text(
-                            'Create account',
+                            l10n.authCreateAccount,
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w700,

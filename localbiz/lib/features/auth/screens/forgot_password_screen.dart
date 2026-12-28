@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -47,6 +48,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final isBusy = context.watch<AuthProvider>().isBusy;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -81,7 +83,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                'Reset link sent',
+                                l10n.authResetLinkSent,
                                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                       fontFamily: 'Fraunces',
                                       fontWeight: FontWeight.w600,
@@ -90,7 +92,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'Check ${_emailController.text.trim()} for instructions to reset your password.',
+                                l10n.authResetInstructions(_emailController.text.trim()),
                                 textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                       color: Theme.of(context).textTheme.bodyMedium?.color,
@@ -102,7 +104,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         ),
                         const SizedBox(height: 20),
                         AppButton(
-                          label: 'Back to Sign in',
+                          label: l10n.authBackToSignIn,
                           onPressed: () => Navigator.of(context).pop(),
                         ),
                       ],
@@ -113,14 +115,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           AuthHeader(
-                            title: 'Reset password',
-                            subtitle: 'Enter your account email and we will send a reset link.',
+                            title: l10n.authResetPassword,
+                            subtitle: l10n.authResetSubtitle,
                           ),
                           const SizedBox(height: 24),
                           AppTextField(
                             controller: _emailController,
-                            label: 'Email address',
-                            hint: 'you@example.com',
+                            label: l10n.profileEmailAddress,
+                            hint: l10n.authEmailExample,
                             prefixIcon: Icons.mail_outline_rounded,
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.done,
@@ -128,7 +130,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           ),
                           const SizedBox(height: 22),
                           AppButton(
-                            label: 'Send reset link',
+                            label: l10n.authSendResetLink,
                             isLoading: isBusy,
                             onPressed: _submit,
                           ),

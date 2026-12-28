@@ -12,6 +12,7 @@ For questions about a specific shop, product, price, offer, or availability, use
 interface RequestBody {
   message: string;
   conversationId?: string;
+  language?: string;
 }
 
 interface ContextData {
@@ -207,6 +208,10 @@ Deno.serve(async (req: Request) => {
   }
 
   const message = body.message?.trim();
+  const language = body.language === 'kn' || body.language === 'hi' || body.language === 'en'
+    ? body.language
+    : 'en';
+  const languageName = language === 'kn' ? 'Kannada' : language === 'hi' ? 'Hindi' : 'English';
   if (!message) {
     return jsonResponse({ error: 'Message cannot be empty' }, 400);
   }
@@ -346,7 +351,10 @@ Deno.serve(async (req: Request) => {
   }
 
   const messages = [
-    { role: 'system', content: SYSTEM_INSTRUCTION },
+    {
+      role: 'system',
+      content: `${SYSTEM_INSTRUCTION}\n\nReply in ${languageName}, where LANGUAGE_NAME is English, Kannada, or Hindi. Keep shop names, product names, prices, and addresses exactly as they appear in the DATA, without translating them.`,
+    },
     ...history.slice(0, -1).slice(-8).map((msg) => ({
       role: msg.role === 'user' ? 'user' : 'assistant',
       content: msg.content,

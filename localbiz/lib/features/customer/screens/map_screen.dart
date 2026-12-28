@@ -8,6 +8,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'dart:async';
 
 import '../../../core/services/supabase_client.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../features/customer/widgets/category_chips.dart';
 import '../../../features/customer/widgets/customer_search_bar.dart';
@@ -196,7 +198,7 @@ class _MapScreenState extends State<MapScreen>
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to load shops: $e'),
+            content: Text(AppLocalizations.of(context).mapLoadFailure(e.toString())),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -240,21 +242,21 @@ class _MapScreenState extends State<MapScreen>
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(20),
           children: [
-            const SectionHeader(title: 'Active offers'),
+            SectionHeader(title: AppLocalizations.of(context).offerActive),
             const SizedBox(height: 12),
             if (_isLoadingOffers)
               const SizedBox(height: 240, child: LoadingView())
             else if (_offersError != null)
               EmptyStateCard(
-                title: 'Could not load offers',
+                title: AppLocalizations.of(context).offerLoadFailed,
                 subtitle: _offersError!,
-                actionLabel: 'Try again',
+                actionLabel: AppLocalizations.of(context).offerTryAgain,
                 onAction: _loadOffers,
               )
             else if (_offers.isEmpty)
-              const EmptyStateCard(
-                title: 'No active offers right now',
-                subtitle: 'Check back later for offers from local shops.',
+              EmptyStateCard(
+                title: AppLocalizations.of(context).offerNoneActive,
+                subtitle: AppLocalizations.of(context).offerCheckBack,
               )
             else
               ..._offers.map(
@@ -321,6 +323,7 @@ class _MapScreenState extends State<MapScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
     final selectedShop = _selectedShopId != null
@@ -487,7 +490,7 @@ class _MapScreenState extends State<MapScreen>
                           color: colorScheme.onSurface,
                         ),
                         onPressed: _isLoading ? null : _loadShops,
-                        tooltip: 'Refresh shop locations',
+                        tooltip: l10n.mapRefresh,
                       ),
                       IconButton(
                         icon: Icon(
@@ -500,7 +503,7 @@ class _MapScreenState extends State<MapScreen>
                             builder: (_) => const SupportScreen(),
                           ),
                         ),
-                        tooltip: 'Help',
+                        tooltip: l10n.navHelp,
                       ),
                       const SizedBox(width: 4),
                       ConstrainedBox(
@@ -537,7 +540,7 @@ class _MapScreenState extends State<MapScreen>
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
                     child: Text(
-                      'Some shops need a saved map location before they can appear here.',
+                      l10n.mapSomeMissingLocations,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
@@ -565,7 +568,7 @@ class _MapScreenState extends State<MapScreen>
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Showing the default area. Allow location to centre the map on you.',
+                              l10n.mapLocationPrompt,
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
@@ -583,7 +586,7 @@ class _MapScreenState extends State<MapScreen>
                     padding: const EdgeInsets.all(20),
                     child: Center(
                       child: Text(
-                        'The map is still loading. Check your internet connection.',
+                        l10n.mapLoadingNotice,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           fontFamily: 'InstrumentSans',
@@ -601,10 +604,10 @@ class _MapScreenState extends State<MapScreen>
                     child: Center(
                       child: Text(
                         _filteredShops.isNotEmpty
-                            ? 'These shop listings do not have map coordinates yet. Ask the vendors to save their shop location.'
+                            ? l10n.mapMissingCoordinates
                             : _shops.isEmpty
-                            ? 'No active shop listings yet. Vendor accounts need a saved shop profile to appear here.'
-                            : 'No shops match this search or category.',
+                            ? l10n.mapNoListings
+                            : l10n.mapNoMatches,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           fontFamily: 'InstrumentSans',
@@ -614,9 +617,9 @@ class _MapScreenState extends State<MapScreen>
                     ),
                   ),
                 if (_isLoading)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.all(20),
-                    child: LoadingView(message: 'Loading shops...'),
+                    child: LoadingView(message: l10n.commonLoading),
                   ),
               ],
             ),
@@ -628,6 +631,7 @@ class _MapScreenState extends State<MapScreen>
   }
 
   Widget _buildNavigationBar(ColorScheme colorScheme) {
+    final l10n = AppLocalizations.of(context);
     return SafeArea(
       top: false,
       child: Container(
@@ -649,31 +653,31 @@ class _MapScreenState extends State<MapScreen>
           child: BottomNavigationBar(
             currentIndex: _selectedNavIndex,
             onTap: (index) => setState(() => _selectedNavIndex = index),
-            items: const [
+            items: [
               BottomNavigationBarItem(
                 icon: Icon(Icons.map_outlined, size: 22),
                 activeIcon: Icon(Icons.map, size: 22),
-                label: 'Map',
+                label: l10n.navMap,
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.list_outlined, size: 22),
                 activeIcon: Icon(Icons.list, size: 22),
-                label: 'List',
+                label: l10n.listTab,
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.local_offer_outlined, size: 22),
                 activeIcon: Icon(Icons.local_offer, size: 22),
-                label: 'Offers',
+                label: l10n.vendorOffers,
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.chat_bubble_outline, size: 22),
                 activeIcon: Icon(Icons.chat_bubble, size: 22),
-                label: 'Enquiries',
+                label: l10n.navEnquiries,
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.person_outline_rounded, size: 22),
                 activeIcon: Icon(Icons.person_rounded, size: 22),
-                label: 'Profile',
+                label: l10n.navProfile,
               ),
             ],
           ),
@@ -739,7 +743,7 @@ class _MapScreenState extends State<MapScreen>
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: Text(
-                        'Close',
+                        AppLocalizations.of(context).mapClose,
                         style: textTheme.bodySmall?.copyWith(
                           fontFamily: 'InstrumentSans',
                           fontWeight: FontWeight.w500,
@@ -751,7 +755,7 @@ class _MapScreenState extends State<MapScreen>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${shop.category} · Hours not available · ${distanceKm != null ? '${distanceKm.toStringAsFixed(1)} km' : 'Distance unknown'}',
+                  '${shop.category} · ${AppLocalizations.of(context).mapHoursUnknown} · ${distanceKm != null ? AppFormatters.formatDistance(distanceKm) : AppLocalizations.of(context).mapDistanceUnknown}',
                   style: textTheme.bodySmall?.copyWith(
                     fontFamily: 'InstrumentSans',
                     color: colorScheme.onSurfaceVariant,
@@ -763,7 +767,7 @@ class _MapScreenState extends State<MapScreen>
                 Text(
                   shop.address.isNotEmpty
                       ? shop.address
-                      : 'Address not provided',
+                      : AppLocalizations.of(context).mapAddressMissing,
                   style: textTheme.bodySmall?.copyWith(
                     fontFamily: 'InstrumentSans',
                     color: colorScheme.onSurfaceVariant,
@@ -804,7 +808,7 @@ class _MapScreenState extends State<MapScreen>
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text('Call'),
+                        child: Text(AppLocalizations.of(context).mapCall),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -840,7 +844,7 @@ class _MapScreenState extends State<MapScreen>
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text('Enquire'),
+                        child: Text(AppLocalizations.of(context).mapEnquire),
                       ),
                     ),
                   ],

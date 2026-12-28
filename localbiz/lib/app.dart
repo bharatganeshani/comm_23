@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'core/session/session_controller.dart';
+import 'core/locale/locale_controller.dart';
+import 'l10n/app_localizations.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/auth/services/auth_provider.dart';
 import 'features/customer/screens/map_screen.dart';
@@ -19,6 +22,7 @@ class App extends StatelessWidget {
       providers: [
         ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
         ChangeNotifierProvider<ThemeController>(create: (_) => ThemeController()),
+        ChangeNotifierProvider<LocaleController>(create: (_) => LocaleController()),
         ChangeNotifierProvider<SessionController>(create: (_) => SessionController()..initialize()),
       ],
       child: const _AppBuilder(),
@@ -45,13 +49,18 @@ class _AppBuilderState extends State<_AppBuilder> {
 
   @override
   Widget build(BuildContext context) {
+    final localeController = context.watch<LocaleController>();
+    Intl.defaultLocale = localeController.languageCode;
     return Consumer<ThemeController>(
       builder: (context, themeController, _) {
         return MaterialApp(
           title: 'Shopspot',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
+          locale: localeController.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: _localizedTextTheme(AppTheme.light, localeController.languageCode),
+          darkTheme: _localizedTextTheme(AppTheme.dark, localeController.languageCode),
           themeMode: themeController.mode,
           home: themeController.initialized
               ? const _AuthGate()
@@ -60,6 +69,17 @@ class _AppBuilderState extends State<_AppBuilder> {
                 ),
         );
       },
+    );
+  }
+
+  ThemeData _localizedTextTheme(ThemeData theme, String languageCode) {
+    if (languageCode == 'en') return theme;
+    return theme.copyWith(
+      textTheme: theme.textTheme.copyWith(
+        bodyLarge: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+        bodyMedium: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
+        bodySmall: theme.textTheme.bodySmall?.copyWith(height: 1.5),
+      ),
     );
   }
 }

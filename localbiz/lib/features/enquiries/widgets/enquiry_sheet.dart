@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/services/interaction_service.dart';
 import '../../../core/utils/validators.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
 
 class EnquirySheet extends StatefulWidget {
@@ -65,21 +66,23 @@ class _EnquirySheetState extends State<EnquirySheet> {
       }
 
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         final messenger = ScaffoldMessenger.of(context);
         final successColor = Theme.of(context).colorScheme.primary;
         Navigator.of(context).pop();
         messenger.showSnackBar(
           SnackBar(
-            content: Text('Enquiry sent to ${widget.shopName ?? 'the shop'}'),
+            content: Text(l10n.enquirySent(widget.shopName ?? l10n.shopGeneric)),
             backgroundColor: successColor,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to send enquiry: $e'),
+            content: Text(l10n.enquiryFailed(e.toString())),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -91,12 +94,14 @@ class _EnquirySheetState extends State<EnquirySheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final shopName = widget.shopName ?? l10n.shopGeneric;
     final title = widget.productName != null
-        ? 'Enquire at ${widget.shopName ?? 'the shop'}'
-        : 'Enquire at ${widget.shopName ?? 'the shop'}';
+        ? l10n.enquiryAtShop(shopName)
+        : l10n.enquiryAtShop(shopName);
     final subtitle = widget.productName != null
-        ? 'About: ${widget.productName}'
-        : 'General enquiry';
+        ? l10n.enquiryAboutProduct(widget.productName!)
+        : l10n.enquiryGeneral;
 
     return Padding(
       padding: EdgeInsets.only(
@@ -139,7 +144,7 @@ class _EnquirySheetState extends State<EnquirySheet> {
                 fontFamily: 'InstrumentSans',
               ),
               decoration: InputDecoration(
-                hintText: 'Ask about stock, price or timing',
+                hintText: l10n.enquiryHint,
                 hintStyle: TextStyle(
                   color: Theme.of(context).textTheme.bodySmall?.color,
                   fontFamily: 'InstrumentSans',
@@ -200,7 +205,7 @@ class _EnquirySheetState extends State<EnquirySheet> {
                     onPressed: _isLoading
                         ? null
                         : () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: Text(l10n.commonCancel),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -218,7 +223,7 @@ class _EnquirySheetState extends State<EnquirySheet> {
                               ),
                             ),
                           )
-                        : const Text('Send enquiry'),
+                        : Text(l10n.enquirySend),
                   ),
                 ),
               ],

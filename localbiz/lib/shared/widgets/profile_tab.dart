@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/locale/locale_controller.dart';
 import '../../features/auth/services/auth_provider.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/user_profile.dart';
 
 class ProfileTab extends StatelessWidget {
@@ -10,19 +12,18 @@ class ProfileTab extends StatelessWidget {
   final UserProfile profile;
 
   Future<void> _confirmSignOut(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         icon: Icon(Icons.logout_rounded, color: cs.error),
-        title: const Text('Sign out?'),
-        content: const Text(
-          'You can sign back in to access your account again.',
-        ),
+        title: Text(l10n.profileSignOutPrompt),
+        content: Text(l10n.profileConfirmSignOut),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton.tonal(
             style: FilledButton.styleFrom(
@@ -30,7 +31,7 @@ class ProfileTab extends StatelessWidget {
               backgroundColor: cs.error.withOpacity(0.10),
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Sign out'),
+            child: Text(l10n.profileSignOut),
           ),
         ],
       ),
@@ -43,12 +44,13 @@ class ProfileTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final isBusy = context.watch<AuthProvider>().isBusy;
     final name = profile.fullName.trim().isNotEmpty
         ? profile.fullName.trim()
-        : 'Shopspot User';
+        : l10n.profileDefaultName;
     final nameParts = name.split(RegExp(r'\s+'));
     final initials = nameParts
         .take(2)
@@ -56,14 +58,14 @@ class ProfileTab extends StatelessWidget {
         .join();
     final isVendor = profile.role == UserRole.vendor;
     final roleDescription = isVendor
-        ? 'Manage your storefront and connect with customers.'
-        : 'Discover local shops and keep your enquiries in one place.';
+        ? l10n.profileVendorDescription
+        : l10n.profileCustomerDescription;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 36),
       children: [
         Text(
-          'Your profile',
+          l10n.profileYourProfile,
           style: theme.textTheme.headlineMedium?.copyWith(
             fontFamily: 'Fraunces',
             fontWeight: FontWeight.w600,
@@ -72,7 +74,7 @@ class ProfileTab extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Your account details and preferences.',
+          l10n.profileAccountPreferences,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: cs.onSurfaceVariant,
             fontFamily: 'InstrumentSans',
@@ -87,8 +89,8 @@ class ProfileTab extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         _SectionHeading(
-          title: 'Contact details',
-          subtitle: 'The information linked to your account.',
+          title: l10n.profileContactDetails,
+          subtitle: l10n.profileInformationLinked,
         ),
         const SizedBox(height: 12),
         Card(
@@ -98,25 +100,45 @@ class ProfileTab extends StatelessWidget {
               children: [
                 _ProfileDetail(
                   icon: Icons.mail_outline_rounded,
-                  label: 'Email address',
+                  label: l10n.profileEmailAddress,
                   value: profile.email.isNotEmpty
                       ? profile.email
-                      : 'Not provided',
+                      : l10n.profileNotProvided,
                 ),
                 Divider(color: cs.outline.withOpacity(0.45)),
                 _ProfileDetail(
                   icon: Icons.phone_outlined,
-                  label: 'Phone number',
+                  label: l10n.profilePhoneNumber,
                   value: profile.phone.isNotEmpty
                       ? profile.phone
-                      : 'Not provided',
+                      : l10n.profileNotProvided,
                 ),
               ],
             ),
           ),
         ),
         const SizedBox(height: 22),
-        _SectionHeading(title: 'Account type', subtitle: roleDescription),
+        _SectionHeading(title: l10n.profileLanguage, subtitle: ''),
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Consumer<LocaleController>(
+              builder: (context, locale, _) => SegmentedButton<String>(
+                segments: [
+                  ButtonSegment(value: 'en', label: Text(l10n.languageNameEn)),
+                  ButtonSegment(value: 'kn', label: Text(l10n.languageNameKn)),
+                  ButtonSegment(value: 'hi', label: Text(l10n.languageNameHi)),
+                ],
+                selected: {locale.languageCode},
+                onSelectionChanged: (codes) => locale.setLanguage(codes.first),
+                showSelectedIcon: false,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 22),
+        _SectionHeading(title: l10n.profileAccountType, subtitle: roleDescription),
         const SizedBox(height: 12),
         Card(
           child: Padding(
@@ -134,7 +156,11 @@ class ProfileTab extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${profile.role.label} account',
+                        l10n.profileAccountLabel(
+                          profile.role == UserRole.vendor
+                              ? l10n.authVendor
+                              : l10n.authCustomer,
+                        ),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: cs.onSurface,
@@ -143,7 +169,11 @@ class ProfileTab extends StatelessWidget {
                       if (profile.createdAt != null) ...[
                         const SizedBox(height: 4),
                         Text(
-                          'Member since ${MaterialLocalizations.of(context).formatMediumDate(profile.createdAt!.toLocal())}',
+                          l10n.profileMemberSince(
+                            MaterialLocalizations.of(context).formatMediumDate(
+                              profile.createdAt!.toLocal(),
+                            ),
+                          ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
@@ -160,7 +190,7 @@ class ProfileTab extends StatelessWidget {
         Divider(color: cs.outline.withOpacity(0.45)),
         const SizedBox(height: 18),
         Text(
-          'Session',
+          l10n.profileSession,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w600,
             color: cs.onSurface,
@@ -168,7 +198,7 @@ class ProfileTab extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Sign out of Shopspot on this device.',
+          l10n.profileSignOutDevice,
           style: theme.textTheme.bodySmall?.copyWith(
             color: cs.onSurfaceVariant,
           ),
@@ -193,12 +223,12 @@ class ProfileTab extends StatelessWidget {
                     color: cs.error,
                   ),
                 )
-              : const Row(
+              : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.logout_rounded, size: 18),
                     SizedBox(width: 9),
-                    Text('Sign out'),
+                    Text(l10n.profileSignOut),
                   ],
                 ),
         ),
@@ -224,6 +254,7 @@ class _ProfileHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final isVendor = role == UserRole.vendor;
+    final l10n = AppLocalizations.of(context);
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -280,7 +311,9 @@ class _ProfileHero extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  email.isNotEmpty ? email : 'Email not provided',
+                  email.isNotEmpty
+                      ? email
+                      : l10n.profileEmailMissing,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -312,7 +345,11 @@ class _ProfileHero extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        '${role.label} account',
+                        l10n.profileAccountLabel(
+                          role == UserRole.vendor
+                              ? l10n.authVendor
+                              : l10n.authCustomer,
+                        ),
                         style: TextStyle(
                           color: cs.onPrimary,
                           fontSize: 12,

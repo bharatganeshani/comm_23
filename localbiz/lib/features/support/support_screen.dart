@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../../core/locale/locale_controller.dart';
 import '../../../core/services/support_service.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/checker_background.dart';
 import '../../../widgets/chat_bubble.dart';
@@ -27,28 +30,21 @@ class _SupportScreenState extends State<SupportScreen> {
   bool _showStarterPrompts = true;
   bool _showIdleActions = false;
   bool _isChangingConversation = false;
+  bool _initialized = false;
 
   static const Duration _idlePromptDelay = Duration(minutes: 10);
-
-  static const String _welcomeMessage =
-      'Hey, I’m Joe, your Shopspot guide. I can help you find shops and products, learn how to use the app, or manage your shop. What would you like to do?';
-
-  static const List<String> _starterPrompts = [
-    'What can you help me with?',
-    'Help me find a product',
-    'How do I manage my shop?',
-  ];
 
   @override
   void initState() {
     super.initState();
-    _messages = [
-      {
-        'role': 'assistant',
-        'content': _welcomeMessage,
-        'created_at': DateTime.now().toIso8601String(),
-      },
-    ];
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
+    _messages = [_welcomeEntry()];
     _loadConversation();
   }
 
@@ -84,7 +80,9 @@ class _SupportScreenState extends State<SupportScreen> {
       if (mounted) {
         setState(() => _isLoadingConversation = false);
         _showSnackBar(
-          'Failed to load conversation: ${e.toString().replaceFirst('Exception: ', '')}',
+          AppLocalizations.of(context).supportLoadFailure(
+            e.toString().replaceFirst('Exception: ', ''),
+          ),
         );
       }
     }
@@ -113,7 +111,11 @@ class _SupportScreenState extends State<SupportScreen> {
           _conversationId ?? await _supportService.createConversation();
       _conversationId = conversationId;
       if (!mounted) return;
-      final result = await _supportService.sendMessage(text, conversationId);
+      final result = await _supportService.sendMessage(
+        text,
+        conversationId,
+        context.read<LocaleController>().languageCode,
+      );
       _conversationId = result.conversationId;
       if (mounted) {
         setState(() {
@@ -127,23 +129,17 @@ class _SupportScreenState extends State<SupportScreen> {
         _scrollToBottom();
         _resetIdleTimer();
       }
-    } on TimeoutException {
-      if (mounted) {
-        setState(() {
-          _messages.add({
-            'role': 'assistant',
-            'content': 'The help assistant took too long. Try again.',
-            'created_at': DateTime.now().toIso8601String(),
-          });
-          _isSending = false;
-        });
-        _scrollToBottom();
-        _showSnackBar('The help assistant took too long. Try again.');
-        _resetIdleTimer();
-      }
     } on Exception catch (e) {
       if (mounted) {
-        String errorMessage = e.toString().replaceFirst('Exception: ', '');
+        final l10n = AppLocalizations.of(context);
+        final errorMessage = e is SupportServiceError
+            ? switch (e.code) {
+                SupportErrorCode.limit => l10n.assistantLimit,
+                SupportErrorCode.timeout => l10n.assistantTimeout,
+                SupportErrorCode.signIn => l10n.assistantSignIn,
+                SupportErrorCode.unavailable => l10n.assistantUnavailable,
+              }
+            : l10n.assistantUnavailable;
         setState(() {
           _messages.add({
             'role': 'assistant',
@@ -200,7 +196,9 @@ class _SupportScreenState extends State<SupportScreen> {
       if (mounted) {
         setState(() => _isChangingConversation = false);
         _showSnackBar(
-          'Could not start a new chat: ${e.toString().replaceFirst('Exception: ', '')}',
+          AppLocalizations.of(context).supportStartFailure(
+            e.toString().replaceFirst('Exception: ', ''),
+          ),
         );
         _resetIdleTimer();
       }
@@ -208,21 +206,20 @@ class _SupportScreenState extends State<SupportScreen> {
   }
 
   Future<void> _confirmEndChat() async {
+    final l10n = AppLocalizations.of(context);
     final shouldEnd = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('End and delete this chat?'),
-        content: const Text(
-          'This conversation and its messages will be deleted now.',
-        ),
+        title: Text(l10n.supportEndDeletePrompt),
+        content: Text(l10n.supportEndDeleteContent),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('End chat'),
+            child: Text(l10n.supportEndChat),
           ),
         ],
       ),
@@ -249,7 +246,9 @@ class _SupportScreenState extends State<SupportScreen> {
       if (mounted) {
         setState(() => _isChangingConversation = false);
         _showSnackBar(
-          'Could not end chat: ${e.toString().replaceFirst('Exception: ', '')}',
+          AppLocalizations.of(context).supportEndFailure(
+            e.toString().replaceFirst('Exception: ', ''),
+          ),
         );
         _resetIdleTimer();
       }
@@ -258,7 +257,7 @@ class _SupportScreenState extends State<SupportScreen> {
 
   Map<String, dynamic> _welcomeEntry() => {
     'role': 'assistant',
-    'content': _welcomeMessage,
+    'content': AppLocalizations.of(context).assistantWelcome,
     'created_at': DateTime.now().toIso8601String(),
   };
 
@@ -288,14 +287,15 @@ class _SupportScreenState extends State<SupportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Joe'),
+        title: Text(l10n.supportTitle),
         actions: [
-          TextButton(onPressed: () {}, child: const Text('Contact the team')),
+          TextButton(onPressed: () {}, child: Text(l10n.supportContactTeam)),
           const SizedBox(width: 8),
         ],
       ),
@@ -318,7 +318,11 @@ class _SupportScreenState extends State<SupportScreen> {
                           child: Wrap(
                             spacing: 8,
                             runSpacing: 4,
-                            children: _starterPrompts
+                            children: <String>[
+                                  l10n.supportPromptGeneral,
+                                  l10n.supportPromptProduct,
+                                  l10n.supportPromptShop,
+                                ]
                                 .map(
                                   (prompt) => ActionChip(
                                     label: Text(prompt),
@@ -337,7 +341,7 @@ class _SupportScreenState extends State<SupportScreen> {
                           padding: const EdgeInsets.only(top: 16, bottom: 8),
                           child: Center(
                             child: Text(
-                              'Replies come from the app\'s data only.',
+                              l10n.assistantFooter,
                               style: textTheme.bodySmall?.copyWith(
                                 color: colorScheme.secondary,
                               ),
@@ -404,7 +408,7 @@ class _SupportScreenState extends State<SupportScreen> {
                         child: AppTextField(
                           controller: _messageController,
                           label: '',
-                          hint: 'Ask about shops, products, offers...',
+                          hint: l10n.assistantAskHint,
                           prefixIcon: Icons.chat_bubble_outline_rounded,
                           textInputAction: TextInputAction.send,
                           onSubmitted: (_) => _sendMessage(),
@@ -426,7 +430,7 @@ class _SupportScreenState extends State<SupportScreen> {
                         width: 56,
                         height: 56,
                         child: IconButton.filled(
-                          tooltip: 'Send message',
+                          tooltip: l10n.supportSendMessage,
                           onPressed: _isSending ? null : _sendMessage,
                           icon: _isSending
                               ? const SizedBox(
@@ -465,7 +469,7 @@ class _SupportScreenState extends State<SupportScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Still there? Choose what to do with this chat.',
+            AppLocalizations.of(context).supportIdleTitle,
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 8),
@@ -476,22 +480,22 @@ class _SupportScreenState extends State<SupportScreen> {
               OutlinedButton.icon(
                 onPressed: _isChangingConversation ? null : _resetIdleTimer,
                 icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text('Continue'),
+                label: Text(AppLocalizations.of(context).supportContinue),
               ),
               OutlinedButton.icon(
                 onPressed: _isChangingConversation ? null : _startNewChat,
                 icon: const Icon(Icons.add_comment_outlined),
-                label: const Text('New chat'),
+                label: Text(AppLocalizations.of(context).supportNewChat),
               ),
               TextButton.icon(
                 onPressed: _isChangingConversation ? null : _confirmEndChat,
                 icon: const Icon(Icons.delete_outline_rounded),
-                label: const Text('End chat'),
+                label: Text(AppLocalizations.of(context).supportEndChat),
               ),
             ],
           ),
           Text(
-            'Chats inactive for 30 days are deleted automatically.',
+            AppLocalizations.of(context).supportIdleExpiry,
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: colorScheme.onSurfaceVariant),
           ),

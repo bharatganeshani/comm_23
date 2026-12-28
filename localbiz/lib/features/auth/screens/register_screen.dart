@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/utils/validators.dart';
 import '../../../models/user_profile.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -39,6 +40,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
+    final l10n = AppLocalizations.of(context);
 
     final auth = context.read<AuthProvider>();
     final result = await auth.signUp(
@@ -68,15 +70,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           title: Text(
-            'Verify your email',
+            l10n.authVerifyEmail,
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurface,
               fontFamily: 'Fraunces',
             ),
           ),
           content: Text(
-            'We sent a verification link to ${_emailController.text.trim()}. '
-            'Please verify your email and then sign in.',
+            l10n.authVerifyEmailBody(_emailController.text.trim()),
             style: TextStyle(
               color: Theme.of(context).textTheme.bodyMedium?.color,
               fontFamily: 'InstrumentSans',
@@ -86,7 +87,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
               child: Text(
-                'OK',
+                l10n.authOk,
                 style: TextStyle(color: Theme.of(context).colorScheme.primary),
               ),
             ),
@@ -104,6 +105,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final isBusy = context.watch<AuthProvider>().isBusy;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -132,8 +134,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AuthHeader(
-                      title: 'Create your account',
-                      subtitle: 'Join Shopspot as a customer or local vendor.',
+                      title: l10n.authCreateYourAccount,
+                      subtitle: l10n.authRegisterSubtitle,
                     ),
                     const SizedBox(height: 24),
                     RoleSelector(
@@ -143,17 +145,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 18),
                     AppTextField(
                       controller: _nameController,
-                      label: 'Full name',
-                      hint: 'Alex Johnson',
+                      label: l10n.authFullName,
+                      hint: l10n.authFullNameExample,
                       prefixIcon: Icons.person_outline_rounded,
                       textInputAction: TextInputAction.next,
-                      validator: (v) => AppValidators.requiredField(v, 'Full name'),
+                      validator: (v) => AppValidators.requiredField(v, l10n.authFullName),
                     ),
                     const SizedBox(height: 14),
                     AppTextField(
                       controller: _emailController,
-                      label: 'Email address',
-                      hint: 'you@example.com',
+                      label: l10n.profileEmailAddress,
+                      hint: l10n.authEmailExample,
                       prefixIcon: Icons.mail_outline_rounded,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
@@ -162,8 +164,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 14),
                     AppTextField(
                       controller: _phoneController,
-                      label: 'Phone number',
-                      hint: '+91 98765 43210',
+                      label: l10n.profilePhoneNumber,
+                      hint: l10n.authPhoneExample,
                       prefixIcon: Icons.phone_outlined,
                       keyboardType: TextInputType.phone,
                       textInputAction: TextInputAction.next,
@@ -172,8 +174,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 14),
                     AppTextField(
                       controller: _passwordController,
-                      label: 'Password',
-                      hint: 'At least 6 characters',
+                      label: l10n.authPassword,
+                      hint: l10n.authAtLeast6,
                       prefixIcon: Icons.lock_outline_rounded,
                       isPassword: true,
                       textInputAction: TextInputAction.next,
@@ -182,8 +184,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 14),
                     AppTextField(
                       controller: _confirmPasswordController,
-                      label: 'Confirm password',
-                      hint: 'Re-enter your password',
+                      label: l10n.authConfirmPassword,
+                      hint: l10n.authReenterPassword,
                       prefixIcon: Icons.lock_outline_rounded,
                       isPassword: true,
                       textInputAction: TextInputAction.done,
@@ -192,7 +194,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 22),
                     AppButton(
-                      label: 'Create ${_selectedRole.label} Account',
+                      label: l10n.authCreateRoleAccount(
+                        _selectedRole == UserRole.vendor
+                            ? l10n.authVendor
+                            : l10n.authCustomer,
+                      ),
                       isLoading: isBusy,
                       onPressed: _submit,
                     ),

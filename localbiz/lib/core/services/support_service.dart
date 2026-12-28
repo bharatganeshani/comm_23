@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:supabase_flutter/supabase_flutter.dart' show FunctionException;
 
+import '../locale/locale_controller.dart';
 import '../services/supabase_client.dart' show supabase;
 
 class SupportReply {
@@ -12,38 +13,53 @@ class SupportReply {
   final String reply;
 }
 
+enum SupportErrorCode { limit, unavailable, timeout, signIn }
+
+class SupportServiceError implements Exception {
+  const SupportServiceError(this.code);
+  final SupportErrorCode code;
+}
+
 class SupportService {
   SupportService._();
   static final SupportService instance = SupportService._();
 
+  static String normalizeLanguage(String? code) =>
+      LocaleController.normalizeCode(code);
+
   Future<SupportReply> sendMessage(
     String message,
     String? conversationId,
+    String language,
   ) async {
     try {
       final response = await supabase.functions
           .invoke(
             'support-agent',
-            body: {'message': message, 'conversationId': conversationId}
+            body: {
+              'message': message,
+              'conversationId': conversationId,
+              'language': normalizeLanguage(language),
+            }
               ..removeWhere((_, v) => v == null),
           )
-          .timeout(const Duration(seconds: 125));
+          .timeout(const Duration(seconds: 20));
 
       if (response.status == 401) {
-        throw Exception('Please sign in again.');
+        throw const SupportServiceError(SupportErrorCode.signIn);
       }
       if (response.status == 429) {
-        throw Exception("You have reached today's limit. Try again tomorrow.");
+        throw const SupportServiceError(SupportErrorCode.limit);
       }
       if (response.status == 404) {
-        throw Exception('The help assistant is not set up yet.');
+        throw const SupportServiceError(SupportErrorCode.unavailable);
       }
 
       final data = response.data as Map<String, dynamic>?;
       if (data == null ||
           data['conversationId'] == null ||
           data['reply'] == null) {
-        throw Exception('Invalid response from assistant');
+        throw const SupportServiceError(SupportErrorCode.unavailable);
       }
 
       return SupportReply(
@@ -51,48 +67,55 @@ class SupportService {
         reply: data['reply'] as String,
       );
     } on TimeoutException {
-      throw Exception('The help assistant took too long. Try again.');
+      throw const SupportServiceError(SupportErrorCode.timeout);
     } on FunctionException catch (e) {
       final details = e.details;
       if (details is String) {
         try {
           final decoded = jsonDecode(details);
           if (decoded is Map && decoded['error'] is String) {
-            throw Exception(decoded['error'] as String);
+            final error = (decoded['error'] as String).toLowerCase();
+            if (error.contains('limit')) {
+              throw const SupportServiceError(SupportErrorCode.limit);
+            }
+            if (error.contains('unauthorized') || error.contains('sign in')) {
+              throw const SupportServiceError(SupportErrorCode.signIn);
+            }
+            throw const SupportServiceError(SupportErrorCode.unavailable);
           }
         } on FormatException {
           // Keep the status based fallback below for non-JSON function errors.
         }
       }
-      if (e.status == 401) throw Exception('Please sign in again.');
-      if (e.status == 429) {
-        throw Exception("You have reached today's limit. Try again tomorrow.");
+      if (e.status == 401) {
+        throw const SupportServiceError(SupportErrorCode.signIn);
       }
-      throw Exception(
-        'The help assistant is unavailable right now (HTTP ${e.status}).',
-      );
+      if (e.status == 429) {
+        throw const SupportServiceError(SupportErrorCode.limit);
+      }
+      throw const SupportServiceError(SupportErrorCode.unavailable);
     } on Exception catch (e) {
       final errorStr = e.toString().toLowerCase();
       if (errorStr.contains('not signed in') ||
           errorStr.contains('unauthorized') ||
           errorStr.contains('401')) {
-        throw Exception('Please sign in again.');
+        throw const SupportServiceError(SupportErrorCode.signIn);
       }
       if (errorStr.contains('limit') || errorStr.contains('429')) {
-        throw Exception("You have reached today's limit. Try again tomorrow.");
+        throw const SupportServiceError(SupportErrorCode.limit);
       }
       if (errorStr.contains('not set up') || errorStr.contains('404')) {
-        throw Exception('The help assistant is not set up yet.');
+        throw const SupportServiceError(SupportErrorCode.unavailable);
       }
       if (errorStr.contains('socket') ||
           errorStr.contains('network') ||
           errorStr.contains('connection')) {
-        throw Exception('Check your internet connection and try again.');
+        throw const SupportServiceError(SupportErrorCode.unavailable);
       }
       if (errorStr.contains('timeout')) {
-        throw Exception('The help assistant took too long. Try again.');
+        throw const SupportServiceError(SupportErrorCode.timeout);
       }
-      throw Exception('The help assistant is unavailable right now.');
+      throw const SupportServiceError(SupportErrorCode.unavailable);
     }
   }
 
