@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/services/interaction_service.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../features/enquiries/widgets/enquiry_sheet.dart';
 import '../../../models/product_model.dart';
 
@@ -46,6 +47,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final vendorId = widget.vendorId?.isNotEmpty == true
         ? widget.vendorId!
         : widget.product.vendorId;
@@ -74,7 +76,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 child: Text(
-                  'Back',
+                  l10n.commonBack,
                   style: tt.bodyMedium?.copyWith(
                         color: cs.primary,
                         fontFamily: 'InstrumentSans',
@@ -206,7 +208,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          widget.product.isAvailable ? 'In stock' : 'Out of stock',
+                          widget.product.isAvailable
+                              ? l10n.productInStock
+                              : l10n.productOutOfStock,
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontFamily: 'InstrumentSans',
@@ -219,7 +223,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   const SizedBox(height: 16),
                   if (widget.product.description.isNotEmpty) ...[
                     Text(
-                      'Description',
+                      l10n.commonDescription,
                       style: tt.titleMedium?.copyWith(
                             fontFamily: 'Fraunces',
                             fontWeight: FontWeight.w600,
@@ -240,7 +244,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     Divider(color: cs.outline, height: 1),
                     const SizedBox(height: 16),
                     Text(
-                      'Shop details',
+                      l10n.shopDetails,
                       style: tt.titleMedium?.copyWith(
                         fontFamily: 'Fraunces',
                         fontWeight: FontWeight.w600,
@@ -268,7 +272,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ],
                     if (widget.product.shopContactNumber.isNotEmpty) ...[
                       const SizedBox(height: 6),
-                      Text('Contact: ${widget.product.shopContactNumber}', style: tt.bodyMedium),
+                      Text(l10n.commonContactNumber(widget.product.shopContactNumber), style: tt.bodyMedium),
                     ],
                   ],
                 ],
@@ -293,7 +297,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                 );
               },
-              child: const Text('Enquire about this product'),
+              child: Text(l10n.productEnquireButton),
             ),
           ],
         ),

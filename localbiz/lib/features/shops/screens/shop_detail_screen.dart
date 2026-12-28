@@ -12,6 +12,7 @@ import '../../../features/shops/screens/product_detail_screen.dart';
 import '../../../models/offer_model.dart';
 import '../../../models/product_model.dart';
 import '../../../models/shop_model.dart' show ShopModel;
+import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/offer_card.dart';
 import '../../../shared/widgets/product_card.dart';
@@ -94,6 +95,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -115,7 +117,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 child: Text(
-                  'Back',
+                  l10n.commonBack,
                   style: tt.bodyMedium?.copyWith(
                     color: cs.primary,
                     fontFamily: 'InstrumentSans',
@@ -168,7 +170,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          widget.shop.isActive ? 'Open' : 'Closed',
+                          widget.shop.isActive ? l10n.commonOpen : l10n.commonClosed,
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontFamily: 'InstrumentSans',
@@ -247,7 +249,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                       Expanded(
                         child: OutlinedButton.icon(
                           icon: const Icon(Icons.open_in_new, size: 18),
-                          label: const Text('Open in Maps'),
+                          label: Text(l10n.shopOpenMapsButton),
                           onPressed: () => _openInMaps(widget.shop),
                         ),
                       ),
@@ -255,7 +257,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                       Expanded(
                         child: ElevatedButton.icon(
                           icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                          label: const Text('Enquire'),
+                          label: Text(l10n.shopEnquire),
                           onPressed: () {
                             final session = context.read<SessionController>();
                             showModalBottomSheet(
@@ -275,21 +277,21 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  const SectionHeader(title: 'Products'),
+                  SectionHeader(title: l10n.listProducts),
                   const SizedBox(height: 10),
                   if (_isLoading)
                     const Center(child: CircularProgressIndicator())
                   else if (_productsError != null)
                     EmptyStateCard(
-                      title: 'Could not load products',
-                      subtitle: _productsError!,
-                      actionLabel: 'Try again',
+                      title: l10n.productErrorLoading,
+                      subtitle: l10n.commonOperationFailed,
+                      actionLabel: l10n.commonTryAgain,
                       onAction: _loadData,
                     )
                   else if (_products.isEmpty)
-                    const EmptyStateCard(
-                      title: 'No products yet',
-                      subtitle: 'Products will appear here when the vendor adds them.',
+                    EmptyStateCard(
+                      title: l10n.shopNoProductsYet,
+                      subtitle: l10n.shopNoProductsHelp,
                     )
                   else
                     SizedBox(
@@ -327,8 +329,8 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                     ),
                   const SizedBox(height: 24),
                   SectionHeader(
-                    title: 'Offers',
-                    actionLabel: 'View all',
+                    title: l10n.vendorOffers,
+                    actionLabel: l10n.commonViewAll,
                     onActionTap: () {},
                   ),
                   const SizedBox(height: 10),
@@ -336,15 +338,15 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                     const Center(child: CircularProgressIndicator())
                   else if (_offersError != null)
                     EmptyStateCard(
-                      title: 'Could not load offers',
-                      subtitle: _offersError!,
-                      actionLabel: 'Try again',
+                      title: l10n.offerErrorLoading,
+                      subtitle: l10n.commonOperationFailed,
+                      actionLabel: l10n.commonTryAgain,
                       onAction: _loadData,
                     )
                   else if (_offers.isEmpty)
-                    const EmptyStateCard(
-                      title: 'No offers available',
-                      subtitle: 'Check back soon for deals from this shop.',
+                    EmptyStateCard(
+                      title: l10n.shopNoOffers,
+                      subtitle: l10n.shopNoOffersHelp,
                     )
                   else
                     ..._offers.map(

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../features/auth/services/auth_provider.dart';
 import '../../../features/enquiries/screens/enquiry_thread_screen.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
@@ -23,18 +25,19 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final profile = context.read<AuthProvider>().profile;
     if (profile == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Enquiries')),
-        body: Center(child: Text('Please sign in to view enquiries.')),
+        appBar: AppBar(title: Text(l10n.enquiriesVendorTitle)),
+        body: Center(child: Text(l10n.enquiriesPleaseSignIn)),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Enquiries',
+          l10n.enquiriesVendorTitle,
           style: Theme.of(context).textTheme.titleLarge
               ?.copyWith(fontFamily: 'Fraunces', fontWeight: FontWeight.w600),
         ),
@@ -50,10 +53,10 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
           if (snapshot.hasError && !snapshot.hasData) {
             return EnquiryInboxPlaceholder(
               icon: Icons.cloud_off_outlined,
-              title: 'Could not load enquiries',
-              message: snapshot.error.toString(),
+              title: l10n.enquiriesCouldNotLoad,
+              message: l10n.commonOperationFailed,
               actionIcon: Icons.refresh,
-              actionLabel: 'Try again',
+              actionLabel: l10n.enquiriesTryAgain,
               onAction: () => setState(() {}),
             );
           }
@@ -78,10 +81,12 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
                 _VendorInboxHeading(
-                  title: 'Customer conversations',
+                  title: l10n.enquiriesCustomerConversations,
                   subtitle: enquiries.isEmpty
-                      ? 'Customer questions about your shop and products will appear here.'
-                      : '${needsReply.length} waiting for your reply',
+                      ? l10n.enquiriesVendorEmptySubtitle
+                      : l10n.enquiriesWaitingForReply(
+                          AppFormatters.formatNumber(needsReply.length),
+                        ),
                 ),
                 const SizedBox(height: 16),
                 _VendorFilterRow(
@@ -93,16 +98,16 @@ class _VendorEnquiriesScreenState extends State<VendorEnquiriesScreen> {
                 ),
                 const SizedBox(height: 16),
                 if (enquiries.isEmpty)
-                  const EnquiryInboxPlaceholder(
+                  EnquiryInboxPlaceholder(
                     icon: Icons.inbox_outlined,
-                    title: 'No customer enquiries yet',
-                    message: 'When a customer contacts your shop, the conversation will show up here.',
+                    title: l10n.enquiriesNoCustomerYet,
+                    message: l10n.enquiriesCustomerStart,
                   )
                 else if (visible.isEmpty)
-                  const EnquiryInboxPlaceholder(
+                  EnquiryInboxPlaceholder(
                     icon: Icons.forum_outlined,
-                    title: 'No conversations in this filter',
-                    message: 'Choose another filter to see customer messages.',
+                    title: l10n.enquiriesNoConversationsFiltered,
+                    message: l10n.enquiriesChooseCustomerFilter,
                   )
                 else
                   ...visible.map(
@@ -179,19 +184,20 @@ class _VendorFilterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          _chip('All', allCount, _VendorEnquiryFilter.all),
+          _chip(l10n.enquiriesAll, allCount, _VendorEnquiryFilter.all),
           const SizedBox(width: 8),
           _chip(
-            'Needs reply',
+            l10n.enquiriesNeedsReply,
             needsReplyCount,
             _VendorEnquiryFilter.needsReply,
           ),
           const SizedBox(width: 8),
-          _chip('Replied', repliedCount, _VendorEnquiryFilter.replied),
+          _chip(l10n.enquiriesReplied, repliedCount, _VendorEnquiryFilter.replied),
         ],
       ),
     );
@@ -199,7 +205,7 @@ class _VendorFilterRow extends StatelessWidget {
 
   Widget _chip(String label, int count, _VendorEnquiryFilter value) {
     return ChoiceChip(
-      label: Text('$label  $count'),
+      label: Text('$label  ${AppFormatters.formatNumber(count)}'),
       selected: filter == value,
       onSelected: (_) => onSelected(value),
     );

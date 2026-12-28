@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../l10n/app_localizations.dart';
+import '../utils/auth_error_localizer.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
@@ -9,6 +10,7 @@ import '../widgets/auth_header.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 import '../../../widgets/theme_switch.dart';
+import '../../../widgets/language_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -42,7 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!ok && mounted && auth.errorMessage != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(auth.errorMessage!),
+          content: Text(localizeAuthError(auth.errorMessage, AppLocalizations.of(context))),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
@@ -59,6 +61,8 @@ class _LoginScreenState extends State<LoginScreen> {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         actions: [
+          const LanguageButton(),
+          const SizedBox(width: 8),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 160),
             child: const ThemeSwitch(),
@@ -88,7 +92,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       prefixIcon: Icons.mail_outline_rounded,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
-                      validator: AppValidators.email,
+                      validator: (v) => AppValidators.email(v, l10n),
                     ),
                     const SizedBox(height: 16),
                     AppTextField(
@@ -98,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       prefixIcon: Icons.lock_outline_rounded,
                       isPassword: true,
                       textInputAction: TextInputAction.done,
-                      validator: AppValidators.password,
+                      validator: (v) => AppValidators.password(v, l10n),
                     ),
                     const SizedBox(height: 8),
                     Align(

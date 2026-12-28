@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/app_localizations.dart';
 
 class CategoryChips extends StatelessWidget {
   const CategoryChips({
@@ -15,6 +16,7 @@ class CategoryChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
 
     return SizedBox(
       height: 38,
@@ -26,7 +28,7 @@ class CategoryChips extends StatelessWidget {
           final category = categories[index];
           final selected = category == selectedCategory;
           return ChoiceChip(
-            label: Text(category),
+            label: Text(_displayCategory(category, l10n)),
             selected: selected,
             onSelected: (_) => onSelected(category),
             showCheckmark: false,
@@ -51,3 +53,17 @@ class CategoryChips extends StatelessWidget {
     );
   }
 }
+
+String _displayCategory(String category, AppLocalizations l10n) => switch (category) {
+  'All' => l10n.categoryAll,
+  'Stationery' => l10n.categoryStationery,
+  'Clothing' => l10n.categoryClothing,
+  'Footwear' => l10n.categoryFootwear,
+  'Electronics' => l10n.categoryElectronics,
+  'Grocery' => l10n.categoryGrocery,
+  'Food' => l10n.categoryFood,
+  'Pharmacy' => l10n.categoryPharmacy,
+  'Salon' => l10n.categorySalon,
+  'Other' => l10n.categoryOther,
+  _ => category,
+};

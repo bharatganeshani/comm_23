@@ -198,7 +198,7 @@ class _MapScreenState extends State<MapScreen>
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).mapLoadFailure(e.toString())),
+            content: Text(AppLocalizations.of(context).commonOperationFailed),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -249,7 +249,7 @@ class _MapScreenState extends State<MapScreen>
             else if (_offersError != null)
               EmptyStateCard(
                 title: AppLocalizations.of(context).offerLoadFailed,
-                subtitle: _offersError!,
+                subtitle: AppLocalizations.of(context).commonOperationFailed,
                 actionLabel: AppLocalizations.of(context).offerTryAgain,
                 onAction: _loadOffers,
               )
@@ -462,7 +462,7 @@ class _MapScreenState extends State<MapScreen>
               bottom: 16,
               child: FloatingActionButton.small(
                 heroTag: 'fit-all-shop-locations',
-                tooltip: 'Show all shop locations',
+                tooltip: l10n.customerShowAllLocations,
                 onPressed: _fitMapToShops,
                 child: const Icon(Icons.zoom_out_map_rounded),
               ),

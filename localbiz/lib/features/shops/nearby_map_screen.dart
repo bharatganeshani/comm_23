@@ -14,6 +14,7 @@ import '../../../models/shop_model.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../widgets/theme_switch.dart';
 import '../../../widgets/open_street_map_support.dart';
+import '../../../l10n/app_localizations.dart';
 
 class NearbyMapScreen extends StatefulWidget {
   const NearbyMapScreen({super.key});
@@ -131,7 +132,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
     if (camera.zoom < _minZoomToLoad) {
       if (!mounted) return;
       setState(() {
-        _statusMessage = 'Zoom in to see shops nearby.';
+        _statusMessage = AppLocalizations.of(context).mapZoomPrompt;
         _visibleShops.clear();
       });
       return;
@@ -243,14 +244,15 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
       } else if (mounted) {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No matching location was found.')),
+          SnackBar(content: Text(AppLocalizations.of(context).mapNoLocation)),
         );
       }
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Failed to search: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).commonOperationFailed)),
+      );
     }
   }
 
@@ -295,25 +297,26 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final LatLng initialPosition = _currentPosition != null
         ? LatLng(_currentPosition!.latitude, _currentPosition!.longitude)
         : _defaultCenter;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Shops Nearby'),
+        title: Text(l10n.mapShopsNearby),
         actions: [
           if (_currentPosition != null)
             IconButton(
               icon: const Icon(Icons.my_location),
               onPressed: _animateToCurrentLocation,
-              tooltip: 'Center on me',
+              tooltip: l10n.mapCenterOnMe,
             ),
           IconButton(
             icon: const Icon(Icons.help_outline_rounded),
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const SupportScreen())),
-            tooltip: 'Ask Joe',
+            tooltip: l10n.supportAskJoe,
           ),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 160),
@@ -328,7 +331,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
             padding: const EdgeInsets.all(16),
             child: TextField(
               decoration: InputDecoration(
-                hintText: 'Search by address or area...',
+                hintText: l10n.mapSearchAddress,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
@@ -366,6 +369,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
     BuildContext context,
     LatLng initialPosition,
   ) {
+    final l10n = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final children = <Widget>[
@@ -467,7 +471,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Showing the default area. Allow location to centre the map on you.',
+                      l10n.mapLocationPrompt,
                       style: Theme.of(context).textTheme.bodySmall
                           ?.copyWith(color: cs.onErrorContainer),
                     ),
@@ -532,7 +536,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Loading shops...',
+                    l10n.listSearching,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
@@ -569,12 +573,12 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'No shops in this area',
+                    l10n.mapNoShopsNearby,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Pan or zoom to find shops nearby.',
+                    l10n.mapPanZoomPrompt,
                     style: Theme.of(context).textTheme.bodyMedium
                         ?.copyWith(color: cs.onSurfaceVariant),
                     textAlign: TextAlign.center,
@@ -604,6 +608,7 @@ class _ShopBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
 
     return SafeArea(
@@ -700,7 +705,7 @@ class _ShopBottomSheet extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.open_in_new, size: 18),
-                    label: const Text('Open in Maps'),
+                    label: Text(l10n.mapOpenMaps),
                     onPressed: onOpenInMaps,
                   ),
                 ),
@@ -708,7 +713,7 @@ class _ShopBottomSheet extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton.icon(
                     icon: const Icon(Icons.storefront, size: 18),
-                    label: const Text('View Details'),
+                    label: Text(l10n.mapViewDetails),
                     onPressed: onViewDetails,
                   ),
                 ),

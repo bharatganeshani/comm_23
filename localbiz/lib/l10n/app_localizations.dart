@@ -139,6 +139,912 @@ abstract class AppLocalizations {
   /// **'Catalogue'**
   String get navCatalogue;
 
+  /// No description provided for @navShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get navShop;
+
+  /// No description provided for @productItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get productItems;
+
+  /// No description provided for @offerEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Offer'**
+  String get offerEdit;
+
+  /// No description provided for @commonChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get commonChange;
+
+  /// No description provided for @shopAddPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add shop photos'**
+  String get shopAddPhotos;
+
+  /// No description provided for @shopMapLocationVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Location appears on customer map'**
+  String get shopMapLocationVisible;
+
+  /// No description provided for @shopMapLocationMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a map pin to appear on customer map'**
+  String get shopMapLocationMissing;
+
+  /// No description provided for @shopCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Current location ({coordinates})'**
+  String shopCurrentLocation(String coordinates);
+
+  /// No description provided for @shopCoordinatesCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates captured. Add a street address if you want it shown to customers.'**
+  String get shopCoordinatesCaptured;
+
+  /// No description provided for @shopLocationAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Location added to your shop.'**
+  String get shopLocationAdded;
+
+  /// No description provided for @shopLocationTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Location timed out. Allow location access in your browser/device settings and try again.'**
+  String get shopLocationTimeout;
+
+  /// No description provided for @shopTurnOnLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location services, then try again.'**
+  String get shopTurnOnLocation;
+
+  /// No description provided for @shopLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get location. Allow location access in your browser/device settings. On web, use localhost or HTTPS.'**
+  String get shopLocationUnavailable;
+
+  /// No description provided for @shopLocationBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is blocked. Enable it in your browser or system settings.'**
+  String get shopLocationBlocked;
+
+  /// No description provided for @shopLocationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was denied.'**
+  String get shopLocationDenied;
+
+  /// No description provided for @commonNetworkRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection and try again.'**
+  String get commonNetworkRetry;
+
+  /// No description provided for @commonOperationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete that action. Please try again.'**
+  String get commonOperationFailed;
+
+  /// No description provided for @shopCreatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop created successfully'**
+  String get shopCreatedSuccess;
+
+  /// No description provided for @shopUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop updated successfully'**
+  String get shopUpdatedSuccess;
+
+  /// No description provided for @shopSaveBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Save was blocked. Check the database policies for shops.'**
+  String get shopSaveBlocked;
+
+  /// No description provided for @shopSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save failed: {error}'**
+  String shopSaveFailed(String error);
+
+  /// No description provided for @shopPreviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR SHOP CARD'**
+  String get shopPreviewLabel;
+
+  /// No description provided for @shopPhotosAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} shop photos added'**
+  String shopPhotosAdded(String count);
+
+  /// No description provided for @shopGettingLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting location...'**
+  String get shopGettingLocation;
+
+  /// No description provided for @shopUseMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get shopUseMyLocation;
+
+  /// No description provided for @shopDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell customers about your shop'**
+  String get shopDescriptionHint;
+
+  /// No description provided for @shopAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'123 Main Street, City'**
+  String get shopAddressHint;
+
+  /// No description provided for @shopAddressInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'We’ll find this shop on the map automatically when you save. Enter the full street address for the most accurate location.'**
+  String get shopAddressInstruction;
+
+  /// No description provided for @shopNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'My Awesome Shop'**
+  String get shopNameHint;
+
+  /// No description provided for @shopCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get shopCategoryLabel;
+
+  /// No description provided for @categoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get categoryAll;
+
+  /// No description provided for @categoryStationery.
+  ///
+  /// In en, this message translates to:
+  /// **'Stationery'**
+  String get categoryStationery;
+
+  /// No description provided for @categoryClothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Clothing'**
+  String get categoryClothing;
+
+  /// No description provided for @categoryFootwear.
+  ///
+  /// In en, this message translates to:
+  /// **'Footwear'**
+  String get categoryFootwear;
+
+  /// No description provided for @categoryElectronics.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronics'**
+  String get categoryElectronics;
+
+  /// No description provided for @categoryGrocery.
+  ///
+  /// In en, this message translates to:
+  /// **'Grocery'**
+  String get categoryGrocery;
+
+  /// No description provided for @categoryFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get categoryFood;
+
+  /// No description provided for @categoryPharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy'**
+  String get categoryPharmacy;
+
+  /// No description provided for @categorySalon.
+  ///
+  /// In en, this message translates to:
+  /// **'Salon'**
+  String get categorySalon;
+
+  /// No description provided for @categoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get categoryOther;
+
+  /// No description provided for @customerGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String customerGreeting(String name);
+
+  /// No description provided for @customerIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover trusted shops, products, and offers near you.'**
+  String get customerIntro;
+
+  /// No description provided for @customerExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get customerExplore;
+
+  /// No description provided for @customerLocationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access denied. Showing all shops without distance.'**
+  String get customerLocationDenied;
+
+  /// No description provided for @customerNoNearbyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Local shops will appear here as vendors join Shopspot.'**
+  String get customerNoNearbyHelp;
+
+  /// No description provided for @customerNoNearbyFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No shops found nearby'**
+  String get customerNoNearbyFound;
+
+  /// No description provided for @customerLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to get location'**
+  String get customerLocationUnavailable;
+
+  /// No description provided for @customerShowAllLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all shop locations'**
+  String get customerShowAllLocations;
+
+  /// No description provided for @customerViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get customerViewAll;
+
+  /// No description provided for @productCreatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Product created successfully'**
+  String get productCreatedSuccess;
+
+  /// No description provided for @productUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Product updated successfully'**
+  String get productUpdatedSuccess;
+
+  /// No description provided for @productSaveBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Save was blocked. Check the database policies for products.'**
+  String get productSaveBlocked;
+
+  /// No description provided for @productSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save failed: {error}'**
+  String productSaveFailed(String error);
+
+  /// No description provided for @productUploadProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading image… this can take up to 45 seconds.'**
+  String get productUploadProgress;
+
+  /// No description provided for @productDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe your product'**
+  String get productDescriptionHint;
+
+  /// No description provided for @productVisibleToCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible to customers'**
+  String get productVisibleToCustomers;
+
+  /// No description provided for @productRequiredName.
+  ///
+  /// In en, this message translates to:
+  /// **'Product name'**
+  String get productRequiredName;
+
+  /// No description provided for @offerTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., 20% Off All Items'**
+  String get offerTitleHint;
+
+  /// No description provided for @offerTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get offerTitleRequired;
+
+  /// No description provided for @offerDiscountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., 20% OFF'**
+  String get offerDiscountHint;
+
+  /// No description provided for @offerTermsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms and conditions...'**
+  String get offerTermsHint;
+
+  /// No description provided for @offerCreatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer created successfully'**
+  String get offerCreatedSuccess;
+
+  /// No description provided for @offerUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer updated successfully'**
+  String get offerUpdatedSuccess;
+
+  /// No description provided for @offerFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer save failed: {error}'**
+  String offerFailure(String error);
+
+  /// No description provided for @productNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Blue T-Shirt'**
+  String get productNameHint;
+
+  /// No description provided for @enquiryCustomerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer enquiry'**
+  String get enquiryCustomerTitle;
+
+  /// No description provided for @shopOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'shop owner'**
+  String get shopOwner;
+
+  /// No description provided for @enquiryToShopOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'To {recipient}'**
+  String enquiryToShopOwner(String recipient);
+
+  /// No description provided for @enquiryForRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'For {recipient}'**
+  String enquiryForRecipient(String recipient);
+
+  /// No description provided for @enquiryReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied'**
+  String get enquiryReplied;
+
+  /// No description provided for @enquiryNeedsReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs reply'**
+  String get enquiryNeedsReply;
+
+  /// No description provided for @enquiryShopReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop replied'**
+  String get enquiryShopReplied;
+
+  /// No description provided for @enquiryAwaitingReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting reply'**
+  String get enquiryAwaitingReply;
+
+  /// No description provided for @enquiryReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get enquiryReceived;
+
+  /// No description provided for @enquirySentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get enquirySentStatus;
+
+  /// No description provided for @enquiryProductPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Product: {product}'**
+  String enquiryProductPrefix(String product);
+
+  /// No description provided for @offerValidUntilDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String offerValidUntilDate(String date);
+
+  /// No description provided for @productAvailabilityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get productAvailabilityLabel;
+
+  /// No description provided for @supportAskJoe.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Joe'**
+  String get supportAskJoe;
+
+  /// No description provided for @locationNearbyMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby Map'**
+  String get locationNearbyMap;
+
+  /// No description provided for @customerLoadFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load data: {error}'**
+  String customerLoadFailure(String error);
+
+  /// No description provided for @customerNearbyShops.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby shops'**
+  String get customerNearbyShops;
+
+  /// No description provided for @customerNoNearbyShops.
+  ///
+  /// In en, this message translates to:
+  /// **'No nearby shops yet'**
+  String get customerNoNearbyShops;
+
+  /// No description provided for @customerNearbyShopsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location access to find shops around you.'**
+  String get customerNearbyShopsHelp;
+
+  /// No description provided for @customerLatestProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest products'**
+  String get customerLatestProducts;
+
+  /// No description provided for @customerNoProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No products listed yet'**
+  String get customerNoProducts;
+
+  /// No description provided for @customerLatestProductsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest items from local stores will appear here.'**
+  String get customerLatestProductsHelp;
+
+  /// No description provided for @customerActiveOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Active offers'**
+  String get customerActiveOffers;
+
+  /// No description provided for @customerNoActiveOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'No active offers right now'**
+  String get customerNoActiveOffers;
+
+  /// No description provided for @customerOffersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check back soon for deals from nearby shops.'**
+  String get customerOffersHelp;
+
+  /// No description provided for @productNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Name'**
+  String get productNameLabel;
+
+  /// No description provided for @productDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get productDescriptionLabel;
+
+  /// No description provided for @productPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get productPriceLabel;
+
+  /// No description provided for @productUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Product'**
+  String get productUpdate;
+
+  /// No description provided for @productAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Product'**
+  String get productAdd;
+
+  /// No description provided for @offerTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer Title'**
+  String get offerTitleLabel;
+
+  /// No description provided for @offerDiscountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get offerDiscountLabel;
+
+  /// No description provided for @offerDescriptionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get offerDescriptionOptional;
+
+  /// No description provided for @offerUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Offer'**
+  String get offerUpdate;
+
+  /// No description provided for @offerAddAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Offer'**
+  String get offerAddAction;
+
+  /// No description provided for @shopNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Name'**
+  String get shopNameLabel;
+
+  /// No description provided for @shopDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get shopDescriptionLabel;
+
+  /// No description provided for @shopAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get shopAddressLabel;
+
+  /// No description provided for @shopContactLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Number'**
+  String get shopContactLabel;
+
+  /// No description provided for @shopCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Shop'**
+  String get shopCreateAction;
+
+  /// No description provided for @shopUpdateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Shop'**
+  String get shopUpdateAction;
+
+  /// No description provided for @shopRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get shopRemovePhoto;
+
+  /// No description provided for @shopImageReadFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open or read that image: {error}'**
+  String shopImageReadFailure(String error);
+
+  /// No description provided for @analyticsRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh analytics'**
+  String get analyticsRefresh;
+
+  /// No description provided for @analyticsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load analytics'**
+  String get analyticsFailed;
+
+  /// No description provided for @analyticsNoActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity yet'**
+  String get analyticsNoActivity;
+
+  /// No description provided for @analyticsNoActivityHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Views appear here when customers open your shop.'**
+  String get analyticsNoActivityHelp;
+
+  /// No description provided for @analyticsShopViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop views'**
+  String get analyticsShopViews;
+
+  /// No description provided for @analyticsProductViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Product views'**
+  String get analyticsProductViews;
+
+  /// No description provided for @analyticsOfferClicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer clicks'**
+  String get analyticsOfferClicks;
+
+  /// No description provided for @analyticsShopViews7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop views, last 7 days'**
+  String get analyticsShopViews7Days;
+
+  /// No description provided for @analyticsTopProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Top products'**
+  String get analyticsTopProducts;
+
+  /// No description provided for @analyticsCustomerActions.
+  ///
+  /// In en, this message translates to:
+  /// **'What customers do'**
+  String get analyticsCustomerActions;
+
+  /// No description provided for @analyticsOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get analyticsOther;
+
+  /// No description provided for @analyticsBusiestHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Busiest hours'**
+  String get analyticsBusiestHours;
+
+  /// No description provided for @analyticsViewsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Views on {date}'**
+  String analyticsViewsOn(String date);
+
+  /// No description provided for @analyticsViewsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Views at {hour}:00'**
+  String analyticsViewsAt(String hour);
+
+  /// No description provided for @analyticsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading analytics...'**
+  String get analyticsLoading;
+
+  /// No description provided for @analyticsDemoBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo data — sample activity for preview'**
+  String get analyticsDemoBanner;
+
+  /// No description provided for @analyticsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get analyticsRetry;
+
+  /// No description provided for @analyticsEnquiryRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiry rate'**
+  String get analyticsEnquiryRate;
+
+  /// No description provided for @analyticsNoViews.
+  ///
+  /// In en, this message translates to:
+  /// **'No views yet'**
+  String get analyticsNoViews;
+
+  /// No description provided for @analyticsEnquiriesOfViews.
+  ///
+  /// In en, this message translates to:
+  /// **'{enquiries} enquiries / {views} shop views'**
+  String analyticsEnquiriesOfViews(String enquiries, String views);
+
+  /// No description provided for @analyticsTapDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a day to see events'**
+  String get analyticsTapDay;
+
+  /// No description provided for @analyticsTapProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a product to see its views'**
+  String get analyticsTapProduct;
+
+  /// No description provided for @analyticsTapSlice.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a slice to see events of that type'**
+  String get analyticsTapSlice;
+
+  /// No description provided for @analyticsTapHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an hour to see events at that time'**
+  String get analyticsTapHour;
+
+  /// No description provided for @analyticsOfferViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer views'**
+  String get analyticsOfferViews;
+
+  /// No description provided for @analyticsNoChartActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity yet. Views appear here when customers open your shop.'**
+  String get analyticsNoChartActivity;
+
+  /// No description provided for @analyticsShopViewsCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop views'**
+  String get analyticsShopViewsCaption;
+
+  /// No description provided for @analyticsProductViewsCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Product views'**
+  String get analyticsProductViewsCaption;
+
+  /// No description provided for @analyticsEnquiriesCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiries'**
+  String get analyticsEnquiriesCaption;
+
+  /// No description provided for @analyticsEventCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} events'**
+  String analyticsEventCount(String count);
+
+  /// No description provided for @analyticsLatest100.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the latest 100 events.'**
+  String get analyticsLatest100;
+
+  /// No description provided for @analyticsNoEventsSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No events for this selection.'**
+  String get analyticsNoEventsSelected;
+
+  /// No description provided for @mapZoomPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in to see shops nearby.'**
+  String get mapZoomPrompt;
+
+  /// No description provided for @mapNoShopsNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'No shops in this area'**
+  String get mapNoShopsNearby;
+
+  /// No description provided for @mapPanZoomPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Pan or zoom to find shops nearby.'**
+  String get mapPanZoomPrompt;
+
+  /// No description provided for @commonTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get commonTryAgain;
+
+  /// No description provided for @commonViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get commonViewAll;
+
+  /// No description provided for @searchFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Search failed: {error}'**
+  String searchFailure(String error);
+
+  /// No description provided for @searchNoProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No products found'**
+  String get searchNoProducts;
+
+  /// No description provided for @shopNoProductsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet'**
+  String get shopNoProductsYet;
+
+  /// No description provided for @shopNoProductsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Products will appear here when the vendor adds them.'**
+  String get shopNoProductsHelp;
+
+  /// No description provided for @shopNoOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'No offers available'**
+  String get shopNoOffers;
+
+  /// No description provided for @shopNoOffersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check back soon for deals from this shop.'**
+  String get shopNoOffersHelp;
+
   /// No description provided for @navHelp.
   ///
   /// In en, this message translates to:
@@ -150,6 +1056,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log in'**
   String get authLogin;
+
+  /// No description provided for @authSignInFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in failed. Please try again.'**
+  String get authSignInFailure;
+
+  /// No description provided for @authNetworkFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to sign in. Check your internet connection.'**
+  String get authNetworkFailure;
+
+  /// No description provided for @authRegisterFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration failed. Please try again.'**
+  String get authRegisterFailure;
+
+  /// No description provided for @authRegisterNetworkFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration failed. Check your connection and try again.'**
+  String get authRegisterNetworkFailure;
+
+  /// No description provided for @authResetFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send reset email. Please try again.'**
+  String get authResetFailure;
+
+  /// No description provided for @authSignOutFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign out. Please try again.'**
+  String get authSignOutFailure;
+
+  /// No description provided for @authIncorrectCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect email or password.'**
+  String get authIncorrectCredentials;
+
+  /// No description provided for @authVerifyBeforeSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify your email address before signing in.'**
+  String get authVerifyBeforeSignIn;
+
+  /// No description provided for @authAccountExists.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists.'**
+  String get authAccountExists;
+
+  /// No description provided for @authTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get authTooManyAttempts;
+
+  /// No description provided for @authUnknownFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get authUnknownFailure;
+
+  /// No description provided for @validationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is required'**
+  String validationRequired(String field);
+
+  /// No description provided for @validationEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Email is required'**
+  String get validationEmailRequired;
+
+  /// No description provided for @validationEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address'**
+  String get validationEmailInvalid;
+
+  /// No description provided for @validationPhoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number is required'**
+  String get validationPhoneRequired;
+
+  /// No description provided for @validationPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number'**
+  String get validationPhoneInvalid;
+
+  /// No description provided for @validationPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is required'**
+  String get validationPasswordRequired;
+
+  /// No description provided for @validationPasswordMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least {count} characters'**
+  String validationPasswordMin(String count);
+
+  /// No description provided for @validationConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm your password'**
+  String get validationConfirmPassword;
+
+  /// No description provided for @validationPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get validationPasswordMismatch;
+
+  /// No description provided for @validationPriceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Price is required'**
+  String get validationPriceRequired;
+
+  /// No description provided for @validationPriceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid positive price'**
+  String get validationPriceInvalid;
+
+  /// No description provided for @validationMessageRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Message is required'**
+  String get validationMessageRequired;
+
+  /// No description provided for @validationEnquiryMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least {count} characters so the shop knows what you need.'**
+  String validationEnquiryMin(String count);
+
+  /// No description provided for @validationReplyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply is required'**
+  String get validationReplyRequired;
+
+  /// No description provided for @validationReplyMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply must be at least {count} character.'**
+  String validationReplyMin(String count);
+
+  /// No description provided for @validationMaxChars.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it under {count} characters.'**
+  String validationMaxChars(String count);
 
   /// No description provided for @authRegister.
   ///
@@ -823,6 +1891,234 @@ abstract class AppLocalizations {
   /// **'General enquiry'**
   String get enquiryGeneral;
 
+  /// No description provided for @enquiriesMyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My enquiries'**
+  String get enquiriesMyTitle;
+
+  /// No description provided for @enquiriesPleaseSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to view your enquiries.'**
+  String get enquiriesPleaseSignIn;
+
+  /// No description provided for @enquiriesCouldNotLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load enquiries'**
+  String get enquiriesCouldNotLoad;
+
+  /// No description provided for @enquiriesTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get enquiriesTryAgain;
+
+  /// No description provided for @enquiriesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get enquiriesNew;
+
+  /// No description provided for @enquiriesYourConversations.
+  ///
+  /// In en, this message translates to:
+  /// **'Your conversations'**
+  String get enquiriesYourConversations;
+
+  /// No description provided for @enquiriesCustomerEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a local shop about a product, price, or availability.'**
+  String get enquiriesCustomerEmptySubtitle;
+
+  /// No description provided for @enquiriesCustomerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} conversations with local shops'**
+  String enquiriesCustomerCount(String count);
+
+  /// No description provided for @enquiriesNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No enquiries yet'**
+  String get enquiriesNoneYet;
+
+  /// No description provided for @enquiriesStartConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a conversation with a shop. Your messages and replies will appear here.'**
+  String get enquiriesStartConversation;
+
+  /// No description provided for @enquiriesFindShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a shop'**
+  String get enquiriesFindShop;
+
+  /// No description provided for @enquiriesNothingFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this filter'**
+  String get enquiriesNothingFiltered;
+
+  /// No description provided for @enquiriesChooseFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another filter to see your conversations.'**
+  String get enquiriesChooseFilter;
+
+  /// No description provided for @enquiriesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get enquiriesAll;
+
+  /// No description provided for @enquiriesWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get enquiriesWaiting;
+
+  /// No description provided for @enquiriesNeedsReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs reply'**
+  String get enquiriesNeedsReply;
+
+  /// No description provided for @enquiriesReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied'**
+  String get enquiriesReplied;
+
+  /// No description provided for @enquiriesVendorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiries'**
+  String get enquiriesVendorTitle;
+
+  /// No description provided for @enquiriesCustomerConversations.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer conversations'**
+  String get enquiriesCustomerConversations;
+
+  /// No description provided for @enquiriesVendorEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer questions about your shop and products will appear here.'**
+  String get enquiriesVendorEmptySubtitle;
+
+  /// No description provided for @enquiriesWaitingForReply.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting for your reply'**
+  String enquiriesWaitingForReply(String count);
+
+  /// No description provided for @enquiriesNoCustomerYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No customer enquiries yet'**
+  String get enquiriesNoCustomerYet;
+
+  /// No description provided for @enquiriesCustomerStart.
+  ///
+  /// In en, this message translates to:
+  /// **'When a customer contacts your shop, the conversation will show up here.'**
+  String get enquiriesCustomerStart;
+
+  /// No description provided for @enquiriesNoConversationsFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations in this filter'**
+  String get enquiriesNoConversationsFiltered;
+
+  /// No description provided for @enquiriesChooseCustomerFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another filter to see customer messages.'**
+  String get enquiriesChooseCustomerFilter;
+
+  /// No description provided for @threadReplySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply sent'**
+  String get threadReplySent;
+
+  /// No description provided for @threadMessageSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Message sent'**
+  String get threadMessageSent;
+
+  /// No description provided for @threadSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send message: {error}'**
+  String threadSendFailed(String error);
+
+  /// No description provided for @threadTitleFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiry'**
+  String get threadTitleFallback;
+
+  /// No description provided for @threadReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied'**
+  String get threadReplied;
+
+  /// No description provided for @threadOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get threadOpen;
+
+  /// No description provided for @threadLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading replies'**
+  String get threadLoadFailed;
+
+  /// No description provided for @threadReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to customer...'**
+  String get threadReplyHint;
+
+  /// No description provided for @threadMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message the shop...'**
+  String get threadMessageHint;
+
+  /// No description provided for @threadCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get threadCustomer;
+
+  /// No description provided for @threadYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get threadYou;
+
+  /// No description provided for @threadShopOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop owner'**
+  String get threadShopOwner;
+
+  /// No description provided for @threadAboutProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'About: {productName}'**
+  String threadAboutProduct(String productName);
+
   /// No description provided for @vendorDashboard.
   ///
   /// In en, this message translates to:
@@ -895,6 +2191,114 @@ abstract class AppLocalizations {
   /// **'Create your shop'**
   String get vendorCreateShop;
 
+  /// No description provided for @vendorLoadingShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading shop...'**
+  String get vendorLoadingShop;
+
+  /// No description provided for @vendorNoShop.
+  ///
+  /// In en, this message translates to:
+  /// **'No shop yet'**
+  String get vendorNoShop;
+
+  /// No description provided for @vendorCreateShopFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a shop first to start adding products.'**
+  String get vendorCreateShopFirst;
+
+  /// No description provided for @vendorCreateShopFirstOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a shop first to start adding offers.'**
+  String get vendorCreateShopFirstOffers;
+
+  /// No description provided for @productDeletePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete {name}?'**
+  String productDeletePrompt(String name);
+
+  /// No description provided for @productDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete product: {error}'**
+  String productDeleteFailed(String error);
+
+  /// No description provided for @productAvailableNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now available'**
+  String productAvailableNow(String name);
+
+  /// No description provided for @productUnavailableNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now unavailable'**
+  String productUnavailableNow(String name);
+
+  /// No description provided for @productAvailabilityFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update availability: {error}'**
+  String productAvailabilityFailed(String error);
+
+  /// No description provided for @offerDeletePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete {title}?'**
+  String offerDeletePrompt(String title);
+
+  /// No description provided for @offerDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete offer: {error}'**
+  String offerDeleteFailed(String error);
+
+  /// No description provided for @offerErrorLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading offers'**
+  String get offerErrorLoading;
+
+  /// No description provided for @offerNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No offers yet'**
+  String get offerNoItems;
+
+  /// No description provided for @offerAttractCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first offer to attract customers.'**
+  String get offerAttractCustomers;
+
+  /// No description provided for @productErrorLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading products'**
+  String get productErrorLoading;
+
+  /// No description provided for @productNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet'**
+  String get productNoItems;
+
+  /// No description provided for @productStartSelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first product to start selling.'**
+  String get productStartSelling;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
+
   /// No description provided for @vendorAddProduct.
   ///
   /// In en, this message translates to:
@@ -912,12 +2316,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get vendorCancel;
-
-  /// No description provided for @analyticsRefresh.
-  ///
-  /// In en, this message translates to:
-  /// **'Refresh analytics'**
-  String get analyticsRefresh;
 
   /// No description provided for @analyticsRefreshShort.
   ///
@@ -1224,6 +2622,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown shop'**
   String get commonUnknownShop;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get commonBack;
+
+  /// No description provided for @commonOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get commonOpen;
+
+  /// No description provided for @commonClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get commonClosed;
+
+  /// No description provided for @shopOpenMapsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Maps'**
+  String get shopOpenMapsButton;
+
+  /// No description provided for @productInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get productInStock;
+
+  /// No description provided for @productOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get productOutOfStock;
+
+  /// No description provided for @commonDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get commonDescription;
+
+  /// No description provided for @shopDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop details'**
+  String get shopDetails;
+
+  /// No description provided for @commonContactNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact: {number}'**
+  String commonContactNumber(String number);
+
+  /// No description provided for @productEnquireButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquire about this product'**
+  String get productEnquireButton;
 
   /// No description provided for @errorSearch.
   ///

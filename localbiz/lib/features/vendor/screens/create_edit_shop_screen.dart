@@ -16,6 +16,7 @@ import '../../../features/vendor/services/shop_service.dart';
 import '../../../models/shop_model.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
+import '../../../l10n/app_localizations.dart';
 
 class CreateEditShopScreen extends StatefulWidget {
   const CreateEditShopScreen({super.key, this.shop});
@@ -25,6 +26,19 @@ class CreateEditShopScreen extends StatefulWidget {
   @override
   State<CreateEditShopScreen> createState() => _CreateEditShopScreenState();
 }
+
+String _displayCategory(String category, AppLocalizations l10n) => switch (category) {
+  'Stationery' => l10n.categoryStationery,
+  'Clothing' => l10n.categoryClothing,
+  'Footwear' => l10n.categoryFootwear,
+  'Electronics' => l10n.categoryElectronics,
+  'Grocery' => l10n.categoryGrocery,
+  'Food' => l10n.categoryFood,
+  'Pharmacy' => l10n.categoryPharmacy,
+  'Salon' => l10n.categorySalon,
+  'Other' => l10n.categoryOther,
+  _ => category,
+};
 
 class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
   final _formKey = GlobalKey<FormState>();
@@ -96,24 +110,25 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
   }
 
   Future<void> _getCurrentLocation() async {
+    final l10n = AppLocalizations.of(context);
     setState(() => _isGettingLocation = true);
 
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        throw Exception('Location services are turned off.');
+        throw Exception('location_services_off');
       }
 
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          throw Exception('Location permission was denied.');
+          throw Exception('location_permission_denied');
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
         throw Exception(
-          'Location permission is blocked. Enable it in your browser or system settings.',
+          'location_permission_blocked',
         );
       }
 
@@ -156,7 +171,9 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       _settingAddressFromLocation = true;
       _addressController.text = address.isNotEmpty
           ? address
-          : 'Current location (${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)})';
+          : l10n.shopCurrentLocation(
+              '${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)}',
+            );
       _settingAddressFromLocation = false;
       _latitude = position.latitude;
       _longitude = position.longitude;
@@ -164,20 +181,23 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
         SnackBar(
           content: Text(
             address.isEmpty
-                ? 'Coordinates captured. Add a street address if you want it shown to customers.'
-                : 'Location added to your shop.',
+                ? l10n.shopCoordinatesCaptured
+                : l10n.shopLocationAdded,
           ),
         ),
       );
     } catch (e) {
       if (mounted) {
+        final error = e.toString();
         final message = e is TimeoutException
-            ? 'Location timed out. Allow location access in your browser/device settings and try again.'
-            : e.toString().contains('Location services are turned off')
-            ? 'Turn on location services, then try again.'
-            : e.toString().contains('Location permission')
-            ? e.toString().replaceFirst('Exception: ', '')
-            : 'Could not get location. Allow location access in your browser/device settings. On web, use localhost or HTTPS.';
+            ? l10n.shopLocationTimeout
+            : error.contains('location_services_off')
+            ? l10n.shopTurnOnLocation
+            : error.contains('location_permission_blocked')
+            ? l10n.shopLocationBlocked
+            : error.contains('location_permission_denied')
+            ? l10n.shopLocationDenied
+            : l10n.shopLocationUnavailable;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(message),
@@ -191,6 +211,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
   }
 
   Future<void> _pickImages() async {
+    final l10n = AppLocalizations.of(context);
     final remaining = 10 - _existingImageUrls.length - _pickedImages.length;
     if (remaining <= 0) return;
     try {
@@ -213,7 +234,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not open or read that image: $e'),
+            content: Text(l10n.commonOperationFailed),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -222,6 +243,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
   }
 
   Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context);
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isSaving = true);
@@ -290,8 +312,8 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
         SnackBar(
           content: Text(
             widget.shop == null
-                ? 'Shop created successfully'
-                : 'Shop updated successfully',
+                ? l10n.shopCreatedSuccess
+                : l10n.shopUpdatedSuccess,
           ),
           backgroundColor: cs.primary,
         ),
@@ -303,13 +325,13 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       final errorStr = e.toString().toLowerCase();
       if (errorStr.contains('row-level security') ||
           errorStr.contains('permission denied')) {
-        message = 'Save was blocked. Check the database policies for shops.';
+        message = l10n.shopSaveBlocked;
       } else if (errorStr.contains('network') ||
           errorStr.contains('socket') ||
           errorStr.contains('connection')) {
-        message = 'Check your internet connection and try again.';
+        message = l10n.commonNetworkRetry;
       } else {
-        message = 'Save failed: $e';
+        message = l10n.commonOperationFailed;
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message), backgroundColor: cs.error),
@@ -324,6 +346,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
     required Widget child,
     required VoidCallback? onRemove,
   }) {
+    final l10n = AppLocalizations.of(context);
     return SizedBox(
       width: 92,
       height: 92,
@@ -339,7 +362,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
               backgroundColor: Colors.black54,
               child: IconButton(
                 padding: EdgeInsets.zero,
-                tooltip: 'Remove photo',
+                tooltip: l10n.shopRemovePhoto,
                 icon: const Icon(Icons.close, size: 17, color: Colors.white),
                 onPressed: onRemove,
               ),
@@ -351,6 +374,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
   }
 
   Future<void> _showShopCardPreview(ShopModel shop) async {
+    final l10n = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
     await showDialog<void>(
       context: context,
@@ -381,7 +405,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'YOUR SHOP CARD',
+                      l10n.shopPreviewLabel,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         letterSpacing: 1.4,
                         color: cs.primary,
@@ -440,7 +464,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                     if (shop.imageUrls.length > 1) ...[
                       const SizedBox(height: 14),
                       Text(
-                        '${shop.imageUrls.length} shop photos added',
+                        l10n.shopPhotosAdded(shop.imageUrls.length.toString()),
                         style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(color: cs.onSurfaceVariant),
                       ),
@@ -452,7 +476,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                 child: FilledButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Looks good'),
+                  child: Text(l10n.shopLooksGood),
                 ),
               ),
             ],
@@ -464,6 +488,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isEditing = widget.shop != null;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
@@ -472,7 +497,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
       backgroundColor: cs.background,
       appBar: AppBar(
         title: Text(
-          isEditing ? 'Edit Shop' : 'Create Shop',
+          isEditing ? l10n.shopEdit : l10n.shopCreateAction,
           style: tt.titleLarge?.copyWith(
             fontFamily: 'Fraunces',
             fontWeight: FontWeight.w600,
@@ -526,7 +551,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                   : _pickImages,
               icon: const Icon(Icons.add_photo_alternate_outlined),
               label: Text(
-                'Add shop photos (${_existingImageUrls.length + _pickedImages.length}/10)',
+                '${l10n.shopAddPhotos} (${_existingImageUrls.length + _pickedImages.length}/10)',
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: cs.primary,
@@ -540,10 +565,10 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
             const SizedBox(height: 20),
             AppTextField(
               controller: _nameController,
-              label: 'Shop Name',
-              hint: 'My Awesome Shop',
+              label: l10n.shopNameLabel,
+              hint: l10n.shopNameHint,
               prefixIcon: Icons.storefront_outlined,
-              validator: (v) => AppValidators.requiredField(v, 'Shop name'),
+              validator: (v) => AppValidators.requiredField(v, l10n.shopNameLabel, l10n: l10n),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
@@ -551,7 +576,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                   ? _categoryController.text
                   : null,
               decoration: InputDecoration(
-                labelText: 'Category',
+                labelText: l10n.shopCategory,
                 prefixIcon: Icon(
                   Icons.category_outlined,
                   color: cs.onSurfaceVariant,
@@ -589,7 +614,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                 return DropdownMenuItem(
                   value: cat,
                   child: Text(
-                    cat,
+                    _displayCategory(cat, l10n),
                     style: TextStyle(
                       color: cs.onSurface,
                       fontSize: 14,
@@ -603,13 +628,13 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                   setState(() => _categoryController.text = val);
                 }
               },
-              validator: (v) => AppValidators.requiredField(v, 'Category'),
+              validator: (v) => AppValidators.requiredField(v, l10n.shopCategoryLabel, l10n: l10n),
             ),
             const SizedBox(height: 16),
             AppTextField(
               controller: _descriptionController,
-              label: 'Description',
-              hint: 'Tell customers about your shop',
+              label: l10n.shopDescriptionLabel,
+              hint: l10n.shopDescriptionHint,
               prefixIcon: Icons.description_outlined,
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
@@ -618,14 +643,14 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
             const SizedBox(height: 16),
             AppTextField(
               controller: _addressController,
-              label: 'Address',
-              hint: '123 Main Street, City',
+              label: l10n.shopAddressLabel,
+              hint: l10n.shopAddressHint,
               prefixIcon: Icons.location_on_outlined,
             ),
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                'We’ll find this shop on the map automatically when you save. Enter the full street address for the most accurate location.',
+                l10n.shopAddressInstruction,
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: cs.onSurfaceVariant),
               ),
@@ -644,7 +669,7 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
                     )
                   : Icon(Icons.gps_fixed, color: cs.primary),
               label: Text(
-                _isGettingLocation ? 'Getting location...' : 'Use my location',
+                _isGettingLocation ? l10n.shopGettingLocation : l10n.shopUseMyLocation,
                 style: TextStyle(color: cs.primary),
               ),
               style: OutlinedButton.styleFrom(
@@ -659,15 +684,15 @@ class _CreateEditShopScreenState extends State<CreateEditShopScreen> {
             const SizedBox(height: 16),
             AppTextField(
               controller: _contactController,
-              label: 'Contact Number',
+              label: l10n.shopContactLabel,
               hint: '+91 98765 43210',
               prefixIcon: Icons.phone_outlined,
               keyboardType: TextInputType.phone,
-              validator: AppValidators.phone,
+              validator: (v) => AppValidators.phone(v, l10n),
             ),
             const SizedBox(height: 24),
             AppButton(
-              label: widget.shop == null ? 'Create Shop' : 'Update Shop',
+              label: widget.shop == null ? l10n.shopCreateAction : l10n.shopUpdateAction,
               isLoading: _isSaving,
               onPressed: _isSaving ? null : _submit,
             ),

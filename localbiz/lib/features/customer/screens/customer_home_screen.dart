@@ -11,6 +11,7 @@ import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
 import '../../enquiries/screens/customer_enquiries_screen.dart';
 import '../../../widgets/theme_switch.dart';
+import '../../../l10n/app_localizations.dart';
 
 class CustomerHomeScreen extends StatefulWidget {
   const CustomerHomeScreen({super.key});
@@ -65,7 +66,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      setState(() => _locationError = 'Unable to get location');
+      setState(() => _locationError = AppLocalizations.of(context).customerLocationUnavailable);
       await _loadAllShops();
     } finally {
       if (mounted) {
@@ -114,8 +115,9 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final firstName = _profile.fullName.trim().split(' ').first;
-    final displayName = firstName.isNotEmpty ? firstName : 'Customer';
+    final displayName = firstName.isNotEmpty ? firstName : l10n.authCustomer;
 
     return Scaffold(
       appBar: AppBar(
@@ -140,13 +142,13 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             onPressed: () => Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (_) => const NearbyMapScreen())),
-            tooltip: 'Nearby Map',
+            tooltip: l10n.locationNearbyMap,
           ),
           IconButton(
             icon: const Icon(Icons.help_outline_rounded),
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const SupportScreen())),
-            tooltip: 'Ask Joe',
+            tooltip: l10n.supportAskJoe,
           ),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 160),
@@ -181,21 +183,21 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
         child: NavigationBar(
           selectedIndex: _tabIndex,
           onDestinationSelected: (index) => setState(() => _tabIndex = index),
-          destinations: const [
+          destinations: [
             NavigationDestination(
               icon: Icon(Icons.map_outlined),
               selectedIcon: Icon(Icons.map_rounded),
-              label: 'Map',
+              label: l10n.navMap,
             ),
             NavigationDestination(
               icon: Icon(Icons.list_outlined),
               selectedIcon: Icon(Icons.list_rounded),
-              label: 'List',
+              label: l10n.listTab,
             ),
             NavigationDestination(
               icon: Icon(Icons.chat_bubble_outline_rounded),
               selectedIcon: Icon(Icons.chat_bubble_rounded),
-              label: 'Enquiries',
+              label: l10n.navEnquiries,
             ),
           ],
         ),
@@ -205,12 +207,13 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
 
   Widget _buildHomeTab(String displayName) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            'Hello, $displayName',
+            l10n.customerGreeting(displayName),
             style: Theme.of(context).textTheme.headlineMedium
                 ?.copyWith(color: cs.onSurface),
           ),
@@ -227,7 +230,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             ),
           if (!_isLoadingShops && _shops.isEmpty)
             Text(
-              'No shops found nearby',
+              l10n.customerNoNearbyFound,
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: cs.onSurfaceVariant),
             ),

@@ -5,6 +5,7 @@ import '../../../features/offers/services/offer_service.dart';
 import '../../../models/offer_model.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
+import '../../../l10n/app_localizations.dart';
 
 class OfferFormScreen extends StatefulWidget {
   const OfferFormScreen({
@@ -61,6 +62,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
   }
 
   Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context);
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
@@ -92,8 +94,8 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(widget.offer == null
-                ? 'Offer created successfully'
-                : 'Offer updated successfully'),
+                ? l10n.offerCreatedSuccess
+                : l10n.offerUpdatedSuccess),
             backgroundColor: cs.primary,
           ),
         );
@@ -103,7 +105,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: $e'),
+            content: Text(l10n.commonOperationFailed),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -115,6 +117,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
     final isEditing = widget.offer != null;
 
@@ -122,7 +125,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
       backgroundColor: cs.background,
       appBar: AppBar(
         title: Text(
-          isEditing ? 'Edit Offer' : 'Add Offer',
+          isEditing ? l10n.offerEdit : l10n.offerAddAction,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontFamily: 'Fraunces',
                 fontWeight: FontWeight.w600,
@@ -137,24 +140,24 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
           children: [
             AppTextField(
               controller: _titleController,
-              label: 'Offer Title',
-              hint: 'e.g., 20% Off All Items',
+              label: l10n.offerTitleLabel,
+              hint: l10n.offerTitleHint,
               prefixIcon: Icons.local_offer_outlined,
-              validator: (v) => AppValidators.requiredField(v, 'Title'),
+              validator: (v) => AppValidators.requiredField(v, l10n.offerTitleRequired, l10n: l10n),
             ),
             const SizedBox(height: 16),
             AppTextField(
               controller: _discountController,
-              label: 'Discount',
-              hint: 'e.g., 20% OFF',
+              label: l10n.offerDiscountLabel,
+              hint: l10n.offerDiscountHint,
               prefixIcon: Icons.percent_outlined,
-              validator: (v) => AppValidators.requiredField(v, 'Discount'),
+              validator: (v) => AppValidators.requiredField(v, l10n.offerDiscountLabel, l10n: l10n),
             ),
             const SizedBox(height: 16),
             AppTextField(
               controller: _descriptionController,
-              label: 'Description (optional)',
-              hint: 'Terms and conditions...',
+              label: l10n.offerDescriptionOptional,
+              hint: l10n.offerTermsHint,
               prefixIcon: Icons.description_outlined,
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
@@ -170,7 +173,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
               child: ListTile(
                 leading: Icon(Icons.calendar_today_outlined, color: Theme.of(context).colorScheme.primary),
                 title: Text(
-                  'Valid Until',
+                  l10n.offerValidUntil,
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontFamily: 'InstrumentSans'),
                 ),
                 subtitle: Text(
@@ -180,7 +183,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
                 trailing: TextButton(
                   onPressed: _pickDate,
                   child: Text(
-                    'Change',
+                    l10n.commonChange,
                     style: TextStyle(color: Theme.of(context).colorScheme.primary, fontFamily: 'InstrumentSans'),
                   ),
                 ),
@@ -188,7 +191,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
             ),
             const SizedBox(height: 24),
             AppButton(
-              label: isEditing ? 'Update Offer' : 'Add Offer',
+              label: isEditing ? l10n.offerUpdate : l10n.offerAddAction,
               isLoading: _isLoading,
               onPressed: _submit,
             ),

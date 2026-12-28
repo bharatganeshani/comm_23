@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../l10n/app_localizations.dart';
+import '../utils/auth_error_localizer.dart';
 import '../../../core/utils/validators.dart';
 import '../../../models/user_profile.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -9,6 +10,7 @@ import '../services/auth_provider.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/role_selector.dart';
 import '../../../widgets/theme_switch.dart';
+import '../../../widgets/language_button.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -57,7 +59,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (auth.errorMessage != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(auth.errorMessage!),
+            content: Text(localizeAuthError(auth.errorMessage, AppLocalizations.of(context))),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -116,6 +118,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
           onPressed: isBusy ? null : () => Navigator.of(context).pop(),
         ),
         actions: [
+          const LanguageButton(),
+          const SizedBox(width: 8),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 160),
             child: const ThemeSwitch(),
@@ -159,7 +163,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       prefixIcon: Icons.mail_outline_rounded,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
-                      validator: AppValidators.email,
+                      validator: (v) => AppValidators.email(v, l10n),
                     ),
                     const SizedBox(height: 14),
                     AppTextField(
@@ -169,7 +173,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       prefixIcon: Icons.phone_outlined,
                       keyboardType: TextInputType.phone,
                       textInputAction: TextInputAction.next,
-                      validator: AppValidators.phone,
+                      validator: (v) => AppValidators.phone(v, l10n),
                     ),
                     const SizedBox(height: 14),
                     AppTextField(
@@ -179,7 +183,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       prefixIcon: Icons.lock_outline_rounded,
                       isPassword: true,
                       textInputAction: TextInputAction.next,
-                      validator: AppValidators.password,
+                      validator: (v) => AppValidators.password(v, l10n),
                     ),
                     const SizedBox(height: 14),
                     AppTextField(
@@ -190,7 +194,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       isPassword: true,
                       textInputAction: TextInputAction.done,
                       validator: (v) =>
-                          AppValidators.confirmPassword(v, _passwordController.text),
+                          AppValidators.confirmPassword(v, _passwordController.text, l10n),
                     ),
                     const SizedBox(height: 22),
                     AppButton(

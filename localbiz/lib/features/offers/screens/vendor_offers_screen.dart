@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/session/session_controller.dart';
 import '../../../features/offers/services/offer_service.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../features/offers/screens/offer_form_screen.dart';
 import '../../../features/vendor/screens/create_edit_shop_screen.dart';
 import '../../../features/vendor/services/shop_service.dart';
@@ -93,11 +94,12 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
 
   Future<bool> _deleteOffer(OfferModel offer) async {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
-          'Delete offer',
+          l10n.offerDelete,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontFamily: 'Fraunces',
             fontWeight: FontWeight.w600,
@@ -105,7 +107,7 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
           ),
         ),
         content: Text(
-          'Are you sure you want to delete ${offer.title}?',
+          l10n.offerDeletePrompt(offer.title),
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: cs.onSurfaceVariant,
             fontFamily: 'InstrumentSans',
@@ -114,12 +116,12 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('Cancel', style: TextStyle(color: cs.onSurfaceVariant)),
+            child: Text(l10n.commonCancel, style: TextStyle(color: cs.onSurfaceVariant)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: ElevatedButton.styleFrom(backgroundColor: cs.error),
-            child: const Text('Delete'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -133,7 +135,7 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
         if (!mounted) return true;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Offer deleted'),
+            content: Text(l10n.offerDeleted),
             backgroundColor: cs.primary,
           ),
         );
@@ -143,7 +145,7 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to delete offer: $e'),
+            content: Text(l10n.commonOperationFailed),
             backgroundColor: cs.error,
           ),
         );
@@ -155,11 +157,12 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: cs.background,
       appBar: AppBar(
         title: Text(
-          'Offers',
+          l10n.vendorOffers,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontFamily: 'Fraunces',
             fontWeight: FontWeight.w600,
@@ -170,17 +173,17 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
           IconButton(
             icon: const Icon(Icons.add_rounded),
             onPressed: _shop != null ? _navigateToAddOffer : null,
-            tooltip: 'Add offer',
+            tooltip: l10n.offerAdd,
           ),
         ],
       ),
       body: _isLoadingShop
-          ? const LoadingView(message: 'Loading shop...')
+          ? LoadingView(message: l10n.vendorLoadingShop)
           : _shop == null
           ? EmptyStateCard(
-              title: 'No shop yet',
-              subtitle: 'Create a shop first to start adding offers.',
-              actionLabel: 'Create shop',
+              title: l10n.vendorNoShop,
+              subtitle: l10n.vendorCreateShopFirstOffers,
+              actionLabel: l10n.shopCreate,
               onAction: _navigateToCreateEditShop,
             )
           : RefreshIndicator(
@@ -196,9 +199,9 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: [
                         EmptyStateCard(
-                          title: 'Error loading offers',
-                          subtitle: snapshot.error.toString(),
-                          actionLabel: 'Retry',
+                          title: l10n.offerErrorLoading,
+                          subtitle: l10n.commonOperationFailed,
+                          actionLabel: l10n.commonRetry,
                           onAction: _refreshOffers,
                         ),
                       ],
@@ -210,10 +213,9 @@ class _VendorOffersScreenState extends State<VendorOffersScreen> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: [
                         EmptyStateCard(
-                          title: 'No offers yet',
-                          subtitle:
-                              'Add your first offer to attract customers.',
-                          actionLabel: 'Add offer',
+                          title: l10n.offerNoItems,
+                          subtitle: l10n.offerAttractCustomers,
+                          actionLabel: l10n.offerAdd,
                           onAction: _navigateToAddOffer,
                         ),
                       ],

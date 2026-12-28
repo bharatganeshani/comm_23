@@ -8,6 +8,7 @@ import '../../../features/analytics/models/analytics_model.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/section_header.dart';
+import '../../../l10n/app_localizations.dart';
 
 class AnalyticsScreen extends StatefulWidget {
   const AnalyticsScreen({super.key, this.embedded = false})
@@ -69,17 +70,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (widget.embedded) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(child: SectionHeader(title: 'Analytics')),
+              Expanded(child: SectionHeader(title: l10n.navAnalytics)),
               IconButton(
                 icon: const Icon(Icons.refresh),
                 onPressed: _loadAnalytics,
-                tooltip: 'Refresh analytics',
+                tooltip: l10n.analyticsRefresh,
               ),
             ],
           ),
@@ -92,7 +94,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Analytics',
+          l10n.navAnalytics,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontFamily: 'Fraunces',
             fontWeight: FontWeight.w600,
@@ -106,7 +108,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               color: Theme.of(context).colorScheme.onSurface,
             ),
             onPressed: _loadAnalytics,
-            tooltip: 'Refresh',
+            tooltip: l10n.analyticsRefresh,
           ),
         ],
       ),
@@ -115,21 +117,22 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Widget _buildContent({required bool embedded}) {
+    final l10n = AppLocalizations.of(context);
     if (_isLoading) {
-      return const LoadingView(message: 'Loading analytics...');
+      return LoadingView(message: l10n.analyticsLoading);
     }
     if (_errorMessage != null) {
       return EmptyStateCard(
-        title: 'Failed to load analytics',
-        subtitle: _errorMessage!,
-        actionLabel: 'Retry',
+        title: l10n.analyticsFailed,
+        subtitle: l10n.commonOperationFailed,
+        actionLabel: l10n.analyticsRetry,
         onAction: _loadAnalytics,
       );
     }
     if (_analyticsData == null || !_analyticsData!.hasData) {
-      return const EmptyStateCard(
-        title: 'No activity yet',
-        subtitle: 'Views appear here when customers open your shop.',
+      return EmptyStateCard(
+        title: l10n.analyticsNoActivity,
+        subtitle: l10n.analyticsNoActivityHelp,
       );
     }
 
@@ -179,7 +182,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Demo data - sample activity for preview',
+              AppLocalizations.of(context).analyticsDemoBanner,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSecondaryContainer,
                 fontWeight: FontWeight.w600,
@@ -192,6 +195,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Widget _buildSummaryCards() {
+    final l10n = AppLocalizations.of(context);
     return GridView.count(
       crossAxisCount: 2,
       shrinkWrap: true,
@@ -201,22 +205,22 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       childAspectRatio: 1.3,
       children: [
         _StatCard(
-          label: 'Shop views',
+          label: l10n.analyticsShopViews,
           value: _analyticsData!.totalShopViews.toString(),
           color: Theme.of(context).colorScheme.primary,
         ),
         _StatCard(
-          label: 'Product views',
+          label: l10n.analyticsProductViews,
           value: _analyticsData!.totalProductViews.toString(),
           color: Theme.of(context).colorScheme.primary,
         ),
         _StatCard(
-          label: 'Enquiries',
+          label: l10n.analyticsEnquiriesCaption,
           value: _analyticsData!.totalEnquiries.toString(),
           color: Theme.of(context).colorScheme.primary,
         ),
         _StatCard(
-          label: 'Offer clicks',
+          label: l10n.analyticsOfferClicks,
           value: _analyticsData!.totalOfferInteractions.toString(),
           color: Theme.of(context).colorScheme.primary,
         ),
@@ -240,7 +244,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Enquiry rate',
+            AppLocalizations.of(context).analyticsEnquiryRate,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).textTheme.bodyMedium?.color,
               fontFamily: 'InstrumentSans',
@@ -248,7 +252,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            rate != null ? '${rate.toStringAsFixed(1)}%' : 'No views yet',
+            rate != null ? '${rate.toStringAsFixed(1)}%' : AppLocalizations.of(context).analyticsNoViews,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               fontFamily: 'Fraunces',
               fontWeight: FontWeight.w600,
@@ -259,7 +263,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           if (rate != null) ...[
             const SizedBox(height: 4),
             Text(
-              '${_analyticsData!.totalEnquiries} enquiries / ${_analyticsData!.totalShopViews} shop views',
+              AppLocalizations.of(context).analyticsEnquiriesOfViews(
+                _analyticsData!.totalEnquiries.toString(),
+                _analyticsData!.totalShopViews.toString(),
+              ),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).textTheme.bodySmall?.color,
                 fontFamily: 'InstrumentSans',
@@ -272,18 +279,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Widget _buildLineChartCard() {
+    final l10n = AppLocalizations.of(context);
     final dailyViews = _analyticsData!.dailyShopViews;
 
     if (dailyViews.isEmpty) {
       return _emptyChartCard(
-        'Shop views, last 7 days',
-        'No activity yet. Views appear here when customers open your shop.',
+        l10n.analyticsShopViews7Days,
+        l10n.analyticsNoChartActivity,
       );
     }
 
     return _ChartCard(
-      title: 'Shop views, last 7 days',
-      caption: 'Tap a day to see events',
+      title: l10n.analyticsShopViews7Days,
+      caption: l10n.analyticsTapDay,
       isLoading: _isLoadingDay,
       child: _buildInteractiveLineChart(dailyViews),
     );
@@ -429,18 +437,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Widget _buildTopProductsCard() {
+    final l10n = AppLocalizations.of(context);
     final topProducts = _analyticsData!.topProducts;
 
     if (topProducts.isEmpty) {
       return _emptyChartCard(
-        'Top products',
-        'No activity yet. Views appear here when customers open your shop.',
+        l10n.analyticsTopProducts,
+        l10n.analyticsNoChartActivity,
       );
     }
 
     return _ChartCard(
-      title: 'Top products',
-      caption: 'Tap a product to see its views',
+      title: l10n.analyticsTopProducts,
+      caption: l10n.analyticsTapProduct,
       isLoading: _isLoadingProduct,
       child: _buildInteractiveBarChart(topProducts),
     );
@@ -564,20 +573,21 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Widget _buildEventBreakdownCard() {
+    final l10n = AppLocalizations.of(context);
     final eventBreakdown = _analyticsData!.eventBreakdown;
 
     if (eventBreakdown.isEmpty) {
       return _emptyChartCard(
-        'What customers do',
-        'No activity yet. Views appear here when customers open your shop.',
+        l10n.analyticsCustomerActions,
+        l10n.analyticsNoChartActivity,
       );
     }
 
     final slices = _buildPieSlices(eventBreakdown);
 
     return _ChartCard(
-      title: 'What customers do',
-      caption: 'Tap a slice to see events of that type',
+      title: l10n.analyticsCustomerActions,
+      caption: l10n.analyticsTapSlice,
       isLoading: _isLoadingType,
       showLegend: true,
       legendItems: slices
@@ -597,12 +607,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       EventType.offerClick,
       EventType.enquiry,
     ];
-    const eventLabels = {
-      EventType.shopView: 'Shop views',
-      EventType.productView: 'Product views',
-      EventType.offerView: 'Offer views',
-      EventType.offerClick: 'Offer clicks',
-      EventType.enquiry: 'Enquiries',
+    final l10n = AppLocalizations.of(context);
+    final eventLabels = {
+      EventType.shopView: l10n.analyticsShopViews,
+      EventType.productView: l10n.analyticsProductViews,
+      EventType.offerView: l10n.analyticsOfferViews,
+      EventType.offerClick: l10n.analyticsOfferClicks,
+      EventType.enquiry: l10n.analyticsEnquiriesCaption,
     };
 
     final colors = [
@@ -646,7 +657,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       if (otherCount > 0) {
         slices.add(
           _PieSliceData(
-            label: 'Other',
+            label: l10n.analyticsOther,
             value: otherCount,
             color: Theme.of(context).colorScheme.onSurface
                 .withValues(alpha: 0.4),
@@ -704,18 +715,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Widget _buildHourlyChartCard() {
+    final l10n = AppLocalizations.of(context);
     final hourly = _analyticsData!.hourlyActivity;
 
     if (hourly.every((e) => e == 0)) {
       return _emptyChartCard(
-        'Busiest hours',
-        'No activity yet. Views appear here when customers open your shop.',
+        l10n.analyticsBusiestHours,
+        l10n.analyticsNoChartActivity,
       );
     }
 
     return _ChartCard(
-      title: 'Busiest hours',
-      caption: 'Tap an hour to see events at that time',
+      title: l10n.analyticsBusiestHours,
+      caption: l10n.analyticsTapHour,
       isLoading: _isLoadingHour,
       child: _buildInteractiveHourlyChart(hourly),
     );
@@ -864,6 +876,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Future<void> _onDayTapped(DateTime day) async {
+    final l10n = AppLocalizations.of(context);
     if (_isLoadingDay) return;
     setState(() => _isLoadingDay = true);
 
@@ -872,14 +885,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       final events = await service.loadEventsForDay(day);
       if (!mounted) return;
       _showDrilldownSheet(
-        title: 'Views on ${DateFormat('d MMM').format(day)}',
+        title: l10n.analyticsViewsOn(DateFormat('d MMM').format(day)),
         count: events.length,
         events: events,
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        SnackBar(content: Text(AppLocalizations.of(context).commonOperationFailed)),
       );
     } finally {
       if (mounted) setState(() => _isLoadingDay = false);
@@ -902,7 +915,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        SnackBar(content: Text(AppLocalizations.of(context).commonOperationFailed)),
       );
     } finally {
       if (mounted) setState(() => _isLoadingProduct = false);
@@ -910,6 +923,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Future<void> _onTypeTapped(String eventType) async {
+    final l10n = AppLocalizations.of(context);
     if (_isLoadingType) return;
     setState(() => _isLoadingType = true);
 
@@ -921,19 +935,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       String title;
       switch (eventType) {
         case EventType.shopView:
-          title = 'Shop views';
+          title = l10n.analyticsShopViews;
           break;
         case EventType.productView:
-          title = 'Product views';
+          title = l10n.analyticsProductViews;
           break;
         case EventType.offerView:
-          title = 'Offer views';
+          title = l10n.analyticsOfferViews;
           break;
         case EventType.offerClick:
-          title = 'Offer clicks';
+          title = l10n.analyticsOfferClicks;
           break;
         case EventType.enquiry:
-          title = 'Enquiries';
+          title = l10n.analyticsEnquiriesCaption;
           break;
         default:
           title = eventType;
@@ -943,7 +957,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        SnackBar(content: Text(AppLocalizations.of(context).commonOperationFailed)),
       );
     } finally {
       if (mounted) setState(() => _isLoadingType = false);
@@ -951,6 +965,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Future<void> _onHourTapped(int hour) async {
+    final l10n = AppLocalizations.of(context);
     if (_isLoadingHour) return;
     setState(() => _isLoadingHour = true);
 
@@ -959,14 +974,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       final events = await service.loadEventsForHour(hour);
       if (!mounted) return;
       _showDrilldownSheet(
-        title: 'Views at ${hour.toString().padLeft(2, '0')}:00',
+        title: l10n.analyticsViewsAt(hour.toString().padLeft(2, '0')),
         count: events.length,
         events: events,
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        SnackBar(content: Text(AppLocalizations.of(context).commonOperationFailed)),
       );
     } finally {
       if (mounted) setState(() => _isLoadingHour = false);
@@ -1154,6 +1169,7 @@ class _DrilldownSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final maxHeight = MediaQuery.of(context).size.height * 0.7;
 
     return Container(
@@ -1183,7 +1199,7 @@ class _DrilldownSheet extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '$count events',
+            l10n.analyticsEventCount(count.toString()),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.secondary,
               fontFamily: 'InstrumentSans',
@@ -1192,7 +1208,7 @@ class _DrilldownSheet extends StatelessWidget {
           if (count > 100) ...[
             const SizedBox(height: 8),
             Text(
-              'Showing the latest 100 events.',
+              l10n.analyticsLatest100,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.outline,
                 fontFamily: 'InstrumentSans',
@@ -1204,7 +1220,7 @@ class _DrilldownSheet extends StatelessWidget {
             child: events.isEmpty
                 ? Center(
                     child: Text(
-                      'No events for this selection.',
+                      l10n.analyticsNoEventsSelected,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).textTheme.bodyMedium?.color,
                         fontFamily: 'InstrumentSans',
@@ -1224,7 +1240,14 @@ class _DrilldownSheet extends StatelessWidget {
                         dense: true,
                         leading: _EventIcon(eventType: event.eventType),
                         title: Text(
-                          event.eventLabel,
+                          switch (event.eventType) {
+                            EventType.shopView => l10n.analyticsShopViews,
+                            EventType.productView => l10n.analyticsProductViews,
+                            EventType.offerView => l10n.analyticsOfferViews,
+                            EventType.offerClick => l10n.analyticsOfferClicks,
+                            EventType.enquiry => l10n.analyticsEnquiriesCaption,
+                            _ => event.eventType,
+                          },
                           style: TextStyle(
                             fontSize: 14,
                             fontFamily: 'InstrumentSans',

@@ -9,6 +9,7 @@ import '../../../features/products/services/product_service.dart';
 import '../../../models/product_model.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
+import '../../../l10n/app_localizations.dart';
 
 class ProductFormScreen extends StatefulWidget {
   const ProductFormScreen({super.key, required this.shopId, this.product});
@@ -19,6 +20,19 @@ class ProductFormScreen extends StatefulWidget {
   @override
   State<ProductFormScreen> createState() => _ProductFormScreenState();
 }
+
+String _displayProductCategory(String category, AppLocalizations l10n) => switch (category) {
+  'Stationery' => l10n.categoryStationery,
+  'Clothing' => l10n.categoryClothing,
+  'Footwear' => l10n.categoryFootwear,
+  'Electronics' => l10n.categoryElectronics,
+  'Grocery' => l10n.categoryGrocery,
+  'Food' => l10n.categoryFood,
+  'Pharmacy' => l10n.categoryPharmacy,
+  'Salon' => l10n.categorySalon,
+  'Other' => l10n.categoryOther,
+  _ => category,
+};
 
 class _ProductFormScreenState extends State<ProductFormScreen> {
   final _formKey = GlobalKey<FormState>();
@@ -69,6 +83,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   }
 
   Future<void> _pickImage() async {
+    final l10n = AppLocalizations.of(context);
     final picker = ImagePicker();
     final picked = await picker.pickImage(
       source: ImageSource.gallery,
@@ -84,12 +99,13 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         _pickedImageBytes = bytes;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Image selected. Tap Save to upload.')),
+        SnackBar(content: Text(l10n.productImageSelected)),
       );
     }
   }
 
   Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context);
     if (!_formKey.currentState!.validate()) return;
     if (_isSaving) return;
 
@@ -109,7 +125,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           );
         } on Exception catch (e) {
           if (!mounted) return;
-          final message = e.toString().replaceFirst('Exception: ', '');
+          final message = l10n.commonOperationFailed;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(message), backgroundColor: cs.error),
           );
@@ -150,8 +166,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           SnackBar(
             content: Text(
               widget.product == null
-                  ? 'Product created successfully'
-                  : 'Product updated successfully',
+                  ? l10n.productCreatedSuccess
+                  : l10n.productUpdatedSuccess,
             ),
             backgroundColor: cs.primary,
           ),
@@ -164,13 +180,13 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       final errorStr = e.toString().toLowerCase();
       if (errorStr.contains('row-level security') ||
           errorStr.contains('permission denied')) {
-        message = 'Save was blocked. Check the database policies for products.';
+        message = l10n.productSaveBlocked;
       } else if (errorStr.contains('network') ||
           errorStr.contains('socket') ||
           errorStr.contains('connection')) {
-        message = 'Check your internet connection and try again.';
+        message = l10n.commonNetworkRetry;
       } else {
-        message = 'Save failed: $e';
+        message = l10n.commonOperationFailed;
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message), backgroundColor: cs.error),
@@ -188,6 +204,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isEditing = widget.product != null;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
@@ -196,7 +213,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       backgroundColor: cs.background,
       appBar: AppBar(
         title: Text(
-          isEditing ? 'Edit Product' : 'Add Product',
+          isEditing ? l10n.productEdit : l10n.productAdd,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontFamily: 'Fraunces',
             fontWeight: FontWeight.w600,
@@ -223,7 +240,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Uploading image… this can take up to 45 seconds.',
+                      l10n.productUploadProgress,
                       style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                   ),
@@ -277,7 +294,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               OutlinedButton.icon(
                 onPressed: _isSaving ? null : _pickImage,
                 icon: const Icon(Icons.add_photo_alternate_outlined),
-                label: const Text('Add Product Image'),
+                label: Text(l10n.productAddImage),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: cs.primary,
                   side: BorderSide(color: cs.outline),
@@ -291,16 +308,16 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             ],
             AppTextField(
               controller: _nameController,
-              label: 'Product Name',
-              hint: 'e.g., Blue T-Shirt',
+              label: l10n.productNameLabel,
+              hint: l10n.productNameHint,
               prefixIcon: Icons.inventory_2_outlined,
-              validator: (v) => AppValidators.requiredField(v, 'Product name'),
+              validator: (v) => AppValidators.requiredField(v, l10n.productRequiredName, l10n: l10n),
             ),
             const SizedBox(height: 16),
             AppTextField(
               controller: _descriptionController,
-              label: 'Description',
-              hint: 'Describe your product',
+              label: l10n.productDescriptionLabel,
+              hint: l10n.productDescriptionHint,
               prefixIcon: Icons.description_outlined,
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
@@ -309,13 +326,13 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             const SizedBox(height: 16),
             AppTextField(
               controller: _priceController,
-              label: 'Price',
+              label: l10n.productPriceLabel,
               hint: 'e.g., 299.99',
               prefixIcon: Icons.currency_rupee_outlined,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              validator: AppValidators.price,
+              validator: (v) => AppValidators.price(v, l10n),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
@@ -323,7 +340,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   ? _categoryController.text
                   : null,
               decoration: InputDecoration(
-                labelText: 'Category',
+                labelText: l10n.shopCategoryLabel,
                 prefixIcon: Icon(
                   Icons.category_outlined,
                   color: cs.onSurfaceVariant,
@@ -347,7 +364,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                 return DropdownMenuItem(
                   value: cat,
                   child: Text(
-                    cat,
+                    _displayProductCategory(cat, l10n),
                     style: TextStyle(
                       color: cs.onSurface,
                       fontFamily: 'InstrumentSans',
@@ -364,14 +381,14 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             const SizedBox(height: 16),
             SwitchListTile(
               title: Text(
-                'Available',
+                l10n.productAvailabilityLabel,
                 style: TextStyle(
                   color: cs.onSurface,
                   fontFamily: 'InstrumentSans',
                 ),
               ),
               subtitle: Text(
-                'Visible to customers',
+                l10n.productVisibleToCustomers,
                 style: TextStyle(
                   color: cs.onSurfaceVariant,
                   fontFamily: 'InstrumentSans',
@@ -386,7 +403,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             ),
             const SizedBox(height: 24),
             AppButton(
-              label: isEditing ? 'Update Product' : 'Add Product',
+              label: isEditing ? l10n.productUpdate : l10n.productAdd,
               isLoading: _isSaving,
               onPressed: _isSaving ? null : _submit,
             ),

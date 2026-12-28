@@ -24,6 +24,7 @@ import '../../../shared/widgets/profile_tab.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/shop_card.dart';
 import '../../enquiries/screens/customer_enquiries_screen.dart';
+import '../../../l10n/app_localizations.dart';
 
 class CustomerDashboardScreen extends StatefulWidget {
   const CustomerDashboardScreen({super.key});
@@ -132,7 +133,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to load data: $e'),
+            content: Text(AppLocalizations.of(context).commonOperationFailed),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -186,8 +187,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final firstName = _profile.fullName.trim().split(' ').first;
-    final displayName = firstName.isNotEmpty ? firstName : 'there';
+    final displayName = firstName.isNotEmpty ? firstName : l10n.authCustomer;
 
     final pages = [
       _buildHomeTab(displayName),
@@ -224,7 +226,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             ),
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const ChatScreen())),
-            tooltip: 'Ask Joe',
+            tooltip: l10n.supportAskJoe,
           ),
         ],
       ),
@@ -233,7 +235,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         onPressed: () =>
             Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const ChatScreen())),
-        tooltip: 'Ask Joe',
+        tooltip: l10n.supportAskJoe,
         child: Icon(
           Icons.smart_toy_rounded,
           color: Theme.of(context).colorScheme.onPrimary,
@@ -250,26 +252,26 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         child: NavigationBar(
           selectedIndex: _tabIndex,
           onDestinationSelected: (index) => setState(() => _tabIndex = index),
-          destinations: const [
+          destinations: [
             NavigationDestination(
               icon: Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home_rounded),
-              label: 'Home',
+              label: l10n.navHome,
             ),
             NavigationDestination(
               icon: Icon(Icons.search_outlined),
               selectedIcon: Icon(Icons.search_rounded),
-              label: 'Search',
+              label: l10n.navSearch,
             ),
             NavigationDestination(
               icon: Icon(Icons.chat_bubble_outline_rounded),
               selectedIcon: Icon(Icons.chat_bubble_rounded),
-              label: 'Enquiries',
+              label: l10n.navEnquiries,
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline_rounded),
               selectedIcon: Icon(Icons.person_rounded),
-              label: 'Profile',
+              label: l10n.navProfile,
             ),
           ],
         ),
@@ -278,6 +280,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Widget _buildHomeTab(String displayName) {
+    final l10n = AppLocalizations.of(context);
     final filteredShops = _filteredShops;
 
     return RefreshIndicator(
@@ -286,7 +289,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
         children: [
           Text(
-            'Hello, $displayName',
+            l10n.customerGreeting(displayName),
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
               fontFamily: 'Fraunces',
               fontWeight: FontWeight.w600,
@@ -295,7 +298,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Discover trusted shops, products, and offers near you.',
+            l10n.customerIntro,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).textTheme.bodyMedium?.color,
               fontFamily: 'InstrumentSans',
@@ -332,7 +335,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Location access denied. Showing all shops without distance.',
+                      l10n.customerLocationDenied,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.secondary,
                         fontFamily: 'InstrumentSans',
@@ -344,8 +347,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             ),
           if (_locationPermissionDenied) const SizedBox(height: 16),
           SectionHeader(
-            title: 'Nearby shops',
-            actionLabel: 'Explore',
+            title: l10n.customerNearbyShops,
+            actionLabel: l10n.customerExplore,
             onActionTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -361,10 +364,10 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           if (_isLoading)
             const Center(child: CircularProgressIndicator())
           else if (filteredShops.isEmpty)
-            const EmptyStateCard(
-              title: 'No nearby shops yet',
+            EmptyStateCard(
+              title: l10n.customerNoNearbyShops,
               subtitle:
-                  'Local shops will appear here as vendors join Shopspot.',
+                  l10n.customerNoNearbyHelp,
             )
           else
             SizedBox(
@@ -397,14 +400,14 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
               ),
             ),
           const SizedBox(height: 24),
-          const SectionHeader(title: 'Latest products'),
+          SectionHeader(title: l10n.customerLatestProducts),
           const SizedBox(height: 12),
           if (_isLoading)
             const SizedBox.shrink()
           else if (_products.isEmpty)
-            const EmptyStateCard(
-              title: 'No products listed yet',
-              subtitle: 'Latest items from local stores will appear here.',
+            EmptyStateCard(
+              title: l10n.customerNoProducts,
+              subtitle: l10n.customerLatestProductsHelp,
             )
           else
             SizedBox(
@@ -421,17 +424,17 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             ),
           const SizedBox(height: 24),
           SectionHeader(
-            title: 'Active offers',
-            actionLabel: 'View all',
+            title: l10n.customerActiveOffers,
+            actionLabel: l10n.customerViewAll,
             onActionTap: () => setState(() => _tabIndex = 1),
           ),
           const SizedBox(height: 12),
           if (_isLoading)
             const SizedBox.shrink()
           else if (_offers.isEmpty)
-            const EmptyStateCard(
-              title: 'No active offers right now',
-              subtitle: 'Check back soon for deals from nearby shops.',
+            EmptyStateCard(
+              title: l10n.customerNoActiveOffers,
+              subtitle: l10n.customerOffersHelp,
             )
           else
             ..._offers.map(

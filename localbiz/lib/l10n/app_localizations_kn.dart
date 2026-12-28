@@ -31,10 +31,615 @@ class AppLocalizationsKn extends AppLocalizations {
   String get navCatalogue => 'ಕ್ಯಾಟಲಾಗ್';
 
   @override
+  String get navShop => 'ಅಂಗಡಿ';
+
+  @override
+  String get productItems => 'ಉತ್ಪನ್ನಗಳು';
+
+  @override
+  String get offerEdit => 'ಆಫರ್ ಸಂಪಾದಿಸಿ';
+
+  @override
+  String get commonChange => 'ಬದಲಿಸಿ';
+
+  @override
+  String get shopAddPhotos => 'ಅಂಗಡಿಯ ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಿ';
+
+  @override
+  String get shopMapLocationVisible => 'ಸ್ಥಳವು ಗ್ರಾಹಕರ ನಕ್ಷೆಯಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ';
+
+  @override
+  String get shopMapLocationMissing =>
+      'ಗ್ರಾಹಕರ ನಕ್ಷೆಯಲ್ಲಿ ಕಾಣಲು ನಕ್ಷೆ ಗುರುತು ಸೇರಿಸಿ';
+
+  @override
+  String shopCurrentLocation(String coordinates) {
+    return 'ಪ್ರಸ್ತುತ ಸ್ಥಳ ($coordinates)';
+  }
+
+  @override
+  String get shopCoordinatesCaptured =>
+      'ನಿರ್ದೇಶಾಂಕಗಳನ್ನು ಪಡೆದುಕೊಂಡಿದೆ. ಗ್ರಾಹಕರಿಗೆ ತೋರಿಸಲು ರಸ್ತೆ ವಿಳಾಸ ಸೇರಿಸಿ.';
+
+  @override
+  String get shopLocationAdded => 'ನಿಮ್ಮ ಅಂಗಡಿಗೆ ಸ್ಥಳ ಸೇರಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get shopLocationTimeout =>
+      'ಸ್ಥಳ ಪಡೆಯಲು ಸಮಯ ಮೀರಿದೆ. ನಿಮ್ಮ ಬ್ರೌಸರ್ ಅಥವಾ ಸಾಧನದಲ್ಲಿ ಸ್ಥಳ ಅನುಮತಿ ನೀಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get shopTurnOnLocation => 'ಸ್ಥಳ ಸೇವೆಗಳನ್ನು ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get shopLocationUnavailable =>
+      'ಸ್ಥಳ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ಬ್ರೌಸರ್ ಅಥವಾ ಸಾಧನದಲ್ಲಿ ಅನುಮತಿ ನೀಡಿ. ವೆಬ್‌ನಲ್ಲಿ localhost ಅಥವಾ HTTPS ಬಳಸಿ.';
+
+  @override
+  String get shopLocationBlocked =>
+      'ಸ್ಥಳ ಅನುಮತಿಯನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ. ಬ್ರೌಸರ್ ಅಥವಾ ಸಿಸ್ಟಮ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅದನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ.';
+
+  @override
+  String get shopLocationDenied => 'ಸ್ಥಳ ಅನುಮತಿಯನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get commonNetworkRetry =>
+      'ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get commonOperationFailed =>
+      'ಆ ಕೆಲಸ ಪೂರ್ಣಗೊಳಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get shopCreatedSuccess => 'ಅಂಗಡಿ ರಚಿಸಲಾಗಿದೆ';
+
+  @override
+  String get shopUpdatedSuccess => 'ಅಂಗಡಿ ನವೀಕರಿಸಲಾಗಿದೆ';
+
+  @override
+  String get shopSaveBlocked =>
+      'ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಅಂಗಡಿಗಳ ಡೇಟಾಬೇಸ್ ನೀತಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.';
+
+  @override
+  String shopSaveFailed(String error) {
+    return 'ಉಳಿಸುವಿಕೆ ವಿಫಲವಾಗಿದೆ: $error';
+  }
+
+  @override
+  String get shopPreviewLabel => 'ನಿಮ್ಮ ಅಂಗಡಿಯ ಕಾರ್ಡ್';
+
+  @override
+  String shopPhotosAdded(String count) {
+    return '$count ಅಂಗಡಿ ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ';
+  }
+
+  @override
+  String get shopGettingLocation => 'ಸ್ಥಳ ಪಡೆಯಲಾಗುತ್ತಿದೆ...';
+
+  @override
+  String get shopUseMyLocation => 'ನನ್ನ ಸ್ಥಳ ಬಳಸಿ';
+
+  @override
+  String get shopDescriptionHint => 'ನಿಮ್ಮ ಅಂಗಡಿಯ ಬಗ್ಗೆ ಗ್ರಾಹಕರಿಗೆ ತಿಳಿಸಿ';
+
+  @override
+  String get shopAddressHint => '123 ಮುಖ್ಯ ರಸ್ತೆ, ನಗರ';
+
+  @override
+  String get shopAddressInstruction =>
+      'ಉಳಿಸಿದಾಗ ಈ ಅಂಗಡಿಯನ್ನು ನಕ್ಷೆಯಲ್ಲಿ ಹುಡುಕುತ್ತೇವೆ. ಸರಿಯಾದ ಸ್ಥಳಕ್ಕಾಗಿ ಪೂರ್ಣ ರಸ್ತೆ ವಿಳಾಸ ನಮೂದಿಸಿ.';
+
+  @override
+  String get shopNameHint => 'ನನ್ನ ಅಂಗಡಿ';
+
+  @override
+  String get shopCategoryLabel => 'ವರ್ಗ';
+
+  @override
+  String get categoryAll => 'ಎಲ್ಲಾ';
+
+  @override
+  String get categoryStationery => 'ಸ್ಟೇಷನರಿ';
+
+  @override
+  String get categoryClothing => 'ಬಟ್ಟೆ';
+
+  @override
+  String get categoryFootwear => 'ಪಾದರಕ್ಷೆ';
+
+  @override
+  String get categoryElectronics => 'ಎಲೆಕ್ಟ್ರಾನಿಕ್ಸ್';
+
+  @override
+  String get categoryGrocery => 'ದಿನಸಿ';
+
+  @override
+  String get categoryFood => 'ಆಹಾರ';
+
+  @override
+  String get categoryPharmacy => 'ಔಷಧಾಲಯ';
+
+  @override
+  String get categorySalon => 'ಸಲೂನ್';
+
+  @override
+  String get categoryOther => 'ಇತರೆ';
+
+  @override
+  String customerGreeting(String name) {
+    return 'ನಮಸ್ಕಾರ, $name';
+  }
+
+  @override
+  String get customerIntro =>
+      'ನಿಮ್ಮ ಹತ್ತಿರದ ವಿಶ್ವಾಸಾರ್ಹ ಅಂಗಡಿಗಳು, ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಆಫರ್‌ಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.';
+
+  @override
+  String get customerExplore => 'ಅನ್ವೇಷಿಸಿ';
+
+  @override
+  String get customerLocationDenied =>
+      'ಸ್ಥಳ ಅನುಮತಿ ಇಲ್ಲ. ದೂರವಿಲ್ಲದೆ ಎಲ್ಲಾ ಅಂಗಡಿಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.';
+
+  @override
+  String get customerNoNearbyHelp =>
+      'ಮಾರಾಟಗಾರರು Shopspotಗೆ ಸೇರಿದಂತೆ ಸ್ಥಳೀಯ ಅಂಗಡಿಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.';
+
+  @override
+  String get customerNoNearbyFound => 'ಹತ್ತಿರದಲ್ಲಿ ಅಂಗಡಿಗಳು ಕಂಡುಬಂದಿಲ್ಲ';
+
+  @override
+  String get customerLocationUnavailable => 'ಸ್ಥಳ ಪಡೆಯಲಾಗಲಿಲ್ಲ';
+
+  @override
+  String get customerShowAllLocations => 'ಎಲ್ಲಾ ಅಂಗಡಿ ಸ್ಥಳಗಳನ್ನು ತೋರಿಸಿ';
+
+  @override
+  String get customerViewAll => 'ಎಲ್ಲವನ್ನೂ ನೋಡಿ';
+
+  @override
+  String get productCreatedSuccess => 'ಉತ್ಪನ್ನ ರಚಿಸಲಾಗಿದೆ';
+
+  @override
+  String get productUpdatedSuccess => 'ಉತ್ಪನ್ನ ನವೀಕರಿಸಲಾಗಿದೆ';
+
+  @override
+  String get productSaveBlocked =>
+      'ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಉತ್ಪನ್ನಗಳ ಡೇಟಾಬೇಸ್ ನೀತಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.';
+
+  @override
+  String productSaveFailed(String error) {
+    return 'ಉಳಿಸುವಿಕೆ ವಿಫಲವಾಗಿದೆ: $error';
+  }
+
+  @override
+  String get productUploadProgress =>
+      'ಚಿತ್ರ ಅಪ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ… 45 ಸೆಕೆಂಡುಗಳವರೆಗೆ ಬೇಕಾಗಬಹುದು.';
+
+  @override
+  String get productDescriptionHint => 'ನಿಮ್ಮ ಉತ್ಪನ್ನವನ್ನು ವಿವರಿಸಿ';
+
+  @override
+  String get productVisibleToCustomers => 'ಗ್ರಾಹಕರಿಗೆ ಗೋಚರಿಸಿ';
+
+  @override
+  String get productRequiredName => 'ಉತ್ಪನ್ನದ ಹೆಸರು';
+
+  @override
+  String get offerTitleHint => 'ಉದಾ., ಎಲ್ಲಾ ವಸ್ತುಗಳಿಗೆ 20% ರಿಯಾಯಿತಿ';
+
+  @override
+  String get offerTitleRequired => 'ಶೀರ್ಷಿಕೆ';
+
+  @override
+  String get offerDiscountHint => 'ಉದಾ., 20% ರಿಯಾಯಿತಿ';
+
+  @override
+  String get offerTermsHint => 'ನಿಯಮಗಳು ಮತ್ತು ಷರತ್ತುಗಳು...';
+
+  @override
+  String get offerCreatedSuccess => 'ಆಫರ್ ರಚಿಸಲಾಗಿದೆ';
+
+  @override
+  String get offerUpdatedSuccess => 'ಆಫರ್ ನವೀಕರಿಸಲಾಗಿದೆ';
+
+  @override
+  String offerFailure(String error) {
+    return 'ಆಫರ್ ಉಳಿಸಲು ವಿಫಲವಾಗಿದೆ: $error';
+  }
+
+  @override
+  String get productNameHint => 'ಉದಾ., ನೀಲಿ ಟೀ-ಶರ್ಟ್';
+
+  @override
+  String get enquiryCustomerTitle => 'ಗ್ರಾಹಕರ ವಿಚಾರಣೆ';
+
+  @override
+  String get shopOwner => 'ಅಂಗಡಿ ಮಾಲೀಕರು';
+
+  @override
+  String enquiryToShopOwner(String recipient) {
+    return '$recipient ಅವರಿಗೆ';
+  }
+
+  @override
+  String enquiryForRecipient(String recipient) {
+    return '$recipientಗಾಗಿ';
+  }
+
+  @override
+  String get enquiryReplied => 'ಉತ್ತರಿಸಲಾಗಿದೆ';
+
+  @override
+  String get enquiryNeedsReply => 'ಉತ್ತರಿಸಬೇಕು';
+
+  @override
+  String get enquiryShopReplied => 'ಅಂಗಡಿ ಉತ್ತರಿಸಿದೆ';
+
+  @override
+  String get enquiryAwaitingReply => 'ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ';
+
+  @override
+  String get enquiryReceived => 'ಸ್ವೀಕರಿಸಲಾಗಿದೆ';
+
+  @override
+  String get enquirySentStatus => 'ಕಳುಹಿಸಲಾಗಿದೆ';
+
+  @override
+  String enquiryProductPrefix(String product) {
+    return 'ಉತ್ಪನ್ನ: $product';
+  }
+
+  @override
+  String offerValidUntilDate(String date) {
+    return '$dateರವರೆಗೆ ಮಾನ್ಯ';
+  }
+
+  @override
+  String get productAvailabilityLabel => 'ಲಭ್ಯವಿದೆ';
+
+  @override
+  String get supportAskJoe => 'ಜೋ ಅವರನ್ನು ಕೇಳಿ';
+
+  @override
+  String get locationNearbyMap => 'ಹತ್ತಿರದ ನಕ್ಷೆ';
+
+  @override
+  String customerLoadFailure(String error) {
+    return 'ಡೇಟಾ ಲೋಡ್ ಆಗಲಿಲ್ಲ: $error';
+  }
+
+  @override
+  String get customerNearbyShops => 'ಹತ್ತಿರದ ಅಂಗಡಿಗಳು';
+
+  @override
+  String get customerNoNearbyShops => 'ಇನ್ನೂ ಹತ್ತಿರದಲ್ಲಿ ಅಂಗಡಿಗಳಿಲ್ಲ';
+
+  @override
+  String get customerNearbyShopsHelp =>
+      'ನಿಮ್ಮ ಸುತ್ತಲಿನ ಅಂಗಡಿಗಳನ್ನು ಹುಡುಕಲು ಸ್ಥಳ ಪ್ರವೇಶಕ್ಕೆ ಅನುಮತಿ ನೀಡಿ.';
+
+  @override
+  String get customerLatestProducts => 'ಇತ್ತೀಚಿನ ಉತ್ಪನ್ನಗಳು';
+
+  @override
+  String get customerNoProducts => 'ಇನ್ನೂ ಉತ್ಪನ್ನಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡಿಲ್ಲ';
+
+  @override
+  String get customerLatestProductsHelp =>
+      'ಸ್ಥಳೀಯ ಅಂಗಡಿಗಳ ಇತ್ತೀಚಿನ ವಸ್ತುಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.';
+
+  @override
+  String get customerActiveOffers => 'ಸಕ್ರಿಯ ಆಫರ್‌ಗಳು';
+
+  @override
+  String get customerNoActiveOffers => 'ಈಗ ಸಕ್ರಿಯ ಆಫರ್‌ಗಳಿಲ್ಲ';
+
+  @override
+  String get customerOffersHelp =>
+      'ಹತ್ತಿರದ ಅಂಗಡಿಗಳ ಆಫರ್‌ಗಳಿಗಾಗಿ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.';
+
+  @override
+  String get productNameLabel => 'ಉತ್ಪನ್ನದ ಹೆಸರು';
+
+  @override
+  String get productDescriptionLabel => 'ವಿವರಣೆ';
+
+  @override
+  String get productPriceLabel => 'ಬೆಲೆ';
+
+  @override
+  String get productUpdate => 'ಉತ್ಪನ್ನ ನವೀಕರಿಸಿ';
+
+  @override
+  String get productAdd => 'ಉತ್ಪನ್ನ ಸೇರಿಸಿ';
+
+  @override
+  String get offerTitleLabel => 'ಆಫರ್ ಶೀರ್ಷಿಕೆ';
+
+  @override
+  String get offerDiscountLabel => 'ರಿಯಾಯಿತಿ';
+
+  @override
+  String get offerDescriptionOptional => 'ವಿವರಣೆ (ಐಚ್ಛಿಕ)';
+
+  @override
+  String get offerUpdate => 'ಆಫರ್ ನವೀಕರಿಸಿ';
+
+  @override
+  String get offerAddAction => 'ಆಫರ್ ಸೇರಿಸಿ';
+
+  @override
+  String get shopNameLabel => 'ಅಂಗಡಿಯ ಹೆಸರು';
+
+  @override
+  String get shopDescriptionLabel => 'ವಿವರಣೆ';
+
+  @override
+  String get shopAddressLabel => 'ವಿಳಾಸ';
+
+  @override
+  String get shopContactLabel => 'ಸಂಪರ್ಕ ಸಂಖ್ಯೆ';
+
+  @override
+  String get shopCreateAction => 'ಅಂಗಡಿ ರಚಿಸಿ';
+
+  @override
+  String get shopUpdateAction => 'ಅಂಗಡಿ ನವೀಕರಿಸಿ';
+
+  @override
+  String get shopRemovePhoto => 'ಫೋಟೋ ತೆಗೆದುಹಾಕಿ';
+
+  @override
+  String shopImageReadFailure(String error) {
+    return 'ಆ ಚಿತ್ರವನ್ನು ತೆರೆಯಲು ಅಥವಾ ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: $error';
+  }
+
+  @override
+  String get analyticsRefresh => 'ವಿಶ್ಲೇಷಣೆ ರಿಫ್ರೆಶ್ ಮಾಡಿ';
+
+  @override
+  String get analyticsFailed => 'ವಿಶ್ಲೇಷಣೆ ಲೋಡ್ ಆಗಲಿಲ್ಲ';
+
+  @override
+  String get analyticsNoActivity => 'ಇನ್ನೂ ಚಟುವಟಿಕೆ ಇಲ್ಲ';
+
+  @override
+  String get analyticsNoActivityHelp =>
+      'ಗ್ರಾಹಕರು ನಿಮ್ಮ ಅಂಗಡಿಯನ್ನು ತೆರೆದಾಗ ವೀಕ್ಷಣೆಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.';
+
+  @override
+  String get analyticsShopViews => 'ಅಂಗಡಿ ವೀಕ್ಷಣೆಗಳು';
+
+  @override
+  String get analyticsProductViews => 'ಉತ್ಪನ್ನ ವೀಕ್ಷಣೆಗಳು';
+
+  @override
+  String get analyticsOfferClicks => 'ಆಫರ್ ಕ್ಲಿಕ್‌ಗಳು';
+
+  @override
+  String get analyticsShopViews7Days => 'ಕಳೆದ 7 ದಿನಗಳ ಅಂಗಡಿ ವೀಕ್ಷಣೆಗಳು';
+
+  @override
+  String get analyticsTopProducts => 'ಜನಪ್ರಿಯ ಉತ್ಪನ್ನಗಳು';
+
+  @override
+  String get analyticsCustomerActions => 'ಗ್ರಾಹಕರು ಮಾಡುವ ಕೆಲಸಗಳು';
+
+  @override
+  String get analyticsOther => 'ಇತರೆ';
+
+  @override
+  String get analyticsBusiestHours => 'ಅತ್ಯಂತ ಚಟುವಟಿಕೆಯ ಗಂಟೆಗಳು';
+
+  @override
+  String analyticsViewsOn(String date) {
+    return '$dateರ ವೀಕ್ಷಣೆಗಳು';
+  }
+
+  @override
+  String analyticsViewsAt(String hour) {
+    return '$hour:00ರ ವೀಕ್ಷಣೆಗಳು';
+  }
+
+  @override
+  String get analyticsLoading => 'ವಿಶ್ಲೇಷಣೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ...';
+
+  @override
+  String get analyticsDemoBanner => 'ಡೆಮೊ ಡೇಟಾ — ಮುನ್ನೋಟಕ್ಕಾಗಿ ಮಾದರಿ ಚಟುವಟಿಕೆ';
+
+  @override
+  String get analyticsRetry => 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ';
+
+  @override
+  String get analyticsEnquiryRate => 'ವಿಚಾರಣೆ ದರ';
+
+  @override
+  String get analyticsNoViews => 'ಇನ್ನೂ ವೀಕ್ಷಣೆಗಳಿಲ್ಲ';
+
+  @override
+  String analyticsEnquiriesOfViews(String enquiries, String views) {
+    return '$enquiries ವಿಚಾರಣೆಗಳು / $views ಅಂಗಡಿ ವೀಕ್ಷಣೆಗಳು';
+  }
+
+  @override
+  String get analyticsTapDay => 'ಘಟನೆಗಳನ್ನು ನೋಡಲು ದಿನವನ್ನು ಒತ್ತಿ';
+
+  @override
+  String get analyticsTapProduct =>
+      'ಅದರ ವೀಕ್ಷಣೆಗಳನ್ನು ನೋಡಲು ಉತ್ಪನ್ನವನ್ನು ಒತ್ತಿ';
+
+  @override
+  String get analyticsTapSlice => 'ಆ ಪ್ರಕಾರದ ಘಟನೆಗಳನ್ನು ನೋಡಲು ಭಾಗವನ್ನು ಒತ್ತಿ';
+
+  @override
+  String get analyticsTapHour => 'ಆ ಸಮಯದ ಘಟನೆಗಳನ್ನು ನೋಡಲು ಗಂಟೆಯನ್ನು ಒತ್ತಿ';
+
+  @override
+  String get analyticsOfferViews => 'ಆಫರ್ ವೀಕ್ಷಣೆಗಳು';
+
+  @override
+  String get analyticsNoChartActivity =>
+      'ಇನ್ನೂ ಚಟುವಟಿಕೆ ಇಲ್ಲ. ಗ್ರಾಹಕರು ನಿಮ್ಮ ಅಂಗಡಿಯನ್ನು ತೆರೆದಾಗ ವೀಕ್ಷಣೆಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.';
+
+  @override
+  String get analyticsShopViewsCaption => 'ಅಂಗಡಿ ವೀಕ್ಷಣೆಗಳು';
+
+  @override
+  String get analyticsProductViewsCaption => 'ಉತ್ಪನ್ನ ವೀಕ್ಷಣೆಗಳು';
+
+  @override
+  String get analyticsEnquiriesCaption => 'ವಿಚಾರಣೆಗಳು';
+
+  @override
+  String analyticsEventCount(String count) {
+    return '$count ಘಟನೆಗಳು';
+  }
+
+  @override
+  String get analyticsLatest100 => 'ಇತ್ತೀಚಿನ 100 ಘಟನೆಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.';
+
+  @override
+  String get analyticsNoEventsSelected => 'ಈ ಆಯ್ಕೆಗೆ ಘಟನೆಗಳಿಲ್ಲ.';
+
+  @override
+  String get mapZoomPrompt => 'ಹತ್ತಿರದ ಅಂಗಡಿಗಳನ್ನು ನೋಡಲು ಜೂಮ್ ಮಾಡಿ.';
+
+  @override
+  String get mapNoShopsNearby => 'ಈ ಪ್ರದೇಶದಲ್ಲಿ ಅಂಗಡಿಗಳಿಲ್ಲ';
+
+  @override
+  String get mapPanZoomPrompt =>
+      'ಹತ್ತಿರದ ಅಂಗಡಿಗಳನ್ನು ಹುಡುಕಲು ನಕ್ಷೆಯನ್ನು ಸರಿಸಿ ಅಥವಾ ಜೂಮ್ ಮಾಡಿ.';
+
+  @override
+  String get commonTryAgain => 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ';
+
+  @override
+  String get commonViewAll => 'ಎಲ್ಲವನ್ನೂ ನೋಡಿ';
+
+  @override
+  String searchFailure(String error) {
+    return 'ಹುಡುಕಾಟ ವಿಫಲವಾಗಿದೆ: $error';
+  }
+
+  @override
+  String get searchNoProducts => 'ಉತ್ಪನ್ನಗಳು ಕಂಡುಬಂದಿಲ್ಲ';
+
+  @override
+  String get shopNoProductsYet => 'ಇನ್ನೂ ಉತ್ಪನ್ನಗಳಿಲ್ಲ';
+
+  @override
+  String get shopNoProductsHelp =>
+      'ಮಾರಾಟಗಾರರು ಉತ್ಪನ್ನಗಳನ್ನು ಸೇರಿಸಿದಾಗ ಅವು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.';
+
+  @override
+  String get shopNoOffers => 'ಯಾವುದೇ ಆಫರ್ ಲಭ್ಯವಿಲ್ಲ';
+
+  @override
+  String get shopNoOffersHelp => 'ಈ ಅಂಗಡಿಯ ಆಫರ್‌ಗಳಿಗಾಗಿ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.';
+
+  @override
   String get navHelp => 'ಸಹಾಯ';
 
   @override
   String get authLogin => 'ಲಾಗಿನ್';
+
+  @override
+  String get authSignInFailure => 'ಸೈನ್ ಇನ್ ವಿಫಲವಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get authNetworkFailure =>
+      'ಸೈನ್ ಇನ್ ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.';
+
+  @override
+  String get authRegisterFailure => 'ನೋಂದಣಿ ವಿಫಲವಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get authRegisterNetworkFailure =>
+      'ನೋಂದಣಿ ವಿಫಲವಾಗಿದೆ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get authResetFailure =>
+      'ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಕೆ ಇಮೇಲ್ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get authSignOutFailure => 'ಸೈನ್ ಔಟ್ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get authIncorrectCredentials => 'ಇಮೇಲ್ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ತಪ್ಪಾಗಿದೆ.';
+
+  @override
+  String get authVerifyBeforeSignIn =>
+      'ಸೈನ್ ಇನ್ ಮಾಡುವ ಮೊದಲು ನಿಮ್ಮ ಇಮೇಲ್ ದೃಢೀಕರಿಸಿ.';
+
+  @override
+  String get authAccountExists => 'ಈ ಇಮೇಲ್‌ನಲ್ಲಿ ಈಗಾಗಲೇ ಖಾತೆ ಇದೆ.';
+
+  @override
+  String get authTooManyAttempts =>
+      'ಹಲವು ಪ್ರಯತ್ನಗಳಾಗಿವೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get authUnknownFailure => 'ಏನೋ ತಪ್ಪಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String validationRequired(String field) {
+    return '$field ಅಗತ್ಯವಿದೆ';
+  }
+
+  @override
+  String get validationEmailRequired => 'ಇಮೇಲ್ ಅಗತ್ಯವಿದೆ';
+
+  @override
+  String get validationEmailInvalid => 'ಮಾನ್ಯ ಇಮೇಲ್ ವಿಳಾಸ ನಮೂದಿಸಿ';
+
+  @override
+  String get validationPhoneRequired => 'ಫೋನ್ ಸಂಖ್ಯೆ ಅಗತ್ಯವಿದೆ';
+
+  @override
+  String get validationPhoneInvalid => 'ಮಾನ್ಯ ಫೋನ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ';
+
+  @override
+  String get validationPasswordRequired => 'ಪಾಸ್‌ವರ್ಡ್ ಅಗತ್ಯವಿದೆ';
+
+  @override
+  String validationPasswordMin(String count) {
+    return 'ಪಾಸ್‌ವರ್ಡ್ ಕನಿಷ್ಠ $count ಅಕ್ಷರಗಳಿರಬೇಕು';
+  }
+
+  @override
+  String get validationConfirmPassword => 'ದಯವಿಟ್ಟು ಪಾಸ್‌ವರ್ಡ್ ದೃಢೀಕರಿಸಿ';
+
+  @override
+  String get validationPasswordMismatch => 'ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ';
+
+  @override
+  String get validationPriceRequired => 'ಬೆಲೆ ಅಗತ್ಯವಿದೆ';
+
+  @override
+  String get validationPriceInvalid => 'ಮಾನ್ಯ ಧನಾತ್ಮಕ ಬೆಲೆ ನಮೂದಿಸಿ';
+
+  @override
+  String get validationMessageRequired => 'ಸಂದೇಶ ಅಗತ್ಯವಿದೆ';
+
+  @override
+  String validationEnquiryMin(String count) {
+    return 'ಅಂಗಡಿಗೆ ನಿಮ್ಮ ಅಗತ್ಯ ತಿಳಿಯಲು ಕನಿಷ್ಠ $count ಅಕ್ಷರಗಳನ್ನು ನಮೂದಿಸಿ.';
+  }
+
+  @override
+  String get validationReplyRequired => 'ಉತ್ತರ ಅಗತ್ಯವಿದೆ';
+
+  @override
+  String validationReplyMin(String count) {
+    return 'ಉತ್ತರ ಕನಿಷ್ಠ $count ಅಕ್ಷರಗಳಿರಬೇಕು.';
+  }
+
+  @override
+  String validationMaxChars(String count) {
+    return '$count ಅಕ್ಷರಗಳಿಗಿಂತ ಕಡಿಮೆ ಇರಲಿ.';
+  }
 
   @override
   String get authRegister => 'ನೋಂದಣಿ';
@@ -403,6 +1008,136 @@ class AppLocalizationsKn extends AppLocalizations {
   String get enquiryGeneral => 'ಸಾಮಾನ್ಯ ವಿಚಾರಣೆ';
 
   @override
+  String get enquiriesMyTitle => 'ನನ್ನ ವಿಚಾರಣೆಗಳು';
+
+  @override
+  String get enquiriesPleaseSignIn =>
+      'ನಿಮ್ಮ ವಿಚಾರಣೆಗಳನ್ನು ನೋಡಲು ಸೈನ್ ಇನ್ ಮಾಡಿ.';
+
+  @override
+  String get enquiriesCouldNotLoad => 'ವಿಚಾರಣೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ';
+
+  @override
+  String get enquiriesTryAgain => 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ';
+
+  @override
+  String get enquiriesNew => 'ಹೊಸದು';
+
+  @override
+  String get enquiriesYourConversations => 'ನಿಮ್ಮ ಸಂಭಾಷಣೆಗಳು';
+
+  @override
+  String get enquiriesCustomerEmptySubtitle =>
+      'ಉತ್ಪನ್ನ, ಬೆಲೆ ಅಥವಾ ಲಭ್ಯತೆಯ ಬಗ್ಗೆ ಸ್ಥಳೀಯ ಅಂಗಡಿಯನ್ನು ಕೇಳಿ.';
+
+  @override
+  String enquiriesCustomerCount(String count) {
+    return 'ಸ್ಥಳೀಯ ಅಂಗಡಿಗಳೊಂದಿಗೆ $count ಸಂಭಾಷಣೆಗಳು';
+  }
+
+  @override
+  String get enquiriesNoneYet => 'ಇನ್ನೂ ವಿಚಾರಣೆಗಳಿಲ್ಲ';
+
+  @override
+  String get enquiriesStartConversation =>
+      'ಅಂಗಡಿಯೊಂದಿಗೆ ಸಂಭಾಷಣೆ ಆರಂಭಿಸಿ. ನಿಮ್ಮ ಸಂದೇಶಗಳು ಮತ್ತು ಉತ್ತರಗಳು ಇಲ್ಲಿ ಕಾಣುತ್ತವೆ.';
+
+  @override
+  String get enquiriesFindShop => 'ಅಂಗಡಿ ಹುಡುಕಿ';
+
+  @override
+  String get enquiriesNothingFiltered => 'ಈ ಫಿಲ್ಟರ್‌ನಲ್ಲಿ ಏನೂ ಇಲ್ಲ';
+
+  @override
+  String get enquiriesChooseFilter =>
+      'ನಿಮ್ಮ ಸಂಭಾಷಣೆಗಳನ್ನು ನೋಡಲು ಬೇರೆ ಫಿಲ್ಟರ್ ಆಯ್ಕೆಮಾಡಿ.';
+
+  @override
+  String get enquiriesAll => 'ಎಲ್ಲಾ';
+
+  @override
+  String get enquiriesWaiting => 'ಕಾಯುತ್ತಿದೆ';
+
+  @override
+  String get enquiriesNeedsReply => 'ಉತ್ತರ ಬೇಕಿದೆ';
+
+  @override
+  String get enquiriesReplied => 'ಉತ್ತರಿಸಲಾಗಿದೆ';
+
+  @override
+  String get enquiriesVendorTitle => 'ವಿಚಾರಣೆಗಳು';
+
+  @override
+  String get enquiriesCustomerConversations => 'ಗ್ರಾಹಕರ ಸಂಭಾಷಣೆಗಳು';
+
+  @override
+  String get enquiriesVendorEmptySubtitle =>
+      'ನಿಮ್ಮ ಅಂಗಡಿ ಮತ್ತು ಉತ್ಪನ್ನಗಳ ಬಗ್ಗೆ ಗ್ರಾಹಕರ ಪ್ರಶ್ನೆಗಳು ಇಲ್ಲಿ ಕಾಣುತ್ತವೆ.';
+
+  @override
+  String enquiriesWaitingForReply(String count) {
+    return 'ನಿಮ್ಮ ಉತ್ತರಕ್ಕಾಗಿ $count ಕಾಯುತ್ತಿವೆ';
+  }
+
+  @override
+  String get enquiriesNoCustomerYet => 'ಇನ್ನೂ ಗ್ರಾಹಕರ ವಿಚಾರಣೆಗಳಿಲ್ಲ';
+
+  @override
+  String get enquiriesCustomerStart =>
+      'ಗ್ರಾಹಕರು ನಿಮ್ಮ ಅಂಗಡಿಯನ್ನು ಸಂಪರ್ಕಿಸಿದಾಗ ಸಂಭಾಷಣೆ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.';
+
+  @override
+  String get enquiriesNoConversationsFiltered =>
+      'ಈ ಫಿಲ್ಟರ್‌ನಲ್ಲಿ ಸಂಭಾಷಣೆಗಳಿಲ್ಲ';
+
+  @override
+  String get enquiriesChooseCustomerFilter =>
+      'ಗ್ರಾಹಕರ ಸಂದೇಶಗಳನ್ನು ನೋಡಲು ಬೇರೆ ಫಿಲ್ಟರ್ ಆಯ್ಕೆಮಾಡಿ.';
+
+  @override
+  String get threadReplySent => 'ಉತ್ತರ ಕಳುಹಿಸಲಾಗಿದೆ';
+
+  @override
+  String get threadMessageSent => 'ಸಂದೇಶ ಕಳುಹಿಸಲಾಗಿದೆ';
+
+  @override
+  String threadSendFailed(String error) {
+    return 'ಸಂದೇಶ ಕಳುಹಿಸಲು ವಿಫಲವಾಗಿದೆ: $error';
+  }
+
+  @override
+  String get threadTitleFallback => 'ವಿಚಾರಣೆ';
+
+  @override
+  String get threadReplied => 'ಉತ್ತರಿಸಲಾಗಿದೆ';
+
+  @override
+  String get threadOpen => 'ತೆರೆದಿದೆ';
+
+  @override
+  String get threadLoadFailed => 'ಉತ್ತರಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ದೋಷ';
+
+  @override
+  String get threadReplyHint => 'ಗ್ರಾಹಕರಿಗೆ ಉತ್ತರಿಸಿ...';
+
+  @override
+  String get threadMessageHint => 'ಅಂಗಡಿಗೆ ಸಂದೇಶ ಕಳುಹಿಸಿ...';
+
+  @override
+  String get threadCustomer => 'ಗ್ರಾಹಕ';
+
+  @override
+  String get threadYou => 'ನೀವು';
+
+  @override
+  String get threadShopOwner => 'ಅಂಗಡಿ ಮಾಲೀಕರು';
+
+  @override
+  String threadAboutProduct(String productName) {
+    return 'ಇದರ ಬಗ್ಗೆ: $productName';
+  }
+
+  @override
   String get vendorDashboard => 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್';
 
   @override
@@ -443,6 +1178,77 @@ class AppLocalizationsKn extends AppLocalizations {
   String get vendorCreateShop => 'ನಿಮ್ಮ ಅಂಗಡಿ ರಚಿಸಿ';
 
   @override
+  String get vendorLoadingShop => 'ಅಂಗಡಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...';
+
+  @override
+  String get vendorNoShop => 'ಇನ್ನೂ ಅಂಗಡಿ ಇಲ್ಲ';
+
+  @override
+  String get vendorCreateShopFirst =>
+      'ಉತ್ಪನ್ನಗಳನ್ನು ಸೇರಿಸಲು ಮೊದಲು ಅಂಗಡಿ ರಚಿಸಿ.';
+
+  @override
+  String get vendorCreateShopFirstOffers =>
+      'ಆಫರ್‌ಗಳನ್ನು ಸೇರಿಸಲು ಮೊದಲು ಅಂಗಡಿ ರಚಿಸಿ.';
+
+  @override
+  String productDeletePrompt(String name) {
+    return '$name ಅಳಿಸಲು ಖಚಿತವೇ?';
+  }
+
+  @override
+  String productDeleteFailed(String error) {
+    return 'ಉತ್ಪನ್ನ ಅಳಿಸಲು ವಿಫಲವಾಗಿದೆ: $error';
+  }
+
+  @override
+  String productAvailableNow(String name) {
+    return '$name ಈಗ ಲಭ್ಯವಿದೆ';
+  }
+
+  @override
+  String productUnavailableNow(String name) {
+    return '$name ಈಗ ಲಭ್ಯವಿಲ್ಲ';
+  }
+
+  @override
+  String productAvailabilityFailed(String error) {
+    return 'ಲಭ್ಯತೆಯನ್ನು ನವೀಕರಿಸಲು ವಿಫಲವಾಗಿದೆ: $error';
+  }
+
+  @override
+  String offerDeletePrompt(String title) {
+    return '$title ಅಳಿಸಲು ಖಚಿತವೇ?';
+  }
+
+  @override
+  String offerDeleteFailed(String error) {
+    return 'ಆಫರ್ ಅಳಿಸಲು ವಿಫಲವಾಗಿದೆ: $error';
+  }
+
+  @override
+  String get offerErrorLoading => 'ಆಫರ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡುವಲ್ಲಿ ದೋಷ';
+
+  @override
+  String get offerNoItems => 'ಇನ್ನೂ ಆಫರ್‌ಗಳಿಲ್ಲ';
+
+  @override
+  String get offerAttractCustomers =>
+      'ಗ್ರಾಹಕರನ್ನು ಆಕರ್ಷಿಸಲು ನಿಮ್ಮ ಮೊದಲ ಆಫರ್ ಸೇರಿಸಿ.';
+
+  @override
+  String get productErrorLoading => 'ಉತ್ಪನ್ನಗಳನ್ನು ಲೋಡ್ ಮಾಡುವಲ್ಲಿ ದೋಷ';
+
+  @override
+  String get productNoItems => 'ಇನ್ನೂ ಉತ್ಪನ್ನಗಳಿಲ್ಲ';
+
+  @override
+  String get productStartSelling => 'ಮಾರಾಟ ಆರಂಭಿಸಲು ನಿಮ್ಮ ಮೊದಲ ಉತ್ಪನ್ನ ಸೇರಿಸಿ.';
+
+  @override
+  String get commonRetry => 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ';
+
+  @override
   String get vendorAddProduct => 'ಉತ್ಪನ್ನ ಸೇರಿಸಿ';
 
   @override
@@ -450,9 +1256,6 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get vendorCancel => 'ರದ್ದುಮಾಡಿ';
-
-  @override
-  String get analyticsRefresh => 'ವಿಶ್ಲೇಷಣೆ ರಿಫ್ರೆಶ್ ಮಾಡಿ';
 
   @override
   String get analyticsRefreshShort => 'ರಿಫ್ರೆಶ್';
@@ -626,6 +1429,38 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get commonUnknownShop => 'ತಿಳಿಯದ ಅಂಗಡಿ';
+
+  @override
+  String get commonBack => 'ಹಿಂದೆ';
+
+  @override
+  String get commonOpen => 'ತೆರೆದಿದೆ';
+
+  @override
+  String get commonClosed => 'ಮುಚ್ಚಿದೆ';
+
+  @override
+  String get shopOpenMapsButton => 'ನಕ್ಷೆಗಳಲ್ಲಿ ತೆರೆಯಿರಿ';
+
+  @override
+  String get productInStock => 'ಸ್ಟಾಕ್‌ನಲ್ಲಿದೆ';
+
+  @override
+  String get productOutOfStock => 'ಸ್ಟಾಕ್‌ನಲ್ಲಿಲ್ಲ';
+
+  @override
+  String get commonDescription => 'ವಿವರಣೆ';
+
+  @override
+  String get shopDetails => 'ಅಂಗಡಿಯ ವಿವರಗಳು';
+
+  @override
+  String commonContactNumber(String number) {
+    return 'ಸಂಪರ್ಕ: $number';
+  }
+
+  @override
+  String get productEnquireButton => 'ಈ ಉತ್ಪನ್ನದ ಬಗ್ಗೆ ವಿಚಾರಿಸಿ';
 
   @override
   String errorSearch(String error) {

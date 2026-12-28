@@ -68,7 +68,7 @@ class _SearchScreenState extends State<SearchScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Search failed: $e'),
+            content: Text(AppLocalizations.of(context).commonOperationFailed),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -154,8 +154,8 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildProductsList() {
     if (_products.isEmpty) {
       return EmptyStateCard(
-        title: 'No products found',
-        subtitle: 'Try a different search term.',
+        title: AppLocalizations.of(context).searchNoProducts,
+        subtitle: AppLocalizations.of(context).listTryDifferent,
       );
     }
     return GridView.builder(

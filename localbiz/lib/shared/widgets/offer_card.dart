@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/services/interaction_service.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/offer_model.dart';
+import '../../l10n/app_localizations.dart';
 
 class OfferCard extends StatefulWidget {
   const OfferCard({
@@ -65,6 +66,7 @@ class _OfferCardState extends State<OfferCard> {
     final validDate = AppFormatters.formatDate(widget.offer.validUntil);
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     return InkWell(
       onTap: _handleTap,
@@ -118,7 +120,7 @@ class _OfferCardState extends State<OfferCard> {
             Text(
               widget.offer.description.isNotEmpty
                   ? widget.offer.description
-                  : 'Valid until $validDate',
+                  : l10n.offerValidUntilDate(validDate),
               style: textTheme.bodySmall?.copyWith(
                     fontFamily: 'InstrumentSans',
                     color: colorScheme.onSurfaceVariant,

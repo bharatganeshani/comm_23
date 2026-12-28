@@ -3,6 +3,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/services/interaction_service.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../features/enquiries/services/enquiry_service.dart';
 import '../../../models/enquiry_model.dart';
 import '../../../models/enquiry_reply_model.dart';
@@ -45,10 +46,11 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
 
   Future<void> _sendReply() async {
     final message = _replyController.text.trim();
-    final validationError = AppValidators.replyMessage(message);
+    final validationError = AppValidators.replyMessage(message, AppLocalizations.of(context));
     if (validationError != null) return;
 
     setState(() => _isSendingReply = true);
+    final l10n = AppLocalizations.of(context);
 
     try {
       await _enquiryService.sendMessage(
@@ -73,7 +75,7 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(widget.isVendor ? 'Reply sent' : 'Message sent'),
+            content: Text(widget.isVendor ? l10n.threadReplySent : l10n.threadMessageSent),
             backgroundColor: Theme.of(context).colorScheme.primary,
           ),
         );
@@ -82,7 +84,7 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to send message: $e'),
+            content: Text(l10n.commonOperationFailed),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -94,6 +96,7 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -102,7 +105,7 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
         title: Text(
           widget.enquiry.productName != null
               ? widget.enquiry.productName!
-              : (widget.enquiry.shopName ?? 'Enquiry'),
+              : (widget.enquiry.shopName ?? l10n.threadTitleFallback),
           style: tt.titleLarge?.copyWith(
             fontFamily: 'Fraunces',
             fontWeight: FontWeight.w600,
@@ -123,7 +126,9 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              widget.enquiry.status == EnquiryStatus.replied ? 'Replied' : 'Open',
+              widget.enquiry.status == EnquiryStatus.replied
+                  ? l10n.threadReplied
+                  : l10n.threadOpen,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -147,8 +152,8 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
                 }
                 if (snapshot.hasError) {
                   return EmptyStateCard(
-                    title: 'Error loading replies',
-                    subtitle: snapshot.error.toString(),
+                    title: l10n.threadLoadFailed,
+                    subtitle: l10n.commonOperationFailed,
                   );
                 }
 
@@ -161,7 +166,7 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
                       message: widget.enquiry.message,
                       time: widget.enquiry.createdAt,
                       isFromVendor: false,
-                      senderLabel: widget.isVendor ? 'Customer' : 'You',
+                      senderLabel: widget.isVendor ? l10n.threadCustomer : l10n.threadYou,
                       productName: widget.enquiry.productName,
                     ),
                     ...replies.map(
@@ -173,8 +178,8 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
                                 (widget.isVendor ? 'vendor' : 'customer')
                             ? 'You'
                             : reply.senderRole == 'vendor'
-                            ? (widget.enquiry.shopName ?? 'Shop owner')
-                            : 'Customer',
+                            ? (widget.enquiry.shopName ?? l10n.threadShopOwner)
+                            : l10n.threadCustomer,
                       ),
                     ),
                   ],
@@ -189,6 +194,7 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
   }
 
   Widget _buildReplyInput() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -221,8 +227,8 @@ class _EnquiryThreadScreenState extends State<EnquiryThreadScreen> {
                 ),
                 decoration: InputDecoration(
                   hintText: widget.isVendor
-                      ? 'Reply to customer...'
-                      : 'Message the shop...',
+                      ? l10n.threadReplyHint
+                      : l10n.threadMessageHint,
                   hintStyle: TextStyle(
                     color: Theme.of(context).textTheme.bodySmall?.color,
                     fontFamily: 'InstrumentSans',
@@ -320,6 +326,7 @@ class _EnquiryBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -358,7 +365,7 @@ class _EnquiryBubble extends StatelessWidget {
                     ),
                     if (productName != null) ...[
                       Text(
-                        'About: $productName',
+                        l10n.threadAboutProduct(productName!),
                         style: tt.bodySmall?.copyWith(
                           color: tt.bodySmall?.color,
                           fontFamily: 'InstrumentSans',

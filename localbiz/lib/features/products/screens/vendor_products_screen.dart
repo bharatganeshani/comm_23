@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/session/session_controller.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../features/products/services/product_service.dart';
 import '../../../features/products/screens/product_form_screen.dart';
@@ -71,11 +72,12 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
 
   Future<void> _deleteProduct(ProductModel product) async {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
-          'Delete product',
+          l10n.productDelete,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontFamily: 'Fraunces',
             fontWeight: FontWeight.w600,
@@ -83,7 +85,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
           ),
         ),
         content: Text(
-          'Are you sure you want to delete ${product.productName}?',
+          l10n.productDeletePrompt(product.productName),
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: cs.onSurfaceVariant,
             fontFamily: 'InstrumentSans',
@@ -92,12 +94,12 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('Cancel', style: TextStyle(color: cs.onSurfaceVariant)),
+            child: Text(l10n.commonCancel, style: TextStyle(color: cs.onSurfaceVariant)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: ElevatedButton.styleFrom(backgroundColor: cs.error),
-            child: const Text('Delete'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -113,7 +115,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text('Product deleted'),
+              content: Text(l10n.productDeleted),
               backgroundColor: cs.primary,
             ),
           );
@@ -122,7 +124,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to delete product: $e'),
+              content: Text(l10n.commonOperationFailed),
               backgroundColor: cs.error,
             ),
           );
@@ -135,6 +137,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
     ProductModel product,
     bool isAvailable,
   ) async {
+    final l10n = AppLocalizations.of(context);
     try {
       await _productService.setAvailability(
         productId: product.id,
@@ -147,8 +150,8 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
           SnackBar(
             content: Text(
               isAvailable
-                  ? '${product.productName} is now available'
-                  : '${product.productName} is now unavailable',
+                  ? l10n.productAvailableNow(product.productName)
+                  : l10n.productUnavailableNow(product.productName),
             ),
             backgroundColor: AppColors.success,
           ),
@@ -158,7 +161,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to update availability: $e'),
+            content: Text(l10n.commonOperationFailed),
             backgroundColor: AppColors.error,
           ),
         );
@@ -170,11 +173,12 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: cs.background,
       appBar: AppBar(
         title: Text(
-          'Products',
+          l10n.vendorProducts,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontFamily: 'Fraunces',
             fontWeight: FontWeight.w600,
@@ -185,17 +189,17 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
           IconButton(
             icon: const Icon(Icons.add_rounded),
             onPressed: _shop != null ? _navigateToAddProduct : null,
-            tooltip: 'Add product',
+            tooltip: l10n.vendorAddProduct,
           ),
         ],
       ),
       body: _isLoadingShop
-          ? const LoadingView(message: 'Loading shop...')
+          ? LoadingView(message: l10n.vendorLoadingShop)
           : _shop == null
           ? EmptyStateCard(
-              title: 'No shop yet',
-              subtitle: 'Create a shop first to start adding products.',
-              actionLabel: 'Create shop',
+              title: l10n.vendorNoShop,
+              subtitle: l10n.vendorCreateShopFirst,
+              actionLabel: l10n.shopCreate,
               onAction: () {
                 Navigator.of(context)
                     .push(
@@ -300,6 +304,7 @@ class _ProductsListViewState extends State<_ProductsListView> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     return FutureBuilder<List<ProductModel>>(
       future: _productsFuture,
       builder: (context, snapshot) {
@@ -313,9 +318,9 @@ class _ProductsListViewState extends State<_ProductsListView> {
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
                 EmptyStateCard(
-                  title: 'Error loading products',
-                  subtitle: snapshot.error.toString(),
-                  actionLabel: 'Retry',
+                  title: l10n.productErrorLoading,
+                  subtitle: l10n.commonOperationFailed,
+                  actionLabel: l10n.commonRetry,
                   onAction: _refresh,
                 ),
               ],
@@ -331,9 +336,9 @@ class _ProductsListViewState extends State<_ProductsListView> {
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
                 EmptyStateCard(
-                  title: 'No products yet',
-                  subtitle: 'Add your first product to start selling.',
-                  actionLabel: 'Add product',
+                  title: l10n.productNoItems,
+                  subtitle: l10n.productStartSelling,
+                  actionLabel: l10n.vendorAddProduct,
                   onAction: widget.onAdd,
                 ),
               ],
@@ -379,12 +384,12 @@ class _ProductsListViewState extends State<_ProductsListView> {
                       IconButton(
                         icon: Icon(Icons.edit_outlined, color: cs.onSurface),
                         onPressed: () => widget.onNavigateToEdit(product),
-                        tooltip: 'Edit product',
+                        tooltip: l10n.productEdit,
                       ),
                       IconButton(
                         icon: Icon(Icons.delete_outline, color: cs.error),
                         onPressed: () => widget.onDelete(product),
-                        tooltip: 'Delete product',
+                        tooltip: l10n.productDelete,
                       ),
                     ],
                   ),

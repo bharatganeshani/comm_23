@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../models/enquiry_model.dart';
+import '../../../l10n/app_localizations.dart';
 
 class EnquiryInboxCard extends StatelessWidget {
   const EnquiryInboxCard({
@@ -20,18 +21,19 @@ class EnquiryInboxCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     final isReplied = enquiry.status == EnquiryStatus.replied;
     final statusColor = isReplied ? cs.primary : cs.tertiary;
     final recipient = enquiry.shopName?.trim();
     final title = isVendor
-        ? 'Customer enquiry'
-        : 'To ${recipient == null || recipient.isEmpty ? 'shop owner' : recipient}';
+        ? l10n.enquiryCustomerTitle
+        : l10n.enquiryToShopOwner(recipient == null || recipient.isEmpty ? l10n.shopOwner : recipient);
     final statusLabel = isVendor
-        ? (isReplied ? 'Replied' : 'Needs reply')
-        : (isReplied ? 'Shop replied' : 'Awaiting reply');
+        ? (isReplied ? l10n.enquiryReplied : l10n.enquiryNeedsReply)
+        : (isReplied ? l10n.enquiryShopReplied : l10n.enquiryAwaitingReply);
     final activityLabel = isVendor
-        ? (enquiry.lastSenderRole == 'vendor' ? 'Replied' : 'Received')
-        : (enquiry.lastSenderRole == 'vendor' ? 'Shop replied' : 'Sent');
+        ? (enquiry.lastSenderRole == 'vendor' ? l10n.enquiryReplied : l10n.enquiryReceived)
+        : (enquiry.lastSenderRole == 'vendor' ? l10n.enquiryShopReplied : l10n.enquirySentStatus);
     final activityTime = enquiry.lastMessageAt ?? enquiry.createdAt;
 
     return Material(
@@ -76,7 +78,7 @@ class EnquiryInboxCard extends StatelessWidget {
                         ),
                         if (isVendor && recipient != null && recipient.isNotEmpty)
                           Text(
-                            'For $recipient',
+                            l10n.enquiryForRecipient(recipient),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
@@ -97,7 +99,7 @@ class EnquiryInboxCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    'Product: ${enquiry.productName}',
+                    l10n.enquiryProductPrefix(enquiry.productName!),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),

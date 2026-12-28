@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
+import '../utils/auth_error_localizer.dart';
 import 'package:provider/provider.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../services/auth_provider.dart';
 import '../widgets/auth_header.dart';
+import '../../../widgets/language_button.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -38,7 +40,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     } else if (auth.errorMessage != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(auth.errorMessage!),
+          content: Text(localizeAuthError(auth.errorMessage, AppLocalizations.of(context))),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
@@ -53,6 +55,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        actions: [const LanguageButton(), const SizedBox(width: 8)],
         leading: IconButton(
           icon: Icon(Icons.arrow_back_rounded, color: Theme.of(context).colorScheme.onSurface),
           onPressed: isBusy ? null : () => Navigator.of(context).pop(),
@@ -126,7 +129,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             prefixIcon: Icons.mail_outline_rounded,
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.done,
-                            validator: AppValidators.email,
+                            validator: (v) => AppValidators.email(v, l10n),
                           ),
                           const SizedBox(height: 22),
                           AppButton(

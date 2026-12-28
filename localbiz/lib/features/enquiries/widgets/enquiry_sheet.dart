@@ -82,7 +82,7 @@ class _EnquirySheetState extends State<EnquirySheet> {
         final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(l10n.enquiryFailed(e.toString())),
+            content: Text(l10n.commonOperationFailed),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -183,7 +183,7 @@ class _EnquirySheetState extends State<EnquirySheet> {
                 filled: true,
                 fillColor: Theme.of(context).cardTheme.color,
               ),
-              validator: AppValidators.enquiryMessage,
+              validator: (v) => AppValidators.enquiryMessage(v, l10n),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 8),

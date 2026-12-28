@@ -54,18 +54,19 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
   }
 
   Widget _buildCatalogueTab() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         SegmentedButton<int>(
-          segments: const [
+          segments: [
             ButtonSegment<int>(
               value: 0,
-              label: Text('Products'),
+              label: Text(l10n.productItems),
               icon: Icon(Icons.inventory_2_outlined),
             ),
             ButtonSegment<int>(
               value: 1,
-              label: Text('Offers'),
+              label: Text(l10n.vendorOffers),
               icon: Icon(Icons.local_offer_outlined),
             ),
           ],
@@ -100,7 +101,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
         _pages[0] = _buildDashboardTab(
           _profile.fullName.trim().split(' ').first.isNotEmpty
               ? _profile.fullName.trim().split(' ').first
-              : 'Vendor',
+              : AppLocalizations.of(context).authVendor,
         );
       });
     } catch (_) {
@@ -122,7 +123,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final firstName = _profile.fullName.trim().split(' ').first;
-    final displayName = firstName.isNotEmpty ? firstName : 'Vendor';
+    final displayName = firstName.isNotEmpty ? firstName : l10n.authVendor;
 
     _pages[0] = _buildDashboardTab(displayName);
     _pages[1] = _buildCatalogueTab();
@@ -164,26 +165,26 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
         child: NavigationBar(
           selectedIndex: _tabIndex,
           onDestinationSelected: (index) => setState(() => _tabIndex = index),
-          destinations: const [
+          destinations: [
             NavigationDestination(
               icon: Icon(Icons.dashboard_outlined),
               selectedIcon: Icon(Icons.dashboard_rounded),
-              label: 'Shop',
+              label: l10n.navShop,
             ),
             NavigationDestination(
               icon: Icon(Icons.category_outlined),
               selectedIcon: Icon(Icons.category_rounded),
-              label: 'Catalogue',
+              label: l10n.navCatalogue,
             ),
             NavigationDestination(
               icon: Icon(Icons.chat_bubble_outline_rounded),
               selectedIcon: Icon(Icons.chat_bubble_rounded),
-              label: 'Enquiries',
+              label: l10n.navEnquiries,
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline_rounded),
               selectedIcon: Icon(Icons.person_rounded),
-              label: 'Profile',
+              label: l10n.navProfile,
             ),
           ],
         ),
@@ -342,8 +343,8 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                                 Text(
                                   _shop!.latitude != null &&
                                           _shop!.longitude != null
-                                      ? 'Location appears on customer map'
-                                      : 'Add a map pin to appear on customer map',
+                                      ? l10n.shopMapLocationVisible
+                                      : l10n.shopMapLocationMissing,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: Theme.of(context).textTheme.labelSmall

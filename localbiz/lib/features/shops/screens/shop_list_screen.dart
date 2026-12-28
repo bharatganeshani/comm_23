@@ -3,6 +3,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../features/shops/screens/shop_detail_screen.dart';
 import '../../../models/shop_model.dart';
 import '../../../models/user_profile.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/empty_state_card.dart';
 import '../../../shared/widgets/shop_card.dart';
 
@@ -58,13 +59,14 @@ class _ShopListScreenState extends State<ShopListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
     final shops = _filteredShops;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Shops',
+          l10n.listShops,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontFamily: 'Fraunces',
                 fontWeight: FontWeight.w600,
@@ -73,9 +75,9 @@ class _ShopListScreenState extends State<ShopListScreen> {
         ),
       ),
       body: shops.isEmpty
-          ? const EmptyStateCard(
-              title: 'No shops found',
-              subtitle: 'Try a different category or search term.',
+          ? EmptyStateCard(
+              title: l10n.shopNoResults,
+              subtitle: l10n.listTryDifferent,
             )
           : ListView.separated(
               padding: const EdgeInsets.all(16),
