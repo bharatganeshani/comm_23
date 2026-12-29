@@ -2509,6 +2509,12 @@ abstract class AppLocalizations {
   /// **'Listening… speak your question'**
   String get supportVoiceListening;
 
+  /// No description provided for @supportVoicePreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing voice recognition…'**
+  String get supportVoicePreparing;
+
   /// No description provided for @supportVoiceUnavailable.
   ///
   /// In en, this message translates to:

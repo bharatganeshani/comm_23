@@ -425,6 +425,7 @@
   "supportVoiceStart": "बोलकर लिखें",
   "supportVoiceStop": "आवाज़ सुनना रोकें",
   "supportVoiceListening": "सुन रहा है… अपना सवाल बोलें",
+  "supportVoicePreparing": "आवाज़ पहचानने की तैयारी हो रही है…",
   "supportVoiceUnavailable": "आवाज़ इनपुट उपलब्ध नहीं है। माइक्रोफ़ोन और वाक् पहचान की अनुमति जाँचें।",
   "supportVoiceLocaleUnavailable": "इस डिवाइस पर इस भाषा में आवाज़ इनपुट उपलब्ध नहीं है।",
   "supportVoiceReply": "जवाब सुनें",

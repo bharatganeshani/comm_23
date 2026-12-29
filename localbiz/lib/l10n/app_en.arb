@@ -450,6 +450,7 @@
   "supportVoiceStart": "Start voice input",
   "supportVoiceStop": "Stop voice input",
   "supportVoiceListening": "Listening… speak your question",
+  "supportVoicePreparing": "Preparing voice recognition…",
   "supportVoiceUnavailable": "Voice input is unavailable. Check microphone and speech recognition permissions.",
   "supportVoiceLocaleUnavailable": "This language is not available for voice input on this device.",
   "supportVoiceReply": "Read answer aloud",

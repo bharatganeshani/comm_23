@@ -1357,6 +1357,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportVoiceListening => 'Listening… speak your question';
 
   @override
+  String get supportVoicePreparing => 'Preparing voice recognition…';
+
+  @override
   String get supportVoiceUnavailable =>
       'Voice input is unavailable. Check microphone and speech recognition permissions.';
 

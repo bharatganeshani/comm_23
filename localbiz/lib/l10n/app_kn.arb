@@ -425,6 +425,7 @@
   "supportVoiceStart": "ಮಾತನಾಡಿ ಬರೆಯಿರಿ",
   "supportVoiceStop": "ಧ್ವನಿ ಕೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಿ",
   "supportVoiceListening": "ಕೇಳಲಾಗುತ್ತಿದೆ… ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಮಾತನಾಡಿ",
+  "supportVoicePreparing": "ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…",
   "supportVoiceUnavailable": "ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಲಭ್ಯವಿಲ್ಲ. ಮೈಕ್ರೋಫೋನ್ ಮತ್ತು ಮಾತು ಗುರುತಿಸುವ ಅನುಮತಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
   "supportVoiceLocaleUnavailable": "ಈ ಸಾಧನದಲ್ಲಿ ಈ ಭಾಷೆಯ ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಲಭ್ಯವಿಲ್ಲ.",
   "supportVoiceReply": "ಉತ್ತರವನ್ನು ಕೇಳಿ",

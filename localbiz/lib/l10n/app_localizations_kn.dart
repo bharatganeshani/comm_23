@@ -1363,6 +1363,9 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಕೇಳಲಾಗುತ್ತಿದೆ… ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಮಾತನಾಡಿ';
 
   @override
+  String get supportVoicePreparing => 'ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…';
+
+  @override
   String get supportVoiceUnavailable =>
       'ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಲಭ್ಯವಿಲ್ಲ. ಮೈಕ್ರೋಫೋನ್ ಮತ್ತು ಮಾತು ಗುರುತಿಸುವ ಅನುಮತಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.';
 

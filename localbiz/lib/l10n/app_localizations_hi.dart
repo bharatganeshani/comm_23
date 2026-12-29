@@ -1357,6 +1357,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get supportVoiceListening => 'सुन रहा है… अपना सवाल बोलें';
 
   @override
+  String get supportVoicePreparing => 'आवाज़ पहचानने की तैयारी हो रही है…';
+
+  @override
   String get supportVoiceUnavailable =>
       'आवाज़ इनपुट उपलब्ध नहीं है। माइक्रोफ़ोन और वाक् पहचान की अनुमति जाँचें।';
 

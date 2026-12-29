@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
+import 'package:record/record.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
+import 'package:whisper_wrapper/whisper_wrapper.dart';
 
 import '../../../core/locale/locale_controller.dart';
 import '../../../core/services/support_service.dart';
@@ -25,6 +28,8 @@ class _SupportScreenState extends State<SupportScreen> {
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
   final stt.SpeechToText _speech = stt.SpeechToText();
+  final AudioRecorder _voiceRecorder = AudioRecorder();
+  final WhisperController _whisper = WhisperController();
   final FlutterTts _tts = FlutterTts();
   Timer? _idleTimer;
 
@@ -39,6 +44,9 @@ class _SupportScreenState extends State<SupportScreen> {
   bool _speechInitialized = false;
   bool _speechAvailable = false;
   bool _isListening = false;
+  bool _isPreparingVoice = false;
+  WhisperLiveSession? _whisperSession;
+  StreamSubscription<String>? _whisperPartials;
   String? _speakingMessage;
 
   static const Duration _idlePromptDelay = Duration(minutes: 10);
@@ -76,6 +84,11 @@ class _SupportScreenState extends State<SupportScreen> {
   }
 
   Future<void> _toggleVoiceInput() async {
+    if (defaultTargetPlatform == TargetPlatform.windows) {
+      await _toggleWhisperVoiceInput();
+      return;
+    }
+
     final l10n = AppLocalizations.of(context);
     if (_speech.isListening) {
       await _speech.stop();
@@ -134,6 +147,70 @@ class _SupportScreenState extends State<SupportScreen> {
     }
   }
 
+  Future<void> _toggleWhisperVoiceInput() async {
+    final l10n = AppLocalizations.of(context);
+    if (_isListening) {
+      final session = _whisperSession;
+      if (session == null) return;
+      setState(() => _isListening = false);
+      try {
+        await _voiceRecorder.stop();
+        final transcript = await session.stop();
+        if (mounted && transcript.trim().isNotEmpty) {
+          setState(() => _messageController.text = transcript.trim());
+        }
+      } catch (_) {
+        if (mounted) _showSnackBar(l10n.supportVoiceUnavailable);
+      } finally {
+        await _whisperPartials?.cancel();
+        _whisperPartials = null;
+        _whisperSession = null;
+      }
+      return;
+    }
+
+    if (_isPreparingVoice) return;
+    setState(() => _isPreparingVoice = true);
+    try {
+      if (!await _voiceRecorder.hasPermission()) {
+        _showSnackBar(l10n.supportVoiceUnavailable);
+        return;
+      }
+
+      // The multilingual base model is downloaded once and cached locally.
+      final modelPath = await _whisper.downloadModel(WhisperModel.base);
+      final pcmStream = await _voiceRecorder.startStream(
+        const RecordConfig(
+          encoder: AudioEncoder.pcm16bits,
+          sampleRate: 16000,
+          numChannels: 1,
+        ),
+      );
+      final languageCode = context.read<LocaleController>().languageCode;
+      final session = await _whisper.transcribeLive(
+        modelPath: modelPath,
+        pcm16Stream: pcmStream,
+        lang: switch (languageCode) {
+          'kn' => 'kn',
+          'hi' => 'hi',
+          _ => 'en',
+        },
+      );
+      _whisperSession = session;
+      _whisperPartials = session.partials.listen((transcript) {
+        if (mounted && transcript.trim().isNotEmpty) {
+          setState(() => _messageController.text = transcript.trim());
+        }
+      });
+      if (mounted) setState(() => _isListening = true);
+    } catch (_) {
+      await _voiceRecorder.stop();
+      if (mounted) _showSnackBar(l10n.supportVoiceUnavailable);
+    } finally {
+      if (mounted) setState(() => _isPreparingVoice = false);
+    }
+  }
+
   Future<void> _speakReply(String text) async {
     final l10n = AppLocalizations.of(context);
     if (_speakingMessage == text) {
@@ -161,6 +238,8 @@ class _SupportScreenState extends State<SupportScreen> {
   void dispose() {
     _idleTimer?.cancel();
     _speech.cancel();
+    _whisperPartials?.cancel();
+    _voiceRecorder.dispose();
     _tts.stop();
     _messageController.dispose();
     _scrollController.dispose();
@@ -510,14 +589,20 @@ class _SupportScreenState extends State<SupportScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   if (_showIdleActions) _buildIdleActions(colorScheme),
-                  if (_isListening)
+                  if (_isListening || _isPreparingVoice)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
                       child: Row(
                         children: [
                           Icon(Icons.mic, color: colorScheme.error, size: 18),
                           const SizedBox(width: 8),
-                          Expanded(child: Text(l10n.supportVoiceListening)),
+                          Expanded(
+                            child: Text(
+                              _isPreparingVoice
+                                  ? l10n.supportVoicePreparing
+                                  : l10n.supportVoiceListening,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -557,12 +642,22 @@ class _SupportScreenState extends State<SupportScreen> {
                         tooltip: _isListening
                             ? l10n.supportVoiceStop
                             : l10n.supportVoiceStart,
-                        onPressed: _isSending ? null : _toggleVoiceInput,
-                        icon: Icon(
-                          _isListening
-                              ? Icons.stop_rounded
-                              : Icons.mic_rounded,
-                        ),
+                        onPressed: _isSending || _isPreparingVoice
+                            ? null
+                            : _toggleVoiceInput,
+                        icon: _isPreparingVoice
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Icon(
+                                _isListening
+                                    ? Icons.stop_rounded
+                                    : Icons.mic_rounded,
+                              ),
                       ),
                       const SizedBox(width: 8),
                       SizedBox(
