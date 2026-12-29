@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
+import 'package:speech_to_text/speech_recognition_result.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 import '../../../core/locale/locale_controller.dart';
 import '../../../core/services/support_service.dart';
@@ -21,6 +24,8 @@ class _SupportScreenState extends State<SupportScreen> {
   final SupportService _supportService = SupportService.instance;
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
+  final stt.SpeechToText _speech = stt.SpeechToText();
+  final FlutterTts _tts = FlutterTts();
   Timer? _idleTimer;
 
   List<Map<String, dynamic>> _messages = [];
@@ -31,6 +36,10 @@ class _SupportScreenState extends State<SupportScreen> {
   bool _showIdleActions = false;
   bool _isChangingConversation = false;
   bool _initialized = false;
+  bool _speechInitialized = false;
+  bool _speechAvailable = false;
+  bool _isListening = false;
+  String? _speakingMessage;
 
   static const Duration _idlePromptDelay = Duration(minutes: 10);
 
@@ -46,11 +55,113 @@ class _SupportScreenState extends State<SupportScreen> {
     _initialized = true;
     _messages = [_welcomeEntry()];
     _loadConversation();
+    _tts.setCompletionHandler(() {
+      if (mounted) setState(() => _speakingMessage = null);
+    });
+    _tts.setCancelHandler(() {
+      if (mounted) setState(() => _speakingMessage = null);
+    });
+  }
+
+  void _onSpeechStatus(String status) {
+    if (!mounted) return;
+    final listening = status == 'listening';
+    if (_isListening != listening) setState(() => _isListening = listening);
+  }
+
+  void _onSpeechResult(SpeechRecognitionResult result) {
+    if (!mounted || result.recognizedWords.isEmpty) return;
+    setState(() => _messageController.text = result.recognizedWords);
+    _resetIdleTimer();
+  }
+
+  Future<void> _toggleVoiceInput() async {
+    final l10n = AppLocalizations.of(context);
+    if (_speech.isListening) {
+      await _speech.stop();
+      if (mounted) setState(() => _isListening = false);
+      return;
+    }
+
+    try {
+      if (!_speechInitialized) {
+        _speechAvailable = await _speech.initialize(
+          onStatus: _onSpeechStatus,
+          onError: (_) {
+            if (mounted) {
+              _showSnackBar(
+                AppLocalizations.of(context).supportVoiceUnavailable,
+              );
+            }
+          },
+        );
+        _speechInitialized = true;
+      }
+      if (!_speechAvailable) {
+        _showSnackBar(l10n.supportVoiceUnavailable);
+        return;
+      }
+
+      final languageCode = context.read<LocaleController>().languageCode;
+      final languagePrefix = switch (languageCode) {
+        'kn' => 'kn',
+        'hi' => 'hi',
+        _ => 'en',
+      };
+      final locales = await _speech.locales();
+      stt.LocaleName? selectedLocale;
+      for (final locale in locales) {
+        final localeId = locale.localeId.replaceAll('_', '-').toLowerCase();
+        if (localeId.startsWith(languagePrefix)) {
+          selectedLocale = locale;
+          break;
+        }
+      }
+      if (selectedLocale == null) {
+        _showSnackBar(l10n.supportVoiceLocaleUnavailable);
+        return;
+      }
+
+      await _speech.listen(
+        onResult: _onSpeechResult,
+        localeId: selectedLocale.localeId,
+        listenFor: const Duration(minutes: 1),
+        pauseFor: const Duration(seconds: 4),
+      );
+      if (mounted) setState(() => _isListening = _speech.isListening);
+    } catch (_) {
+      _showSnackBar(l10n.supportVoiceUnavailable);
+    }
+  }
+
+  Future<void> _speakReply(String text) async {
+    final l10n = AppLocalizations.of(context);
+    if (_speakingMessage == text) {
+      await _tts.stop();
+      if (mounted) setState(() => _speakingMessage = null);
+      return;
+    }
+    try {
+      await _tts.stop();
+      final languageCode = context.read<LocaleController>().languageCode;
+      final voiceLocale = switch (languageCode) {
+        'kn' => 'kn-IN',
+        'hi' => 'hi-IN',
+        _ => 'en-IN',
+      };
+      await _tts.setLanguage(voiceLocale);
+      await _tts.speak(text);
+      if (mounted) setState(() => _speakingMessage = text);
+    } catch (_) {
+      _showSnackBar(l10n.supportVoicePlaybackUnavailable);
+    }
   }
 
   @override
   void dispose() {
     _idleTimer?.cancel();
+    _speech.cancel();
+    _tts.stop();
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -350,9 +461,14 @@ class _SupportScreenState extends State<SupportScreen> {
                         );
                       }
                       final msg = _messages[index];
+                      final isUser = msg['role'] == 'user';
+                      final text = msg['content'] as String;
                       return ChatBubble(
-                        text: msg['content'] as String,
-                        isUser: msg['role'] == 'user',
+                        text: text,
+                        isUser: isUser,
+                        onSpeak: isUser ? null : () => _speakReply(text),
+                        speakTooltip: l10n.supportVoiceReply,
+                        isSpeaking: _speakingMessage == text,
                       );
                     },
                   ),
@@ -394,6 +510,17 @@ class _SupportScreenState extends State<SupportScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   if (_showIdleActions) _buildIdleActions(colorScheme),
+                  if (_isListening)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        children: [
+                          Icon(Icons.mic, color: colorScheme.error, size: 18),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(l10n.supportVoiceListening)),
+                        ],
+                      ),
+                    ),
                   Text(
                     '${_messageController.text.length}/500',
                     style: textTheme.bodySmall?.copyWith(
@@ -426,6 +553,18 @@ class _SupportScreenState extends State<SupportScreen> {
                         ),
                       ),
                       const SizedBox(width: 12),
+                      IconButton.filledTonal(
+                        tooltip: _isListening
+                            ? l10n.supportVoiceStop
+                            : l10n.supportVoiceStart,
+                        onPressed: _isSending ? null : _toggleVoiceInput,
+                        icon: Icon(
+                          _isListening
+                              ? Icons.stop_rounded
+                              : Icons.mic_rounded,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       SizedBox(
                         width: 56,
                         height: 56,

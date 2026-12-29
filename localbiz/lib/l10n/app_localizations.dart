@@ -2491,6 +2491,48 @@ abstract class AppLocalizations {
   /// **'Send message'**
   String get supportSendMessage;
 
+  /// No description provided for @supportVoiceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start voice input'**
+  String get supportVoiceStart;
+
+  /// No description provided for @supportVoiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop voice input'**
+  String get supportVoiceStop;
+
+  /// No description provided for @supportVoiceListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening… speak your question'**
+  String get supportVoiceListening;
+
+  /// No description provided for @supportVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input is unavailable. Check microphone and speech recognition permissions.'**
+  String get supportVoiceUnavailable;
+
+  /// No description provided for @supportVoiceLocaleUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This language is not available for voice input on this device.'**
+  String get supportVoiceLocaleUnavailable;
+
+  /// No description provided for @supportVoiceReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Read answer aloud'**
+  String get supportVoiceReply;
+
+  /// No description provided for @supportVoicePlaybackUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken replies are unavailable on this device.'**
+  String get supportVoicePlaybackUnavailable;
+
   /// No description provided for @supportPromptGeneral.
   ///
   /// In en, this message translates to:

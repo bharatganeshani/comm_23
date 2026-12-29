@@ -5,16 +5,22 @@ class ChatBubble extends StatelessWidget {
     super.key,
     required this.text,
     required this.isUser,
+    this.onSpeak,
+    this.speakTooltip,
+    this.isSpeaking = false,
   });
 
   final String text;
   final bool isUser;
+  final VoidCallback? onSpeak;
+  final String? speakTooltip;
+  final bool isSpeaking;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final screenWidth = MediaQuery.of(context).size.width;
-    final maxBubbleWidth = screenWidth * 0.82;
+    final maxBubbleWidth = screenWidth * (onSpeak == null ? 0.82 : 0.64);
 
     final userBubbleColor = colorScheme.primary;
     final userTextColor = colorScheme.onPrimary;
@@ -63,6 +69,18 @@ class ChatBubble extends StatelessWidget {
               ),
             ),
           ),
+          if (!isUser && onSpeak != null)
+            IconButton(
+              tooltip: speakTooltip,
+              onPressed: onSpeak,
+              constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+              padding: EdgeInsets.zero,
+              icon: Icon(
+                isSpeaking ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                size: 20,
+                color: colorScheme.primary,
+              ),
+            ),
           if (isUser) ...[
             const SizedBox(width: 8),
             CircleAvatar(

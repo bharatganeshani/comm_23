@@ -1353,6 +1353,31 @@ class AppLocalizationsKn extends AppLocalizations {
   String get supportSendMessage => 'ಸಂದೇಶ ಕಳುಹಿಸಿ';
 
   @override
+  String get supportVoiceStart => 'ಮಾತನಾಡಿ ಬರೆಯಿರಿ';
+
+  @override
+  String get supportVoiceStop => 'ಧ್ವನಿ ಕೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಿ';
+
+  @override
+  String get supportVoiceListening =>
+      'ಕೇಳಲಾಗುತ್ತಿದೆ… ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಮಾತನಾಡಿ';
+
+  @override
+  String get supportVoiceUnavailable =>
+      'ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಲಭ್ಯವಿಲ್ಲ. ಮೈಕ್ರೋಫೋನ್ ಮತ್ತು ಮಾತು ಗುರುತಿಸುವ ಅನುಮತಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.';
+
+  @override
+  String get supportVoiceLocaleUnavailable =>
+      'ಈ ಸಾಧನದಲ್ಲಿ ಈ ಭಾಷೆಯ ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಲಭ್ಯವಿಲ್ಲ.';
+
+  @override
+  String get supportVoiceReply => 'ಉತ್ತರವನ್ನು ಕೇಳಿ';
+
+  @override
+  String get supportVoicePlaybackUnavailable =>
+      'ಈ ಸಾಧನದಲ್ಲಿ ಧ್ವನಿ ಉತ್ತರಗಳು ಲಭ್ಯವಿಲ್ಲ.';
+
+  @override
   String get supportPromptGeneral => 'ನಾನು ನಿಮಗೆ ಏನು ಸಹಾಯ ಮಾಡಲಿ?';
 
   @override

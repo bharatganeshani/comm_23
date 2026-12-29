@@ -1348,6 +1348,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportSendMessage => 'Send message';
 
   @override
+  String get supportVoiceStart => 'Start voice input';
+
+  @override
+  String get supportVoiceStop => 'Stop voice input';
+
+  @override
+  String get supportVoiceListening => 'Listening… speak your question';
+
+  @override
+  String get supportVoiceUnavailable =>
+      'Voice input is unavailable. Check microphone and speech recognition permissions.';
+
+  @override
+  String get supportVoiceLocaleUnavailable =>
+      'This language is not available for voice input on this device.';
+
+  @override
+  String get supportVoiceReply => 'Read answer aloud';
+
+  @override
+  String get supportVoicePlaybackUnavailable =>
+      'Spoken replies are unavailable on this device.';
+
+  @override
   String get supportPromptGeneral => 'What can you help me with?';
 
   @override

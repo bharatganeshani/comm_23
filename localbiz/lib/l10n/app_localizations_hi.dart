@@ -1348,6 +1348,30 @@ class AppLocalizationsHi extends AppLocalizations {
   String get supportSendMessage => 'संदेश भेजें';
 
   @override
+  String get supportVoiceStart => 'बोलकर लिखें';
+
+  @override
+  String get supportVoiceStop => 'आवाज़ सुनना रोकें';
+
+  @override
+  String get supportVoiceListening => 'सुन रहा है… अपना सवाल बोलें';
+
+  @override
+  String get supportVoiceUnavailable =>
+      'आवाज़ इनपुट उपलब्ध नहीं है। माइक्रोफ़ोन और वाक् पहचान की अनुमति जाँचें।';
+
+  @override
+  String get supportVoiceLocaleUnavailable =>
+      'इस डिवाइस पर इस भाषा में आवाज़ इनपुट उपलब्ध नहीं है।';
+
+  @override
+  String get supportVoiceReply => 'जवाब सुनें';
+
+  @override
+  String get supportVoicePlaybackUnavailable =>
+      'इस डिवाइस पर जवाब सुनाना उपलब्ध नहीं है।';
+
+  @override
   String get supportPromptGeneral => 'मैं आपकी किस तरह मदद कर सकता हूँ?';
 
   @override
